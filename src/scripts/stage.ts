@@ -116,7 +116,7 @@ export function createStage({ canvas, sections, towers, reduced, phrase }: Stage
 
   /** Rest position of the figure for a section. */
   const layout = (i: number) => names[i] === 'signal'
-    ? { x: 0, y: 1.35 - horizon * 10.1, k: small ? 0.62 : Math.max(1, halfW / 9) }
+    ? { x: 0, y: 2.3 - horizon * 10.1, k: small ? 0.8 : Math.max(1, halfW / 8.6) }
     : { x: small ? 0 : halfW * 0.47, y: small ? 2.15 : 0.4, k: scale };
 
   const draw = (now: number) => {

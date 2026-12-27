@@ -35,7 +35,7 @@ const rand = (seed: number) => { const s = Math.sin(seed * 127.1) * 43758.5453; 
 export const signal = (n: number) => make(n, 0.36, 0, (put) => {
   const cols = Math.round(Math.sqrt(n * 1.9)), rows = Math.floor(n / cols), g = 24 / cols;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    put((c - (cols - 1) / 2) * g, 0, (r - (rows - 1) / 2) * g, g * 0.72, 0.2, g * 0.72, rand(r * 91 + c) > 0.965 ? ACCENT : BASE);
+    put((c - (cols - 1) / 2) * g, 0, (r - (rows - 1) / 2) * g + 3, g * 0.72, 0.2, g * 0.72, rand(r * 91 + c) > 0.965 ? ACCENT : BASE);
   }
 });
 

@@ -56,9 +56,9 @@ h2, .chapter h3 { font-size: clamp(2rem, 3.9vw, 3.6rem); font-stretch: 108%; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 
 /* Navigation */
-.nav { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem var(--pad); background: var(--bg); transition: background-color 0.4s; }
-[data-over='sheet'] .nav { background: var(--sheet); }
-[data-over='alt'] .nav { background: var(--alt); }
+.nav { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 0.8rem; padding: 0.7rem var(--pad); /* Kept a touch translucent: a fully opaque bar makes Chromium clip the canvas behind it. */ background: color-mix(in srgb, var(--bar, var(--bg)) 96%, transparent); transition: background-color 0.4s; }
+[data-over='sheet'] .nav { --bar: var(--sheet); }
+[data-over='alt'] .nav { --bar: var(--alt); }
 .nav .home { margin-right: auto; font-weight: 700; font-stretch: 112%; text-decoration: none; }
 .nav nav { display: flex; gap: 1.5rem; margin-right: 1rem; }
 .nav nav a { font-size: 0.9688rem; font-weight: 520; text-decoration: none; padding: 0.4rem 0; border-bottom: 2px solid transparent; }
