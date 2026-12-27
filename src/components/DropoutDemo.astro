@@ -1,0 +1,54 @@
+<div class="demo" id="dropout">
+  <h3>Try it: break the sensor</h3>
+  <p>This is a made-up night of wearable data. Tap the trace, or use the buttons, to knock the sensor out.</p>
+  <svg viewBox="0 0 960 200" preserveAspectRatio="none" role="img" aria-label="Made-up overnight sensor trace"><g></g><path class="trace"></path><path class="filled"></path></svg>
+  <p class="actions">
+    <button class="btn" type="button" data-gap="4">Short dropout</button>
+    <button class="btn" type="button" data-gap="45">Long dropout</button>
+    <button class="btn" type="button" data-reset>Start over</button>
+  </p>
+  <div class="verdicts" aria-live="polite">
+    <div><span>Reject the whole recording</span><strong data-old>8 h 00 min kept</strong></div>
+    <div><span>Fill short gaps, mask the rest</span><strong data-new>8 h 00 min kept</strong></div>
+  </div>
+  <p class="note">Orange line: a short gap filled in. Orange band: masked. The signal and thresholds are illustrative, not Apnimed’s.</p>
+</div>
+<script>
+  // One sample per half minute across eight hours.
+  const N = 960, LIMIT = 20;
+  const root = document.querySelector<HTMLElement>('#dropout')!;
+  const svg = root.querySelector('svg')!, bands = svg.querySelector('g')!;
+  const trace = svg.querySelector<SVGPathElement>('.trace')!, filled = svg.querySelector<SVGPathElement>('.filled')!;
+  const y = Array.from({ length: N }, (_, i) => 100 + 34 * Math.sin(i / 71) + 16 * Math.sin(i / 23 + 1) + 9 * Math.sin(i / 7.3) + 12 * (Math.random() - 0.5));
+  let lost = new Uint8Array(N);
+  const time = (samples: number) => `${Math.floor(samples / 120)} h ${String(Math.round((samples % 120) / 2)).padStart(2, '0')} min kept`;
+
+  function draw() {
+    let d = '', fill = '', rects = '', masked = 0, any = false;
+    for (let i = 0; i < N; ) {
+      let j = i;
+      while (j < N && lost[j] === lost[i]) j++;
+      if (!lost[i]) for (let k = i; k < j; k++) d += `${k === i ? 'M' : 'L'}${k} ${y[k].toFixed(1)}`;
+      else {
+        any = true;
+        // A gap can only be bridged when there is good data on both sides.
+        if (j - i <= LIMIT && i > 0 && j < N) {
+          const a = y[i - 1], b = y[j];
+          for (let k = i - 1; k <= j; k++) { const t = (k - i + 1) / (j - i + 1); fill += `${k === i - 1 ? 'M' : 'L'}${k} ${(a + (b - a) * t * t * (3 - 2 * t)).toFixed(1)}`; }
+        } else { masked += j - i; rects += `<rect x="${i}" y="0" width="${j - i}" height="200"/>`; }
+      }
+      i = j;
+    }
+    trace.setAttribute('d', d); filled.setAttribute('d', fill); bands.innerHTML = rects;
+    root.querySelector('[data-old]')!.textContent = any ? 'Nothing kept' : time(N);
+    root.querySelector('[data-new]')!.textContent = time(N - masked);
+  }
+  const cut = (at: number, minutes: number) => { lost.fill(1, Math.max(0, Math.round(at - minutes)), Math.min(N, Math.round(at + minutes))); draw(); };
+  root.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('button');
+    if (b?.dataset.gap) cut(80 + Math.random() * (N - 160), +b.dataset.gap);
+    else if (b) { lost = new Uint8Array(N); draw(); }
+  });
+  svg.addEventListener('click', (e) => { const r = svg.getBoundingClientRect(); cut(((e.clientX - r.left) / r.width) * N, 25); });
+  draw();
+</script>

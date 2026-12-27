@@ -9,11 +9,17 @@ const palettes: Record<'dark' | 'light', Record<string, Palette>> = {
   dark: {
     signal: ['#c9d1dd', ORANGE, '#5b6577'], lora: ['#c9d1dd', ORANGE, '#7f8aa0'], hypnogram: ['#b9c6f2', ORANGE, '#5268c4'],
     chat: ['#d9ebe2', '#2fb886', '#7aa593'], coverage: ['#ecd9d4', ORANGE, '#7c5a58'], ticket: ['#f4efff', '#7c4dff', '#b49cff'],
+    crowd: ['#f4efff', '#8b5cf6', '#b49cff'], certificate: ['#f4efff', '#7c4dff', '#a99bd0'], code: ['#f7f4ff', '#1a0d38', '#f7f4ff'],
+    dropout: ['#b9c6f2', ORANGE, '#7f93dc'], confusion: ['#b9c6f2', ORANGE, '#5268c4'], batch: ['#b9c6f2', ORANGE, '#8498e0'],
+    branches: ['#f0dcdc', '#f0433a', '#9a6a6c'], clock: ['#e6ebf5', '#f0433a', '#8496b4'], animal: ['#a9b5ab', ORANGE, '#8d9b90'], heatmap: ['#5f9a8c', ORANGE, '#c9e6c0'],
     skyline: ['#c9d1dd', ORANGE, '#8d98ac'], text: ['#14171f', '#ffffff', '#14171f'],
   },
   light: {
     signal: ['#ffffff', ORANGE, '#a9b4c4'], lora: ['#ffffff', ORANGE, '#b9c3d1'], hypnogram: ['#ffffff', ORANGE, '#5a74e6'],
     chat: ['#ffffff', '#12996a', '#a6cdbd'], coverage: ['#ffffff', ORANGE, '#c99f9a'], ticket: ['#ffffff', '#7c4dff', '#b49cff'],
+    crowd: ['#ffffff', '#8b5cf6', '#b49cff'], certificate: ['#ffffff', '#7c4dff', '#a99bd0'], code: ['#f7f4ff', '#1a0d38', '#f7f4ff'],
+    dropout: ['#ffffff', ORANGE, '#aab8f0'], confusion: ['#ffffff', ORANGE, '#5a74e6'], batch: ['#ffffff', ORANGE, '#aab8f0'],
+    branches: ['#ffffff', '#d3281f', '#c78f8f'], clock: ['#ffffff', '#d3281f', '#8fa3c4'], animal: ['#93a096', ORANGE, '#7e8c82'], heatmap: ['#ffffff', ORANGE, '#6fb8a4'],
     skyline: ['#ffffff', ORANGE, '#b9c3d1'], text: ['#14171f', '#ffffff', '#14171f'],
   },
 };
@@ -60,6 +66,8 @@ export function createStage({ canvas, sections, towers, reduced, phrase }: Stage
   const build: Record<string, () => Shape> = {
     signal: () => shapes.signal(N), lora: () => shapes.lora(N), hypnogram: () => shapes.hypnogram(N), chat: () => shapes.chat(N),
     coverage: () => shapes.coverage(N), ticket: () => shapes.ticket(N), skyline: () => shapes.skyline(N, towers), text: () => shapes.text(N, phrase),
+    code: () => shapes.code(N), crowd: () => shapes.crowd(N), certificate: () => shapes.certificate(N),
+    dropout: () => shapes.dropout(N), confusion: () => shapes.confusion(N), batch: () => shapes.batch(N), branches: () => shapes.branches(N), clock: () => shapes.clock(N), animal: () => shapes.animal(N), heatmap: () => shapes.heatmap(N),
   };
   const names = sections.map((s) => s.dataset.shape!);
   const list = names.map((n) => build[n]());
@@ -117,7 +125,7 @@ export function createStage({ canvas, sections, towers, reduced, phrase }: Stage
   /** Rest position of the figure for a section. */
   const layout = (i: number) => names[i] === 'signal'
     ? { x: 0, y: 2.3 - horizon * 10.1, k: small ? 0.8 : Math.max(1, halfW / 8.6) }
-    : { x: small ? 0 : halfW * 0.47, y: small ? 2.15 : 0.4, k: scale };
+    : { x: small ? 0 : halfW * 0.47, y: small ? 2.25 : 0.4, k: scale };
 
   const draw = (now: number) => {
     frame = 0;

@@ -22,6 +22,7 @@ export interface Role {
   points: string[];
   stack: string[];
   figure: string;
+  page?: string;
 }
 
 export const roles: Role[] = [
@@ -38,7 +39,7 @@ export const roles: Role[] = [
     figure: 'LoRA, in blocks. The large layers are frozen base weights. The thin orange ones are all you train.',
   },
   {
-    id: 'apnimed', shape: 'hypnogram', company: 'Apnimed', title: 'Full-Stack Software and Machine Learning Engineer',
+    id: 'apnimed', page: 'sleep-staging', shape: 'hypnogram', company: 'Apnimed', title: 'Full-Stack Software and Machine Learning Engineer',
     dates: 'Jan to Dec 2025, Mar to Aug 2026', place: 'Cambridge, MA',
     headline: 'Eight hours of sleep, scored in under two seconds.',
     points: [
@@ -86,15 +87,15 @@ export const ticketdude = {
   stack: ['React', 'Flutter', 'Python', 'Django', 'LLaMA', 'Redis', 'Celery', 'MySQL', 'DigitalOcean', 'fastlane'],
 };
 
-export interface Project { name: string; line: string; detail: string; stack: string[]; links: [string, string][] }
+export interface Project { name: string; line: string; detail: string; page?: string; stack: string[]; links: [string, string][] }
 export const projects: Project[] = [
   {
-    name: 'COE Advising Bot', line: 'Answers for 10,000+ Northeastern students, at any hour',
-    detail: 'After the college piloted vendor tools, I designed and built its own advising chatbot. Guided conversations handle the questions advisors were answering again and again. It is live, and used by the College of Engineering.',
+    name: 'COE Advising Bot', page: 'advising-bot', line: 'Answers for 10,000+ Northeastern students, at any hour',
+    detail: 'After the college piloted vendor tools, I designed and built its own advising bot. Guided conversations handle the questions advisors were answering again and again.',
     stack: ['React', 'JavaScript', 'Flask', 'OpenAI API', 'Python'], links: [['Try the bot', 'https://coehusky.vercel.app/']],
   },
   {
-    name: 'AnimaGo', line: 'Best Design, Civic Tech Hackathon 2025',
+    name: 'AnimaGo', page: 'animago', line: 'Best Design, Civic Tech Hackathon 2025',
     detail: 'An AR mobile game for finding and cataloging real wildlife. Point your phone at an animal, let computer vision identify it, and add it to your collection. Sightings feed a global heatmap, and players can donate to conservation groups.',
     stack: ['Python', 'FastAPI', 'PyTorch', 'YOLOv8', 'SAM', 'OpenCV', 'Firebase', 'Flet'],
     links: [['Devpost', 'https://devpost.com/software/animago'], ['Code', 'https://github.com/Tetraslam/AnimaGo'], ['Boston University coverage', 'https://www.bu.edu/spark/2025/03/05/2025-civic-tech-hackathon-breaks-record-in-attendance-and-creativity/']],

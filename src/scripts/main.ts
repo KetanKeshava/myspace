@@ -59,7 +59,7 @@ const spy = new IntersectionObserver((entries) => {
     if (a.hash === `#${(e.target as HTMLElement).dataset.nav}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
   }
 }, { rootMargin: '-45% 0px -50%' });
-document.querySelectorAll('main section').forEach((el) => spy.observe(el));
+if (navLinks.some((a) => a.getAttribute('href')!.startsWith('#'))) document.querySelectorAll('main section').forEach((el) => spy.observe(el));
 
 /* The header takes the color of whatever sheet is under it */
 const sheets = [...document.querySelectorAll<HTMLElement>('.sheet')];
@@ -86,17 +86,20 @@ const brief = $<HTMLDialogElement>('#brief')!;
 document.querySelectorAll('[data-brief]').forEach((b) => b.addEventListener('click', () => brief.showModal()));
 brief.addEventListener('click', (e) => { if (e.target === brief || (e.target as HTMLElement).closest('[data-close]')) brief.close(); });
 
-/* Say something in blocks */
-const say = $<HTMLFormElement>('#say')!, input = say.querySelector('input')!, share = $<HTMLButtonElement>('#share')!;
-const clean = (v: string) => v.replace(/[^\p{L}\p{N} .!?&+\-]/gu, '').slice(0, 18);
-const shared = clean(new URLSearchParams(location.search).get('say') ?? '');
-const phrase = shared || 'KK';
-const setShare = (v: string) => { share.hidden = !v; share.dataset.copy = `${location.origin}${location.pathname}?say=${encodeURIComponent(v)}#contact`; };
-if (shared) { input.value = shared; setShare(shared); }
-let typing = 0;
-const write = () => { const v = clean(input.value); setShare(v.trim()); stage?.write(v || 'KK'); };
-input.addEventListener('input', () => { clearTimeout(typing); typing = window.setTimeout(write, 350); });
-say.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); write(); });
+/* Say something in blocks (home page only) */
+let phrase = 'KK';
+const say = $<HTMLFormElement>('#say');
+if (say) {
+  const input = say.querySelector('input')!, share = $<HTMLButtonElement>('#share')!;
+  const clean = (v: string) => v.replace(/[^\p{L}\p{N} .!?&+\-]/gu, '').slice(0, 18);
+  const setShare = (v: string) => { share.hidden = !v; share.dataset.copy = `${location.origin}${location.pathname}?say=${encodeURIComponent(v)}#contact`; };
+  const shared = clean(new URLSearchParams(location.search).get('say') ?? '');
+  if (shared) { phrase = input.value = shared; setShare(shared); }
+  let typing = 0;
+  const write = () => { const v = clean(input.value); setShare(v.trim()); stage?.write(v || 'KK'); };
+  input.addEventListener('input', () => { clearTimeout(typing); typing = window.setTimeout(write, 350); });
+  say.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); write(); });
+}
 
 /* Live pull request status, on top of the snapshot from the last build */
 const oss = $('#open-source');
@@ -130,7 +133,7 @@ const boot = async () => {
     stage = createStage({
       canvas, reduced, phrase,
       sections: [...document.querySelectorAll<HTMLElement>('[data-shape]')],
-      towers: JSON.parse($('#towers')!.textContent!),
+      towers: JSON.parse($('#towers')?.textContent ?? '[]'),
     });
     stage.setTheme(theme());
     stage.setPaused(still || reduced);

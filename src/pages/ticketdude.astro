@@ -1,0 +1,102 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Brief from '../components/Brief.astro';
+import CaseHero from '../components/CaseHero.astro';
+import Scene from '../components/Scene.astro';
+import Next from '../components/Next.astro';
+import { links, ticketdude } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const site = links.ticketdude;
+const parts: [string, string][] = [
+  ['Web', 'React'],
+  ['Mobile', 'Flutter and Dart, with fastlane automating releases'],
+  ['Backend', 'Python and Django, with MySQL for data'],
+  ['Background work', 'Celery and Redis'],
+  ['Support', 'A chatbot based on LLaMA'],
+  ['Hosting', 'DigitalOcean'],
+];
+const previews = [
+  { slug: 'conferences', title: 'Conferences', text: 'Take a paper from submission through peer review to a slot on the published program.', alt: 'Speaker badge for a sample design conference' },
+  { slug: 'hackathons', title: 'Hackathons', text: 'Match solo builders with teams, route mentor requests, and make sure every demo gets judged.', alt: 'Chunky keyboard keys, one labeled Ship it' },
+  { slug: 'workshops', title: 'Workshops', text: 'Offer a canceled seat to the waitlist, arrange makeup sessions, and sign off finished projects.', alt: 'Orange spiral notebook labeled Prototype Lab' },
+];
+---
+<Base title="Ticketdude, an event platform by Ketan Keshava" description="How Ketan Keshava founded and built Ticketdude, the event platform behind 100K+ tickets and 75K+ check-ins." path="ticketdude/" ground="ticket">
+  <Header />
+  <main id="main">
+    <CaseHero shape="ticket" name="Ticketdude" back="ticketdude" stats={ticketdude.stats} lede="The event platform I founded, and have been building since 2022.">
+      <p>Organizers use it to sell tickets, check people in at the door, and send certificates when it’s over. I’m the founder and product lead.</p>
+      <p slot="actions" class="actions"><a class="btn solid" href={site}>Visit ticketdude.app</a></p>
+    </CaseHero>
+
+    <section class="sheet" aria-labelledby="o">
+      <div class="two">
+        <h2 id="o">One attendee list, from the first sale to the last certificate</h2>
+        <div class="prose">
+          <p>An event needs a way to sell tickets, a list at the door, a channel for announcements, and certificates at the end. Ticketdude keeps all of that in one place, so the person at the check-in desk sees the same list as the person handling registration.</p>
+          <p>It works on the web and on mobile. More than 40 organizers have used it, with over 30 events in a single month.</p>
+        </div>
+      </div>
+      <a class="shot" href={site}><img src={`${base}/img/ticketdude.webp`} width="1600" height="1000" loading="lazy" alt="Ticketdude home page: One place for conferences, hackathons and workshops" /></a>
+    </section>
+
+    <Scene shape="code" title="First, someone buys a ticket." figure="This is a real QR code. Scan it and it opens ticketdude.app.">
+      <ul class="points">
+        <li>They pay by card, with 3D Secure.</li>
+        <li>If the event has a member rate, Ticketdude verifies their IEEE membership number, or the association’s own ID, as they register.</li>
+        <li>They get a digital pass with a QR code. That code is their ticket from here on.</li>
+      </ul>
+    </Scene>
+
+    <Scene shape="crowd" title="Then everyone arrives at once." figure="Each figure stands for 1,000 tickets sold. The purple ones stand for the 75,000 check-ins.">
+      <ul class="points">
+        <li>Staff scan each pass at the door, and the count updates as people come in.</li>
+        <li>The desk can see who has registered, who has paid and who is already inside.</li>
+        <li>If plans change during the day, organizers can notify attendees.</li>
+      </ul>
+      <div class="shot"><img src={`${base}/img/td-checkin.webp`} width="876" height="920" loading="lazy" alt="Check-in screen for a sample conference: 460 registered, 384 checked in" /><span>The check-in view, with a sample event</span></div>
+    </Scene>
+
+    <Scene shape="certificate" title="When it’s over, the paperwork is done.">
+      <ul class="points">
+        <li>People who checked in get a certificate with their name on it.</li>
+        <li>Organizers download attendance reports, and can come back for them for three years.</li>
+      </ul>
+    </Scene>
+
+    <section class="sheet" aria-labelledby="b">
+      <div class="two">
+        <h2 id="b">How it’s built</h2>
+        <dl class="parts">{parts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+      <div class="two">
+        <h2>40% fewer support requests</h2>
+        <div class="prose">
+          <p>Questions from organizers and attendees tend to repeat. I added a chatbot based on LLaMA and automated the routine messages around tickets, check-ins and certificates. Together they cut support requests by 40%.</p>
+        </div>
+      </div>
+      <figure class="pull">
+        <blockquote><p>“The real-time event notifications feature is also a great addition and keeps everyone informed of what’s happening during the event.”</p></blockquote>
+        <figcaption>Chengappa M R<small>Technologist, Hewlett Packard Enterprise</small></figcaption>
+      </figure>
+    </section>
+
+    <section class="sheet alt" aria-labelledby="n">
+      <h2 id="n">What I’m working on next</h2>
+      <div class="previews">
+        {previews.map((p) => (
+          <a href={`${site}/${p.slug}`}>
+            <img src={`${base}/img/td-${p.slug}.webp`} width="800" height="800" loading="lazy" alt={p.alt} />
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </a>
+        ))}
+      </div>
+      <p class="note">These tools are in preview. Ticket sales, check-in, updates, certificates and reports are live today.</p>
+    </section>
+
+    <Next slug="sleep-staging" name="Sleep staging at Apnimed" line="A full night, scored in under two seconds" />
+  </main>
+  <Brief />
+</Base>

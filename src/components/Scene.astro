@@ -1,0 +1,13 @@
+---
+interface Props { shape: string; title: string; figure?: string }
+const { shape, title, figure } = Astro.props;
+const id = `scene-${shape}`;
+---
+<section class="chapter" data-shape={shape} aria-labelledby={id}>
+  <div class="grab" data-grab aria-hidden="true"></div>
+  <div class="copy">
+    <h2 id={id}>{title}</h2>
+    <slot />
+  </div>
+  {figure && <div class="figure"><p>{figure}</p></div>}
+</section>

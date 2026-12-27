@@ -31,3 +31,14 @@ npm run dev
 Every push to `main` deploys to GitHub Pages, and a daily run picks up new posts. In the repository settings, Pages must use **GitHub Actions** as its source.
 
 For a custom domain, set `SITE_URL` and `BASE_PATH=/` for the build step in `.github/workflows/deploy.yml`.
+
+## Project pages
+
+Each lives in `src/pages/` and is built from `CaseHero`, `Scene` and `Next`:
+
+- `ticketdude.astro`
+- `sleep-staging.astro`, with an interactive sensor-dropout demo in `DropoutDemo.astro`
+- `advising-bot.astro`
+- `animago.astro`
+
+To add a figure, write it in `src/scripts/shapes.ts`, then register it in `src/scripts/stage.ts` (both palettes and `build`) and give it a ground color in `src/styles/site.css`.

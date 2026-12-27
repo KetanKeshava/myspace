@@ -1,5 +1,6 @@
 ---
 import type { Role } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { role } = Astro.props as { role: Role };
 ---
 <section class="chapter" id={role.id} data-shape={role.shape} data-nav="work" aria-labelledby={`${role.id}-t`}>
@@ -10,6 +11,7 @@ const { role } = Astro.props as { role: Role };
     <p class="title">{role.title}, {role.place}</p>
     <ul class="points">{role.points.map((p) => <li>{p}</li>)}</ul>
     <p class="stack">{role.stack.join(', ')}</p>
+    {role.page && <p class="actions"><a class="btn solid" href={`${base}/${role.page}/`}>How it works</a></p>}
   </div>
   <div class="figure"><p>{role.figure}</p></div>
 </section>
