@@ -1,0 +1,14 @@
+---
+// A points hourglass: 25 gems in a pile, and one more on its way down for the "+".
+interface Props { color: string; shade: string }
+const { color, shade } = Astro.props;
+const rows = [7, 6, 5, 4, 3];
+const gems = rows.flatMap((n, r) => Array.from({ length: n }, (_, i) => [80 + (i - (n - 1) / 2) * 15.4, 203 - r * 13.2]));
+const gem = (x: number, y: number) => ({ transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})` });
+---
+<svg viewBox="0 0 160 236" aria-hidden="true">
+  <path fill="var(--glass)" stroke="var(--ink)" stroke-width="3" d="M24 20h112c0 52-46 62-46 98s46 46 46 98H24c0-52 46-62 46-98S24 72 24 20z" />
+  <g class="drop"><g {...gem(80, 122)}><path fill={color} d="M-7 0-3.5-6h7L7 0 0 7z" /><path fill={shade} d="M-7 0H7L0 7z" /></g></g>
+  {gems.map(([x, y]) => <g {...gem(x, y)}><path fill={color} d="M-7.5 0-3.7-6.5h7.4L7.5 0 0 7.5z" /><path fill={shade} d="M-7.5 0h15L0 7.5z" /></g>)}
+  <path fill="#c9962f" d="M12 6h136v14H12zM12 216h136v14H12z" /><path fill="#8f641a" d="M12 16h136v4H12zM12 226h136v4H12z" />
+</svg>

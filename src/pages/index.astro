@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import Art from '../components/Art.astro';
 import Career from '../components/Career.astro';
 import Candles from '../components/Candles.astro';
+import Hourglass from '../components/Hourglass.astro';
 import Seal from '../components/Seal.astro';
 import Squares from '../components/Squares.astro';
 import Small from '../components/Small.astro';
@@ -244,18 +245,30 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       <div class="long">
         <div class="facts">
           <div><h3>Education</h3>
-            <dl>
-              <div><dt>Northeastern University, Boston</dt><dd>M.S. in Computer Software Engineering, December 2025</dd></div>
-              <div><dt>Visvesvaraya Technological University, Bangalore</dt><dd>B.E. in Computer Science and Engineering, 2020</dd></div>
-            </dl>
+            <ul class="diplomas">
+              <li><div><strong>Northeastern University</strong><p>Boston</p><p class="degree">M.S. in Computer Software Engineering</p><p>December 2025</p></div><Seal seed={3} /></li>
+              <li><div><strong>Visvesvaraya Technological University</strong><p>Bangalore</p><p class="degree">B.E. in Computer Science and Engineering</p><p>2020</p></div><Seal seed={8} /></li>
+            </ul>
           </div>
           <div><h3>Events and community</h3>
-            <dl class="stats"><div><dt>hackathons won</dt><dd>25+</dd></div><div><dt><a href={links.githubEarlier}>IEEE event sites</a> with public code</dt><dd>25+</dd></div></dl>
+            <ul class="points-won">
+              <li><Hourglass color="#d8232f" shade="#8f1019" /><p><b>25+</b>hackathons won</p></li>
+              <li><Hourglass color="#e3a52c" shade="#8f5d0c" /><p><b>25+</b><a href={links.githubEarlier}>IEEE event sites</a> with public code</p></li>
+            </ul>
             <p>I’m a long-time IEEE volunteer with the Bangalore Section, and have built websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE.</p>
           </div>
         </div>
-        <h3>Tools I work with</h3>
-        <dl class="tools">{skills.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <div class="cupboard">
+          <h3>Tools I work with</h3>
+          <div class="shelves">
+            {skills.map(([shelf, tools, less = []], s) => (
+              <div><h4>{shelf}</h4>
+                <ul>{[...tools, ...less].map((t, i) => <li class:list={['jar', `shape-${(i + s) % 3}`, i >= tools.length && 'little']} style={`--c:var(--brew-${(i * 2 + s) % 5});--fill:${58 + ((i * 17 + s * 11) % 30)}%`}><span>{t}</span></li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <p>Little bottles are the ones I use less.</p>
+        </div>
       </div>
     </section>
 

@@ -221,11 +221,12 @@ export const recommendations: { name: string; role: string; img: string; url: st
   },
 ];
 
-export const skills: [string, string][] = [
-  ['Languages', 'Python, TypeScript, JavaScript, Go, Java. Also C, C++ and C#'],
-  ['Machine learning', 'PyTorch, Hugging Face Transformers, LLaMA, scikit-learn, OpenCV, YOLOv8, NumPy, Pandas'],
-  ['Web and mobile', 'React, Next.js, Angular, Flutter, SwiftUI, Android'],
-  ['Backend', 'FastAPI, Django, Flask, Node.js, Express'],
-  ['Data', 'PostgreSQL, MySQL, MongoDB, DocumentDB, Firebase, SQLite'],
-  ['Cloud', 'AWS, Docker, Kubernetes, Kafka, Terraform, GitHub Actions'],
+/** Shelf, tools, and tools I use less often. */
+export const skills: [string, string[], string[]?][] = [
+  ['Languages', ['Python', 'TypeScript', 'JavaScript', 'Go', 'Java'], ['C', 'C++', 'C#']],
+  ['Machine learning', ['PyTorch', 'Hugging Face Transformers', 'LLaMA', 'scikit-learn', 'OpenCV', 'YOLOv8', 'NumPy', 'Pandas']],
+  ['Web and mobile', ['React', 'Next.js', 'Angular', 'Flutter', 'SwiftUI', 'Android']],
+  ['Backend', ['FastAPI', 'Django', 'Flask', 'Node.js', 'Express']],
+  ['Data', ['PostgreSQL', 'MySQL', 'MongoDB', 'DocumentDB', 'Firebase', 'SQLite']],
+  ['Cloud', ['AWS', 'Docker', 'Kubernetes', 'Kafka', 'Terraform', 'GitHub Actions']],
 ];
