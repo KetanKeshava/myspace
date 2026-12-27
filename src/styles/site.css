@@ -179,13 +179,13 @@ main > section > h2 { max-width: 18ch; margin-bottom: clamp(2rem, 4.5vw, 4rem); 
 .rail a { display: flex; flex-direction: column; justify-content: space-between; gap: 3.5rem; height: 100%; min-height: 17rem; padding: 1.4rem 1.5rem; background: var(--alt); border-radius: 0.5rem; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
 .shots li { width: min(36rem, 84vw); }
 .shots.shots a { justify-content: flex-start; gap: 0.5rem; min-height: 0; padding: 0; background: none; color: inherit; }
-.shots img { width: 100%; aspect-ratio: 1.6; object-fit: cover; object-position: top; margin-bottom: 0.6rem; border-radius: 0.5rem; outline: 1px solid var(--line); outline-offset: -1px; }
+.shots img { width: 100%; aspect-ratio: 1200 / 723; object-fit: cover; object-position: top; margin-bottom: 0.6rem; border-radius: 0.5rem; outline: 1px solid var(--line); outline-offset: -1px; }
 .shots strong { font-size: 1.4rem; line-height: 1.2; font-weight: 640; letter-spacing: -0.015em; }
 .shots.shots span { max-width: 32rem; font-size: 1.125rem; line-height: 1.45; font-weight: 400; color: var(--soft); }
 .shots a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
 .rail b { font-size: clamp(4.4rem, 9vw, 7.6rem); line-height: 0.8; font-weight: 700; letter-spacing: -0.06em; margin: 0.4rem 0 0 -0.04em; }
 .rail span { max-width: 18rem; font-size: 1.3rem; line-height: 1.25; font-weight: 560; }
-.rail a:hover { background: #ffc12e; color: #10231b; }
+.rail:not(.shots) a:hover { background: #ffc12e; color: #10231b; }
 .ruler { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
 .ruler div { position: relative; flex: 1; height: 1.1rem; background: linear-gradient(90deg, var(--soft) 1px, transparent 1px) 0 100% / 0.75rem 50% repeat-x; }
 .needle { position: absolute; bottom: 0; width: 3px; height: 1.1rem; margin-left: -1.5px; background: var(--mark); }
