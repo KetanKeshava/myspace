@@ -99,12 +99,18 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
           <div class="cover-art"><Art kind="fox" /></div>
         </a>
       </div>
-      <div class="lessons">
+      <div class="concepts">
         <div class="lessons-head"><h3>Five Microsoft products, rethought</h3><p>Working prototypes, each built around one idea. Independent concepts, not affiliated with Microsoft.</p></div>
-        <ul class="rail shots" tabindex="0" aria-label="Microsoft product concepts, scrolls sideways">
-          {reimagined.map((r) => <li><a href={r.url}><img src={`${base}/img/ms-${r.img}.webp`} width="1200" height="750" loading="lazy" alt={`${r.name} prototype`} /><strong>{r.name}. {r.idea}</strong><span>{r.text}</span></a></li>)}
+        <ul>
+          {reimagined.map((r) => (
+            <li><a href={r.url}>
+              <span class="closeup" data-tone={r.tone}><picture>{r.phone && <source media="(max-width: 560px)" srcset={`${base}/img/idea-${r.img}-phone.webp`} width={r.phone[0]} height={r.phone[1]} />}<img src={`${base}/img/idea-${r.img}.webp`} width={r.size[0]} height={r.size[1]} loading="lazy" alt={r.alt} /></picture></span>
+              <strong><b>{r.name}</b>{r.idea}</strong>
+              <span class="why">{r.text}</span>
+              <span class="go">See the code</span>
+            </a></li>
+          ))}
         </ul>
-        <div class="ruler"><button type="button" data-step="-1" aria-label="Previous">←</button><div aria-hidden="true"><i class="needle"></i></div><button type="button" data-step="1" aria-label="Next">→</button></div>
       </div>
       <div class="saved long">
         <div class="lessons-head"><h3>Hours of work, now minutes</h3><p>Three tools I built for clinical work. Bars are to scale, with a day as 8 hours.</p></div>

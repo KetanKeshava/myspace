@@ -61,24 +61,6 @@ document.addEventListener('click', async (e) => {
   setTimeout(() => { button.textContent = label; }, 1800);
 });
 
-/* Sideways rail with a ruler that shows where you are */
-document.querySelectorAll<HTMLElement>('.rail').forEach((rail) => {
-  const box = rail.parentElement!, needle = box.querySelector<HTMLElement>('.needle')!;
-  const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-step]')];
-  const update = () => {
-    const max = rail.scrollWidth - rail.clientWidth;
-    const at = max > 1 ? Math.min(Math.max(rail.scrollLeft / max, 0), 1) : 0;
-    needle.style.left = `${at * 100}%`;
-    box.classList.toggle('fits', max <= 1);
-    buttons.forEach((b) => { b.disabled = +b.dataset.step! < 0 ? at < 0.01 : at > 0.99; });
-  };
-  rail.addEventListener('scroll', update, { passive: true });
-  new ResizeObserver(update).observe(rail);
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    rail.scrollBy({ left: +b.dataset.step! * rail.firstElementChild!.getBoundingClientRect().width, behavior: calm.matches ? 'auto' : 'smooth' });
-  }));
-});
-
 /* Live pull request status, on top of the snapshot from the last build */
 const oss = $('#open-source');
 if (oss) new IntersectionObserver(async (entries, io) => {

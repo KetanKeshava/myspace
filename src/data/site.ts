@@ -156,13 +156,13 @@ export const projects: Project[] = [
 ];
 
 const gh = 'https://github.com/KetanKeshava/';
-/** Concept prototypes, one per Microsoft product. */
-export const reimagined: { name: string; img: string; idea: string; text: string; url: string }[] = [
-  { name: 'Word', img: 'word', url: gh + 'word-voice', idea: 'Keep your own voice', text: 'Measures how you write, then flags the sentences AI has flattened and offers them back in your style.' },
-  { name: 'PowerPoint', img: 'powerpoint', url: gh + 'powerpoint-buildplan', idea: 'See the plan before the edit', text: 'The agent proposes numbered steps. You approve, change or reject each one before it touches a slide.' },
-  { name: 'Edge', img: 'edge', url: gh + 'edge-trust', idea: 'An agent that asks first', text: 'Every browsing step comes with a reason and a confidence rating, and the agent stops itself when it’s unsure.' },
-  { name: 'Teams', img: 'teams', url: gh + 'teams-context', idea: 'Meetings that stay connected', text: 'A recap that links decisions and action items to the emails, files and tasks around them.' },
-  { name: 'SharePoint', img: 'sharepoint', url: gh + 'sharepoint-health', idea: 'A health score for every page', text: 'Shows authors, as they type, how useful their page will be to the AI that reads it.' },
+/** Concept prototypes, one per Microsoft product. Each image is a close-up captured from the running prototype. */
+export const reimagined: { name: string; img: string; tone: string; size: [number, number]; phone?: [number, number]; alt: string; idea: string; text: string; url: string }[] = [
+  { name: 'Word', img: 'word', tone: 'cloud', phone: [900, 1044], size: [1200, 761], alt: 'A generic opening sentence crossed out, with a rewrite that raises the voice match from 27% to 72%', url: gh + 'word-voice', idea: 'Keep your own voice', text: 'Measures how you write, then flags the sentences AI has flattened and offers them back in your style.' },
+  { name: 'PowerPoint', img: 'powerpoint', tone: 'tuning', size: [960, 948], alt: 'One proposed step showing the slide now and after, with edit, reject and approve buttons', url: gh + 'powerpoint-buildplan', idea: 'See the plan before the edit', text: 'The agent proposes numbered steps. You approve, change or reject each one before it touches a slide.' },
+  { name: 'Edge', img: 'edge', tone: 'animal', size: [960, 774], alt: 'A booking step marked as needing you, because the agent guessed an aisle seat', url: gh + 'edge-trust', idea: 'An agent that asks first', text: 'Every browsing step comes with a reason and a confidence rating, and the agent stops itself when it’s unsure.' },
+  { name: 'Teams', img: 'teams', tone: 'ticket', size: [960, 495], alt: 'An email quoted in a meeting recap, with the reason it was matched', url: gh + 'teams-context', idea: 'Meetings that stay connected', text: 'A recap that links decisions and action items to the emails, files and tasks around them.' },
+  { name: 'SharePoint', img: 'sharepoint', tone: 'sleep', size: [960, 1060], alt: 'A page scoring 55 for content health, with a checklist of what is missing', url: gh + 'sharepoint-health', idea: 'A health score for every page', text: 'Shows authors, as they type, how useful their page will be to the AI that reads it.' },
 ];
 
 export const certs: [string, string, string][] = [
