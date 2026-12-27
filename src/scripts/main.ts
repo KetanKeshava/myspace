@@ -4,12 +4,25 @@ const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)
 
 /* Theme */
 const themeButton = $<HTMLButtonElement>('#theme')!;
-const labelTheme = () => themeButton.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+const labelTheme = () => {
+  const light = root.dataset.theme === 'light';
+  themeButton.setAttribute('aria-label', light ? 'Nox, switch to dark mode' : 'Lumos, switch to light mode');
+  themeButton.title = light ? 'Nox (dark mode)' : 'Lumos (light mode)';
+};
 labelTheme();
 themeButton.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-  try { localStorage.setItem('theme', root.dataset.theme); } catch { /* private mode */ }
-  labelTheme();
+  const cast = () => {
+    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch { /* private mode */ }
+    labelTheme();
+  };
+  if (!document.startViewTransition || calm.matches) { cast(); return; }
+  // The new theme spreads out from the button.
+  const b = themeButton.getBoundingClientRect();
+  root.style.setProperty('--x', `${b.x + b.width / 2}px`);
+  root.style.setProperty('--y', `${b.y + b.height / 2}px`);
+  root.classList.add('casting');
+  document.startViewTransition(cast).finished.finally(() => root.classList.remove('casting'));
 });
 
 /* How long do you have? Folds the page down to fit. */

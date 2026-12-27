@@ -2,7 +2,7 @@
 
 My portfolio: https://ketankeshava.github.io/myspace/
 
-Flat color, large type and real evidence. Every project keeps its own color wherever it appears, in both themes. "How long do you have?" folds the home page to fit the answer, and `?time=1` or `?time=5` links straight to a shorter version.
+Scarlet, gold and candlelight, with large type and real evidence. Dark mode is a castle at night and light mode is parchment. Every project keeps its own color wherever it appears, in both themes. "How long do you have?" folds the home page to fit the answer, and `?time=1` or `?time=5` links straight to a shorter version.
 
 Built with Astro and TypeScript. The drawings are SVG, generated at build time.
 
@@ -23,8 +23,10 @@ npm run dev
 
 - `src/data/site.ts` holds all the writing: roles, projects, certifications, links.
 - `src/components/Art.astro` draws every figure, including the scannable ticket.
-- `src/components/Career.astro`, `Seal.astro`, `Squares.astro` and `Small.astro` draw the job panels, certification seals, project losses and smaller project tiles.
-- `src/scripts/main.ts` runs the theme switch, the reading-time picker, the sideways galleries and the live pull request status.
+- `src/components/Career.astro`, `Seal.astro`, `Squares.astro` and `Small.astro` draw the job panels, wax seals, project losses and smaller project tiles.
+- `src/components/Candles.astro` hangs the candles in the opening.
+- `src/components/Map.astro` is the map of the site. Open it from the footer, or type "I solemnly swear" on any page.
+- `src/scripts/main.ts` runs the theme switch, the reading-time picker and the live pull request status.
 - `src/styles/site.css` has both color themes and the project colors at the top.
 
 ## Deploying

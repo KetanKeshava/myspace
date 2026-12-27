@@ -5,6 +5,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Art from '../components/Art.astro';
 import Career from '../components/Career.astro';
+import Candles from '../components/Candles.astro';
 import Seal from '../components/Seal.astro';
 import Squares from '../components/Squares.astro';
 import Small from '../components/Small.astro';
@@ -37,6 +38,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
 
   <main id="main">
     <section class="hero" id="top">
+      <Candles />
       <h1 class="name"><span>Ketan</span> <span>Keshava</span></h1>
       <img class="me" src={`${base}/img/ketan-cut.webp`} width="900" height="1236" alt="Ketan Keshava, smiling, in a black zip-up jacket" fetchpriority="high" />
       <div class="intro">
@@ -148,7 +150,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
 
     <section class="career" id="experience" data-nav="experience" aria-labelledby="ex-t">
       <div class="opener">
-        <h2 id="ex-t">I built my first app at 14 and never really stopped.</h2>
+        <h2 id="ex-t">I built my first app at fourteen and never really stopped.</h2>
         <div>
           <p>I like owning the whole path: cleaning the data, training the model, putting it behind an API that stays up, and making the screen someone actually uses.</p>
           <p class="links"><a href={resume}>Full résumé (PDF)</a></p>
@@ -181,7 +183,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
         <p class="tally"><b data-count="prs">{oss.prs.length}</b> pull requests to <b data-count="projects">{Object.keys(repos).length}</b> projects. <b data-count="merged">{count('merged')}</b> merged so far, <b data-count="open">{count('open')}</b> in review.</p>
       </div>
       <ul class="wall">{wall.map((w) => <li><a href={w.url} data-repo={w.repo} data-merged={w.merged ? '' : undefined} style={`--s:${w.size}`}>{w.name}</a></li>)}</ul>
-      <p class="key">The bigger the name, the more GitHub stars it has. <span>Yellow</span> means my change is merged.</p>
+      <p class="key">The bigger the name, the more GitHub stars it has. <span>Gold</span> means my change is merged.</p>
       <PullRequests prs={merged} repos={repos} />
       {rest.length > 0 && <details class="more long"><summary>Show the other {rest.length}</summary><PullRequests prs={rest} repos={repos} /></details>}
       <p class="links"><a href={links.github}>GitHub</a><a href={links.githubEarlier}>Earlier GitHub account</a></p>
@@ -238,7 +240,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
         <h2 id="ce-t">Five Databricks certifications</h2>
         <p class="links"><a href={links.credentials}>All verified credentials, including IEEE</a></p>
       </div>
-      <ul class="certs">{certs.map(([name, date, id], i) => <li><a href={`https://www.credential.net/${id}`}><Seal points={i ? 12 + i * 3 : 24} /><span><strong>{name}</strong><small>{date}</small></span></a></li>)}</ul>
+      <ul class="certs">{certs.map(([name, date, id], i) => <li><a href={`https://www.credential.net/${id}`}><Seal seed={i * 1.9} /><span><strong>{name}</strong><small>{date}</small></span></a></li>)}</ul>
       <div class="long">
         <div class="facts">
           <div><h3>Education</h3>

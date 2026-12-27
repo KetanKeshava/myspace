@@ -63,7 +63,7 @@ const parts: [string, string][] = [
     </section>
 
     <Chapter title="No model shipped on accuracy alone." flip>
-      <Panel slot="figure" kind="confusion" tone="sleep" caption="A four-class confusion matrix. Yellow is where model and human agree. Values are illustrative." />
+      <Panel slot="figure" kind="confusion" tone="sleep" caption="A four-class confusion matrix. Gold is where model and human agree. Values are illustrative." />
       <p>People spend about half the night in light sleep. A model that always answers “light” would look half right and be useless.</p>
       <p>So I owned an evaluation harness that every candidate had to pass. It scored each one against polysomnography, the clinical reference for sleep, annotated by experts.</p>
       <dl class="parts tight">{measures.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

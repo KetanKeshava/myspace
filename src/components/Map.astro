@@ -1,0 +1,61 @@
+---
+// A map of the site. It opens from the footer, or by typing the first words of the oath anywhere.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const onHome = Astro.url.pathname.replace(/\/$/, '') === base;
+const home = onHome ? '' : `${base}/`;
+const rooms = [
+  ['a', `${base}/ticketdude/`, 'The box office', 'Ticketdude'],
+  ['b', `${base}/fine-tuning/`, 'The training room', 'Live fine-tuning'],
+  ['c', `${base}/sleep-staging/`, 'The dormitory', 'Sleep staging at Apnimed'],
+  ['d', `${home}#experience`, 'The moving staircase', 'Experience'],
+  ['e', `${base}/advising-bot/`, 'The study hall', 'COE Advising Bot'],
+  ['f', `${base}/animago/`, 'The grounds', 'AnimaGo'],
+  ['g', `${home}#writing`, 'The library', 'Writing'],
+  ['o', `${home}#open-source`, 'The workshop', 'Open source'],
+  ['i', '#contact', 'The owl post', 'Contact'],
+];
+---
+<dialog id="map" aria-labelledby="map-t">
+  <div class="plan">
+    <div class="hall"><h2 id="map-t" tabindex="-1" autofocus>A map of Ketan’s work</h2><p>Pick a room and follow the footsteps.</p></div>
+    {rooms.map(([k, href, room, what]) => <a href={href} style={`grid-area:${k}`}><strong>{room}</strong><span>{what}</span></a>)}
+    <svg aria-hidden="true"></svg>
+  </div>
+  <form method="dialog"><button class="btn" type="submit">Mischief managed</button><p>A fan’s tribute, not affiliated with J.K. Rowling or Warner Bros.</p></form>
+</dialog>
+<script>
+  const map = document.querySelector<HTMLDialogElement>('#map')!;
+  const plan = map.querySelector<HTMLElement>('.plan')!, hall = map.querySelector<HTMLElement>('.hall')!, svg = map.querySelector('svg')!;
+  const FOOT = 'M0-9c3.3 0 4.6 3 4.300 6.200C4 0 3 1.300 2.700 3h-5C-2.800 1-4.300-1-4.300-4-4.300-7-3-9 0-9zM-2.200 4.6h4.700C2.700 7.600 2 9 .2 9s-2.500-1.600-2.400-4.400z';
+  /** Walks a pair of feet from the hall to a room, along a slight curve. */
+  function walk(to: HTMLElement) {
+    const p = plan.getBoundingClientRect(), h = hall.getBoundingClientRect(), r = to.getBoundingClientRect();
+    const x0 = h.x + h.width / 2 - p.x, y0 = h.bottom - p.y - 26;
+    const x1 = r.x + r.width / 2 - p.x, y1 = r.y + r.height / 2 - p.y;
+    const cx = (x0 + x1) / 2 + (y1 - y0) * 0.22, cy = (y0 + y1) / 2 - (x1 - x0) * 0.22;
+    const steps = Math.max(Math.round(Math.hypot(x1 - x0, y1 - y0) / 21), 4);
+    svg.setAttribute('viewBox', `0 0 ${p.width} ${p.height}`);
+    svg.innerHTML = Array.from({ length: steps }, (_, i) => {
+      const t = (i + 0.5) / (steps + 1.5), u = 1 - t, side = i % 2 ? 1 : -1;
+      const x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      const a = (Math.atan2(u * (cy - y0) + t * (y1 - cy), u * (cx - x0) + t * (x1 - cx)) * 180) / Math.PI + 90;
+      return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)}) translate(${side * 6} 0)"><path style="animation-delay:${i * 70}ms" d="${FOOT}"/></g>`;
+    }).join('');
+  }
+  const links = [...plan.querySelectorAll<HTMLAnchorElement>('a')];
+  for (const a of links) {
+    a.addEventListener('pointerenter', () => walk(a));
+    a.addEventListener('focus', () => walk(a));
+    a.addEventListener('click', () => map.close());
+  }
+  const open = () => { if (map.open) return; map.showModal(); map.scrollTop = 0; walk(links[0]); };
+  document.querySelectorAll('[data-map]').forEach((b) => b.addEventListener('click', open));
+  let typed = '';
+  document.addEventListener('keydown', (e) => {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('textarea, input:not([type=radio])')) return;
+    typed = (typed + e.key.toLowerCase()).replace(/[^a-z]/g, '').slice(-24);
+    if (typed.endsWith('isolemnlyswear')) { typed = ''; open(); }
+    if (typed.endsWith('mischiefmanaged')) { typed = ''; map.close(); }
+  });
+  addEventListener('resize', () => { svg.innerHTML = ''; });
+</script>

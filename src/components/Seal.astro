@@ -1,10 +1,13 @@
 ---
-// A rosette with a tick in it.
-interface Props { points: number }
-const { points } = Astro.props;
-const d = Array.from({ length: points * 2 }, (_, i) => {
-  const a = (i * Math.PI) / points, r = i % 2 ? 41 : 49;
-  return `${(50 + r * Math.sin(a)).toFixed(1)} ${(50 - r * Math.cos(a)).toFixed(1)}`;
-}).join('L');
+// A wax seal. Each one is pressed a little differently.
+interface Props { seed: number }
+const { seed } = Astro.props;
+const n = 40;
+const p = Array.from({ length: n }, (_, i) => {
+  const a = (i / n) * 2 * Math.PI, r = 45 + 2.4 * Math.sin(a * 5 + seed) + 1.8 * Math.sin(a * 8 + seed * 2.3);
+  return [50 + r * Math.sin(a), 50 - r * Math.cos(a)];
+});
+const mid = (a: number[], b: number[]) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
+const d = `M${mid(p[n - 1], p[0])}` + p.map((q, i) => `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${mid(q, p[(i + 1) % n])}`).join('') + 'Z';
 ---
-<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d={`M${d}Z`} /><path fill="none" stroke="var(--hole)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="m31 51 13 13 25-28" /></svg>
+<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d={d} /><circle cx="50" cy="50" r="33" fill="none" stroke="var(--hole)" stroke-width="2.5" /><path fill="none" stroke="var(--hole)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" d="m36 51 10 10 19-21" /></svg>

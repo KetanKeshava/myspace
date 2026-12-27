@@ -60,8 +60,8 @@ const sightings = Array.from({ length: 190 }, (_, i) => {
 ---
 {kind === 'ticket' && <svg class="art" viewBox="0 0 560 250" role="img" aria-label={label ?? 'A ticket with a QR code that opens ticketdude.app'}>
   <path fill="#fff" d="M10 0h540a10 10 0 0 1 10 10v95a20 20 0 0 0 0 40v95a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10v-95a20 20 0 0 0 0-40V10A10 10 0 0 1 10 0z" />
-  <path stroke="#1c1240" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" d="M330 14v222" />
-  <g fill="#1c1240">
+  <path stroke="#35160f" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round" d="M330 14v222" />
+  <g fill="#35160f">
     <text x="28" y="50" font-size="17" font-weight="600">Ticketdude</text>
     <text x="25" y="134" font-size="70" font-weight="700" letter-spacing="-3">Admit one</text>
     <text x="28" y="196" font-size="16">Scan the code. It’s a real one,</text>
@@ -78,10 +78,10 @@ const sightings = Array.from({ length: 190 }, (_, i) => {
 </svg>}
 
 {kind === 'certificate' && <svg class="art" viewBox="0 0 520 350" role="img" aria-label="A certificate of participation">
-  <rect width="520" height="350" rx="6" fill="#fff" /><rect x="16" y="16" width="488" height="318" fill="none" stroke="#5a3fd6" stroke-width="3" />
-  <g fill="#1c1240" text-anchor="middle"><text x="260" y="84" font-size="19">This certifies that</text><text x="260" y="156" font-size="58" font-weight="700" letter-spacing="-2">Your Name</text><text x="260" y="204" font-size="19">was there, and checked in at the door.</text></g>
-  <path stroke="#1c1240" stroke-width="2" d="M60 290h150" />
-  <g fill="#ffc12e"><path d="m410 268-22 58 25-9 17 21 6-62z" /><path d="m446 268 22 58-25-9-17 21-4-62z" /><circle cx="428" cy="256" r="35" /></g><circle cx="428" cy="256" r="24" fill="none" stroke="#1c1240" stroke-width="2" />
+  <rect width="520" height="350" rx="6" fill="#fff" /><rect x="16" y="16" width="488" height="318" fill="none" stroke="#7c1219" stroke-width="3" />
+  <g fill="#35160f" text-anchor="middle"><text x="260" y="84" font-size="19">This certifies that</text><text x="260" y="156" font-size="58" font-weight="700" letter-spacing="-2">Your Name</text><text x="260" y="204" font-size="19">was there, and checked in at the door.</text></g>
+  <path stroke="#35160f" stroke-width="2" d="M60 290h150" />
+  <g fill="#f0bd45"><path d="m410 268-22 58 25-9 17 21 6-62z" /><path d="m446 268 22 58-25-9-17 21-4-62z" /><circle cx="428" cy="256" r="35" /></g><circle cx="428" cy="256" r="24" fill="none" stroke="#35160f" stroke-width="2" />
 </svg>}
 
 {kind === 'hypnogram' && <svg class="art hyp" viewBox="-72 0 594 258" role="img" aria-label="An illustrative night of sleep, moving between wake, REM, light and deep">
@@ -113,16 +113,16 @@ const sightings = Array.from({ length: 190 }, (_, i) => {
     <g fill="var(--p-ink)"><rect x="160" y="4" width="200" height="46" rx="6" /><rect x="312" y="98" width="176" height="44" rx="6" /><rect x="244" y="190" width="140" height="42" rx="6" /></g>
     <g fill="none" stroke="var(--p-ink)" stroke-width="2.5"><rect x="32" y="98" width="176" height="44" rx="6" /><rect x="18" y="190" width="84" height="42" rx="6" /><rect x="148" y="190" width="84" height="42" rx="6" /><rect x="440" y="190" width="78" height="42" rx="6" /><rect x="184" y="282" width="120" height="42" rx="6" /></g>
     <rect x="324" y="282" width="120" height="44" rx="6" fill="var(--p-pop)" />
-    <g fill="var(--p-bg)"><text x="260" y="33">Where do I start?</text><text x="400" y="126">Graduate</text><text x="314" y="217">Next prompt</text></g><text x="120" y="126" fill="var(--p-ink)">Undergraduate</text><text x="384" y="310" fill="var(--p-on-pop, #10231b)">The answer</text>
+    <g fill="var(--p-bg)"><text x="260" y="33">Where do I start?</text><text x="400" y="126">Graduate</text><text x="314" y="217">Next prompt</text></g><text x="120" y="126" fill="var(--p-ink)">Undergraduate</text><text x="384" y="310" fill="var(--p-on-pop, #35160f)">The answer</text>
   </g>
 </svg>}
 
 {kind === 'fox' && <svg class="art" viewBox="0 0 400 330" role="img" aria-label="A fox inside an object detector’s box">
   <path fill="#e4662a" d="M112 58 96 178l104 118 104-118-16-120-60 52h-56z" />
-  <path fill="#10231b" d="m112 58-7 58 36-33zM288 58l7 58-36-33z" />
+  <path fill="#35160f" d="m112 58-7 58 36-33zM288 58l7 58-36-33z" />
   <path fill="#fff" d="m96 178 62-4 42 62 42-62 62 4-104 118z" />
   <path fill="#c74f18" d="m200 110-28 0 28 126 28-126z" />
-  <circle cx="151" cy="160" r="9" fill="#10231b" /><circle cx="249" cy="160" r="9" fill="#10231b" /><path fill="#10231b" d="M182 268h36l-18 24z" />
+  <circle cx="151" cy="160" r="9" fill="#35160f" /><circle cx="249" cy="160" r="9" fill="#35160f" /><path fill="#35160f" d="M182 268h36l-18 24z" />
   <path fill="none" stroke="var(--p-ink)" stroke-width="5" d="M70 80V34h46M284 34h46v46M330 270v46h-46M116 316H70v-46" />
 </svg>}
 

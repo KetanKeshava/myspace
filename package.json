@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@fontsource-variable/familjen-grotesk": "^6.0.1",
+    "@fontsource/im-fell-double-pica": "^6.0.0",
     "astro": "^7.5.3",
     "onnxruntime-web": "^1.31.1"
   },
