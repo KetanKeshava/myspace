@@ -24,7 +24,7 @@ const recipe = [
 <Base title="Fine-tuning, live in your browser, by Ketan Keshava" description="A small language model before and after fine-tuning, running entirely in your browser. Type a message and compare." path="fine-tuning/" ground="lora">
   <Header />
   <main id="main">
-    <CaseHero shape="lora" name="Live fine-tuning" back="projects" lede="One small language model, before and after training. Both run in your browser."
+    <CaseHero shape="lora" name={'Live fine-\u2060tuning'} back="projects" lede="One small language model, before and after training. Both run in your browser."
       stats={[[`${(100 * lab.trained / (lab.total + lab.trained)).toFixed(1)}%`, 'of the weights were trained'], [`${tuned.fields}%`, `of fields right. Prompting alone got ${examples.fields}%`], [`${lab.minutes} min`, 'of training, on a CPU']]}
       figure="LoRA, in blocks. The large layers are the frozen model. The thin orange strips are all that was trained.">
       <p>The job: read a messy message to an event help desk, and pull out the six facts a support tool needs.</p>
