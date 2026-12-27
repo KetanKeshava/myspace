@@ -1,0 +1,40 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import '../styles/site.css';
+import { links } from '../data/site';
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const url = new URL(`${base}/`, Astro.site).href;
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Ketan Keshava', url, image: new URL(`${base}/img/ketan.webp`, Astro.site).href,
+  jobTitle: 'Senior Machine Learning Engineer', worksFor: { '@type': 'Organization', name: 'EY' },
+  alumniOf: ['Northeastern University', 'Visvesvaraya Technological University'],
+  sameAs: [links.linkedin, links.github, links.medium, links.substack],
+};
+---
+<!doctype html>
+<html lang="en" data-theme="dark" data-ground="signal">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(`${base}/og.png`, Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <script is:inline>try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <slot />
+    <script>import '../scripts/main';</script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+---
+interface Props { prs: { repo: string; title: string; url: string; state: string }[]; repos: Record<string, { stars: number }> }
+const { prs, repos } = Astro.props;
+const stars = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
+const label: Record<string, string> = { merged: 'Merged', open: 'In review', closed: 'Closed' };
+// Some projects ask for an issue tag or emoji at the start of the title.
+const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+---
+<ul class="prs">
+  {prs.map((p) => (
+    <li><a href={p.url}>
+      <span class="repo">{p.repo.split('/')[1]}<small>{stars(repos[p.repo]?.stars ?? 0)} stars</small></span>
+      <span class="what">{tidy(p.title)}</span>
+      <span class="state" data-state={p.state}>{label[p.state]}</span>
+    </a></li>
+  ))}
+</ul>
