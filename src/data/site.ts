@@ -165,12 +165,13 @@ export const reimagined: { name: string; img: string; tone: string; size: [numbe
   { name: 'SharePoint', img: 'sharepoint', tone: 'sleep', size: [960, 1060], alt: 'A page scoring 55 for content health, with a checklist of what is missing', url: gh + 'sharepoint-health', idea: 'A health score for every page', text: 'Shows authors, as they type, how useful their page will be to the AI that reads it.' },
 ];
 
-export const certs: [string, string, string][] = [
-  ['Machine Learning Professional', 'Nov 2026', 'acecc053-e10e-49ba-9189-f2c42515b05c'],
-  ['Generative AI Engineer Associate', 'Nov 2026', '3b600b7e-0b93-44ad-a2c8-99036b331203'],
-  ['Machine Learning Engineer Associate', 'Oct 2026', 'f619214e-3729-401f-8f3a-46b2f7851a8c'],
-  ['Data Engineer Associate', 'Dec 2026', '5f383639-dd1e-4a3d-b626-ddaaf8849556'],
-  ['Data Analyst Associate', 'Dec 2026', '62a26c09-8c09-4191-a6a9-4248a43ba3b9'],
+/** Subject, level, date, credential and emblem. The Professional one hangs in the middle. */
+export const certs: [string, 'Associate' | 'Professional', string, string, 'stars' | 'wand' | 'cauldron' | 'stairs' | 'ball'][] = [
+  ['Generative AI Engineer', 'Associate', 'Nov 2026', '3b600b7e-0b93-44ad-a2c8-99036b331203', 'wand'],
+  ['Machine Learning Engineer', 'Associate', 'Oct 2026', 'f619214e-3729-401f-8f3a-46b2f7851a8c', 'cauldron'],
+  ['Machine Learning', 'Professional', 'Nov 2026', 'acecc053-e10e-49ba-9189-f2c42515b05c', 'stars'],
+  ['Data Engineer', 'Associate', 'Dec 2026', '5f383639-dd1e-4a3d-b626-ddaaf8849556', 'stairs'],
+  ['Data Analyst', 'Associate', 'Dec 2026', '62a26c09-8c09-4191-a6a9-4248a43ba3b9', 'ball'],
 ];
 
 const m = 'https://medium.com/@ketan.keshav7/';

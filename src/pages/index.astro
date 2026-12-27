@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import Art from '../components/Art.astro';
 import Career from '../components/Career.astro';
 import Candles from '../components/Candles.astro';
+import Emblem from '../components/Emblem.astro';
 import Hourglass from '../components/Hourglass.astro';
 import Seal from '../components/Seal.astro';
 import Squares from '../components/Squares.astro';
@@ -241,7 +242,13 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
         <h2 id="ce-t">Five Databricks certifications</h2>
         <p class="links"><a href={links.credentials}>All verified credentials, including IEEE</a></p>
       </div>
-      <ul class="certs">{certs.map(([name, date, id], i) => <li><a href={`https://www.credential.net/${id}`}><Seal seed={i * 1.9} /><span><strong>{name}</strong><small>{date}</small></span></a></li>)}</ul>
+      <ul class="banners">
+        {certs.map(([name, level, date, id, emblem]) => (
+          <li class:list={[level === 'Professional' && 'pro']}>
+            <a href={`https://www.credential.net/${id}`}><span class="cloth"><Emblem kind={emblem} /><strong>{name}</strong><b>{level}</b><small>{date}</small><u>View credential</u></span></a>
+          </li>
+        ))}
+      </ul>
       <div class="long">
         <div class="facts">
           <div><h3>Education</h3>
@@ -258,16 +265,18 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
             <p>I’m a long-time IEEE volunteer with the Bangalore Section, and have built websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE.</p>
           </div>
         </div>
-        <div class="cupboard">
+        <div class="library">
           <h3>Tools I work with</h3>
-          <div class="shelves">
+          <div class="bookcase">
             {skills.map(([shelf, tools, less = []], s) => (
-              <div><h4>{shelf}</h4>
-                <ul>{[...tools, ...less].map((t, i) => <li class:list={['jar', `shape-${(i + s) % 3}`, i >= tools.length && 'little']} style={`--c:var(--brew-${(i * 2 + s) % 5});--fill:${58 + ((i * 17 + s * 11) % 30)}%`}><span>{t}</span></li>)}</ul>
+              <div class="stack-of-books">
+                <h4>{shelf}</h4>
+                <ul>{[...less, ...tools.toReversed()].map((t, i) => <li class:list={['book', `leather-${(i * 2 + s) % 5}`, i < less.length && 'thin']} style={`--w:${[94, 100, 88, 97, 91][(i * 3 + s) % 5]}%;--n:${[0, 0.6, 1, 0.3][(i + s) % 4]}`}><span>{t}</span></li>)}</ul>
+                {tools.length + less.length < 7 && s % 3 !== 1 && <svg class="light" viewBox="0 0 40 84" aria-hidden="true"><path class="flame" fill="#f0bd45" d="M20 4c8 11 9 15 9 19a9 9 0 0 1-18 0c0-4 1-8 9-19z" /><path fill="#fff3da" d="M20 17c4 5 4 7 4 9a4 4 0 0 1-8 0c0-2 0-4 4-9zM12 36h16v40H12z" /><path fill="#dcc08a" d="M12 36h16v5c0 6-5 6-5 0h-3v8c0 5-4 5-4 0v-8h-4z" /><path fill="#c9962f" d="M4 74h32v5H4zM10 79h20v5H10z" /></svg>}
               </div>
             ))}
           </div>
-          <p>Little bottles are the ones I use less.</p>
+          <p>Thin books are the ones I use less.</p>
         </div>
       </div>
     </section>

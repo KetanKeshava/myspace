@@ -1,0 +1,33 @@
+---
+// One drawing per certification: a star chart, a wand, a cauldron, staircases and a crystal ball.
+interface Props { kind: 'stars' | 'wand' | 'cauldron' | 'stairs' | 'ball' }
+const { kind } = Astro.props;
+const star = (x: number, y: number, r: number) => {
+  const k = r * 0.2;
+  return `M${x} ${y - r}Q${x + k} ${y - k} ${x + r} ${y}Q${x + k} ${y + k} ${x} ${y + r}Q${x - k} ${y + k} ${x - r} ${y}Q${x - k} ${y - k} ${x} ${y - r}Z`;
+};
+const left = [30, 60, 90], mid = [18, 46, 74, 102];
+---
+<svg viewBox="0 0 120 120" aria-hidden="true" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  {kind === 'stars' && <>
+    <path fill="none" stroke="currentColor" stroke-width="1.6" d={left.flatMap((a) => mid.map((b) => `M18 ${a}L60 ${b}`)).join('') + mid.map((b) => `M60 ${b}L103 60`).join('')} />
+    {left.map((y) => <path d={star(18, y, 11)} />)}{mid.map((y) => <path d={star(60, y, 12)} />)}<path d={star(101, 60, 19)} />
+  </>}
+  {kind === 'wand' && <>
+    <path d="M14 101 72 41l7 7-58 60c-5 4-11-2-7-7z" /><path fill="none" stroke="var(--cloth)" stroke-width="3" d="m29 86 7 7M35 80l7 7" />
+    <path d={star(88, 31, 24) + star(48, 26, 11) + star(98, 74, 12) + star(68, 10, 6)} />
+  </>}
+  {kind === 'cauldron' && <>
+    <path d="M22 54h76c9 15 7 34-7 46l5 12h-9l-5-7c-13 6-31 6-44 0l-5 7h-9l5-12C15 88 13 69 22 54z" /><path d="M14 43h92a5 5 0 0 1 0 10H14a5 5 0 0 1 0-10z" />
+    <circle cx="45" cy="29" r="8" /><circle cx="66" cy="19" r="11" /><circle cx="83" cy="33" r="5" /><circle cx="42" cy="9" r="4" />
+    <path fill="none" stroke="var(--cloth)" stroke-width="4" d="M31 67c-3 10-1 19 6 25" />
+  </>}
+  {kind === 'stairs' && <>
+    <path fill-rule="evenodd" d="M10 110V93h18V76h18V59h18V42h18V25h28v85zM84 110V77a10 10 0 0 0-20 0v33z" />
+    <path fill="none" stroke="currentColor" stroke-width="5" d="M12 77 72 20M12 77v14M32 58v14M52 39v14M72 20v14" />
+  </>}
+  {kind === 'ball' && <>
+    <path fill-rule="evenodd" d="M60 6a45 45 0 1 1 0 90 45 45 0 0 1 0-90zm0 7a38 38 0 1 0 0 76 38 38 0 0 0 0-76z" />
+    <path d="M36 56h11v19H36zM54 43h11v32H54zM72 30h11v45H72z" /><path d="M31 93c18 10 40 10 58 0l9 21H22z" />
+  </>}
+</svg>
