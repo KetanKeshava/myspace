@@ -97,6 +97,7 @@ if (oss) new IntersectionObserver(async (entries, io) => {
     set('merged', items.filter((i) => state(i) === 'merged').length);
     set('open', items.filter((i) => state(i) === 'open').length);
     for (const i of items) {
+      if (state(i) === 'merged') oss.querySelector(`[data-repo="${CSS.escape(i.repository_url.split('/repos/')[1])}"]`)?.setAttribute('data-merged', '');
       const tag = oss.querySelector<HTMLElement>(`a[href="${CSS.escape(i.html_url)}"] .state`);
       if (tag) { tag.dataset.state = state(i); tag.textContent = tag.dataset.state === 'open' ? 'In review' : tag.dataset.state === 'merged' ? 'Merged' : 'Closed'; }
     }

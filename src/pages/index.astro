@@ -4,6 +4,8 @@ import PullRequests from '../components/PullRequests.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Art from '../components/Art.astro';
+import Career from '../components/Career.astro';
+import Seal from '../components/Seal.astro';
 import Small from '../components/Small.astro';
 import Extract from '../components/Extract.astro';
 import { links, roles, ticketdude, projects, reimagined, certs, failures, essays, recommendations, skills } from '../data/site';
@@ -17,6 +19,13 @@ const repos = oss.repos as Record<string, { stars: number; language: string | nu
 const count = (s: string) => oss.prs.filter((p) => p.state === s).length;
 const rank: Record<string, number> = { merged: 0, open: 1, closed: 2 };
 const prs = [...oss.prs].sort((a, b) => rank[a.state] - rank[b.state] || (repos[b.repo]?.stars ?? 0) - (repos[a.repo]?.stars ?? 0));
+const merged = prs.filter((p) => p.state === 'merged');
+const rest = prs.filter((p) => p.state !== 'merged');
+// Type size follows the star count, on a log scale so the small projects stay readable.
+const wall = Object.entries(repos).sort((a, b) => b[1].stars - a[1].stars).map(([repo, { stars }]) => ({
+  repo, name: repo.split('/')[1], merged: merged.some((p) => p.repo === repo), url: prs.find((p) => p.repo === repo)?.url,
+  size: Math.min(Math.max((Math.log10(Math.max(stars, 1)) - 2.7) / 2, 0), 1).toFixed(2),
+})).filter((w) => w.url);
 const [latest, ...older] = posts;
 const quick = projects.filter((p) => p.saved);
 const more = projects.filter((p) => p.art);
@@ -130,42 +139,53 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       </div>
     </section>
 
-    <section class="split" id="experience" data-nav="experience" aria-labelledby="ex-t">
-      <div class="side">
+    <section class="career" id="experience" data-nav="experience" aria-labelledby="ex-t">
+      <div class="opener">
         <h2 id="ex-t">I built my first app at 14 and never really stopped.</h2>
-        <p>I like owning the whole path: cleaning the data, training the model, putting it behind an API that stays up, and making the screen someone actually uses.</p>
-        <p class="links"><a href={resume}>Full résumé (PDF)</a></p>
+        <div>
+          <p>I like owning the whole path: cleaning the data, training the model, putting it behind an API that stays up, and making the screen someone actually uses.</p>
+          <p class="links"><a href={resume}>Full résumé (PDF)</a></p>
+        </div>
       </div>
       <ol class="roles">
         {roles.map((r) => (
           <li id={r.id}>
-            <p class="dates">{r.dates}</p>
-            <h3>{r.company}</h3>
-            <p class="title">{r.title}, {r.place}</p>
-            <p class="headline">{r.headline}</p>
-            <ul>{r.points.map((p, i) => <li class={i > 1 ? 'long' : undefined}>{p}</li>)}</ul>
-            <p class="stack">{r.stack.join(', ')}</p>
-            {r.page && <p class="links"><a href={`${base}/${r.page}/`}>{r.cta ?? 'How it works'}</a></p>}
+            <div class="plate" data-tone={r.tone}>
+              <p><b>{r.big}</b>{r.means}</p>
+              <Career id={r.id} />
+            </div>
+            <div class="role">
+              <p class="dates">{r.dates}</p>
+              <h3>{r.company}</h3>
+              <p class="title">{r.title}, {r.place}</p>
+              <p class="headline">{r.headline}</p>
+              <ul>{r.points.map((p, i) => <li class={i > 1 ? 'long' : undefined}>{p}</li>)}</ul>
+              <p class="stack">{r.stack.join(', ')}</p>
+              {r.page && <p class="links"><a href={`${base}/${r.page}/`}>{r.cta ?? 'How it works'}</a></p>}
+            </div>
           </li>
         ))}
       </ol>
     </section>
 
     <section class="oss" id="open-source" data-nav="open-source" aria-labelledby="os-t">
-      <h2 id="os-t">Fixing things in tools other people rely on</h2>
-      <p class="tally"><b data-count="prs">{oss.prs.length}</b> pull requests to <b data-count="projects">{Object.keys(repos).length}</b> projects, including curl, Istio, Quarkus and Zellij. <b data-count="merged">{count('merged')}</b> merged so far, <b data-count="open">{count('open')}</b> in review.</p>
-      <PullRequests prs={prs.slice(0, 7)} repos={repos} />
-      {prs.length > 7 && <details class="more long"><summary>Show {prs.length - 7} more</summary><PullRequests prs={prs.slice(7)} repos={repos} /></details>}
+      <div class="opener">
+        <h2 id="os-t">Fixing things in tools other people rely on</h2>
+        <p class="tally"><b data-count="prs">{oss.prs.length}</b> pull requests to <b data-count="projects">{Object.keys(repos).length}</b> projects. <b data-count="merged">{count('merged')}</b> merged so far, <b data-count="open">{count('open')}</b> in review.</p>
+      </div>
+      <ul class="wall">{wall.map((w) => <li><a href={w.url} data-repo={w.repo} data-merged={w.merged ? '' : undefined} style={`--s:${w.size}`}>{w.name}</a></li>)}</ul>
+      <p class="key">The bigger the name, the more GitHub stars it has. <span>Yellow</span> means my change is merged.</p>
+      <PullRequests prs={merged} repos={repos} />
+      {rest.length > 0 && <details class="more long"><summary>Show the other {rest.length}</summary><PullRequests prs={rest} repos={repos} /></details>}
       <p class="links"><a href={links.github}>GitHub</a><a href={links.githubEarlier}>Earlier GitHub account</a></p>
     </section>
 
     <section class="writing" id="writing" data-nav="writing" aria-labelledby="wr-t">
       <h2 id="wr-t">I test AI every day and write down what happened</h2>
       <div class="substack">
-        <a class="latest" href={latest.url}>
+        <a class="latest" data-tone="cloud" href={latest.url}>
           <span class="date">Latest on Substack, {day(latest.date)}</span>
-          <h3>{latest.title}</h3>
-          <p>{latest.subtitle}</p>
+          <span class="latest-text"><h3>{latest.title}</h3><p>{latest.subtitle}</p></span>
         </a>
         <div><ul>{older.slice(0, 5).map((p) => <li><a href={p.url}><span class="date">{day(p.date)}</span><span>{p.title}</span></a></li>)}</ul>
         <p class="links"><a href={links.substack}>Read Ketan Builds</a></p></div>
@@ -181,8 +201,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
 
       <div class="essays long">
         <h3>Essays</h3>
-        <div><ul>{essays.map(([t, u]) => <li><a href={u}>{t}</a></li>)}</ul>
-        <p class="links"><a href={links.medium}>All articles on Medium</a></p></div>
+        <ul>{essays.map(([t, u]) => <li><a href={u}>{t}</a></li>)}<li class="all"><a href={links.medium}>All articles on Medium</a></li></ul>
       </div>
     </section>
 
@@ -190,8 +209,9 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       <h2 id="re-t">What people I’ve worked with say</h2>
       <div class="recs">
         {recommendations.map((r) => (
-          <figure>
+          <figure data-tone={r.facts && 'ticket'}>
             <blockquote><p>{r.pull}</p></blockquote>
+            {r.facts && <dl class="stats">{r.facts.map(([n, t]) => <div><dt>{t}</dt><dd>{n}</dd></div>)}</dl>}
             <figcaption>
               <img src={`${base}/img/${r.img}.webp`} width="64" height="64" alt="" loading="lazy" />
               <span><a href={r.url}>{r.name}</a><small>{r.role}</small></span>
@@ -202,24 +222,27 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       </div>
     </section>
 
-    <section class="split background" aria-labelledby="ce-t">
-      <div class="side">
+    <section class="background" aria-labelledby="ce-t">
+      <div class="opener">
         <h2 id="ce-t">Five Databricks certifications</h2>
         <p class="links"><a href={links.credentials}>All verified credentials, including IEEE</a></p>
       </div>
-      <div>
-        <ul class="certs">{certs.map(([name, date, id]) => <li><a href={`https://www.credential.net/${id}`}><strong>{name}</strong><i aria-hidden="true"></i><span>{date}</span></a></li>)}</ul>
-        <div class="long">
-          <h3>Education</h3>
-          <dl class="parts">
-            <div><dt>Northeastern University, Boston</dt><dd>M.S. in Computer Software Engineering, December 2025</dd></div>
-            <div><dt>Visvesvaraya Technological University, Bangalore</dt><dd>B.E. in Computer Science and Engineering, 2020</dd></div>
-          </dl>
-          <h3>Events and community</h3>
-          <p>I’ve won more than 25 hackathons. I’m also a long-time IEEE volunteer with the Bangalore Section, and have built websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE. The code for more than 25 of those sites is on <a href={links.githubEarlier}>my earlier GitHub account</a>.</p>
-          <h3>Tools I work with</h3>
-          <dl class="parts">{skills.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <ul class="certs">{certs.map(([name, date, id], i) => <li><a href={`https://www.credential.net/${id}`}><Seal points={i ? 12 + i * 3 : 24} /><span><strong>{name}</strong><small>{date}</small></span></a></li>)}</ul>
+      <div class="long">
+        <div class="facts">
+          <div><h3>Education</h3>
+            <dl>
+              <div><dt>Northeastern University, Boston</dt><dd>M.S. in Computer Software Engineering, December 2025</dd></div>
+              <div><dt>Visvesvaraya Technological University, Bangalore</dt><dd>B.E. in Computer Science and Engineering, 2020</dd></div>
+            </dl>
+          </div>
+          <div><h3>Events and community</h3>
+            <dl class="stats"><div><dt>hackathons won</dt><dd>25+</dd></div><div><dt><a href={links.githubEarlier}>IEEE event sites</a> with public code</dt><dd>25+</dd></div></dl>
+            <p>I’m a long-time IEEE volunteer with the Bangalore Section, and have built websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE.</p>
+          </div>
         </div>
+        <h3>Tools I work with</h3>
+        <dl class="tools">{skills.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>
     </section>
 

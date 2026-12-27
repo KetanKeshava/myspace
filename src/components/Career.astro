@@ -1,0 +1,36 @@
+---
+// One flat drawing for each job, keyed by the role id in site.ts.
+interface Props { id: string }
+const { id } = Astro.props;
+const grid = (n: number, cols: number) => Array.from({ length: n }, (_, i) => [i % cols, Math.floor(i / cols)]);
+// An illustrative night: 0 awake, 1 REM, 2 light, 3 deep.
+const night = [0, 2, 3, 3, 2, 1, 2, 3, 2, 1, 1, 2, 0, 2, 1, 1, 2, 1, 0];
+const step = 400 / night.length;
+const sleep = night.map((s, i) => `${i ? 'L' : 'M'}${(i * step).toFixed(1)} ${14 + s * 48}H${((i + 1) * step).toFixed(1)}`).join('');
+---
+{id === 'ey' && <svg viewBox="0 0 400 196" role="img" aria-label="A large frozen grid of weights beside two thin strips, the only part LoRA trains">
+  {grid(98, 14).map(([x, y]) => <rect x={x * 18} y={y * 22} width="14" height="18" fill="var(--p-ink)" opacity="0.24" />)}
+  <path stroke="var(--p-ink)" stroke-width="4" d="M268 75h24M280 63v24" />
+  {grid(14, 2).map(([x, y]) => <rect x={308 + x * 18} y={y * 22} width="14" height="18" fill="var(--p-pop)" />)}
+  {grid(6, 3).map(([x, y]) => <rect x={350 + x * 18} y={y * 22} width="14" height="18" fill="var(--p-pop)" />)}
+  <g font-size="17" font-weight="600" fill="var(--p-ink)"><text x="0" y="184">Frozen model</text><text x="308" y="184">Trained</text></g>
+</svg>}
+{id === 'apnimed' && <svg viewBox="0 0 400 196" role="img" aria-label="An illustrative night of sleep, moving between awake and deep">
+  {[0, 1, 2, 3].map((i) => <path stroke="var(--p-ink)" opacity="0.2" d={`M0 ${14 + i * 48}h400`} />)}
+  <path class="draw" pathLength="1" fill="none" stroke="var(--p-ink)" stroke-width="4" stroke-linejoin="round" d={sleep} />
+  {night.map((s, i) => s === 1 && <rect x={i * step - 2} y={14 + 48 - 7} width={step + 4} height="14" fill="var(--p-pop)" />)}
+  <g font-size="17" font-weight="600" fill="var(--p-ink)"><text x="0" y="190">11 pm</text><text x="200" y="190" text-anchor="middle" font-weight="400">Illustrative night</text><text x="400" y="190" text-anchor="end">7 am</text></g>
+</svg>}
+{id === 'gupshup' && <svg viewBox="0 0 400 196" role="img" aria-label="Chat messages going back and forth">
+  <path fill="var(--p-ink)" d="M8 0h208a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H24L0 72V8a8 8 0 0 1 8-8z" />
+  <path fill="var(--p-pop)" d="M184 70h208a8 8 0 0 1 8 8v62l-24-14H184a8 8 0 0 1-8-8V78a8 8 0 0 1 8-8z" />
+  <path fill="var(--p-ink)" d="M8 124h124a8 8 0 0 1 8 8v40a8 8 0 0 1-8 8H24L0 196v-64a8 8 0 0 1 8-8z" />
+  <g stroke="var(--p-bg)" stroke-width="7" stroke-linecap="round"><path d="M24 20h150M24 37h92M200 90h164M200 107h104" /></g>
+  {[42, 70, 98].map((x) => <circle cx={x} cy="152" r="8" fill="var(--p-bg)" />)}
+</svg>}
+{id === 'kreditbee' && <svg viewBox="0 0 400 196" role="img" aria-label="Two grids of one hundred squares: 40 filled before, 85 filled after">
+  {[[0, 40, 'Before'], [214, 85, 'After']].map(([left, n, name]) => <>
+    {grid(100, 10).map(([x, y], i) => <rect x={+left + x * 18.8} y={(9 - y) * 16} width="15" height="12" fill={i < +n ? (left ? 'var(--p-pop)' : 'var(--p-ink)') : 'var(--p-ink)'} opacity={i < +n ? 1 : 0.18} />)}
+    <text x={left} y="186" font-size="17" font-weight="600" fill="var(--p-ink)">{name}</text>
+  </>)}
+</svg>}

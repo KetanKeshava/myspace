@@ -22,11 +22,15 @@ export interface Role {
   stack: string[];
   page?: string;
   cta?: string;
+  /** Panel beside the role: its color, the figure to remember and what it means. */
+  tone: string;
+  big: string;
+  means: string;
 }
 
 export const roles: Role[] = [
   {
-    id: 'ey', page: 'fine-tuning', cta: 'Try fine-tuning in your browser', company: 'EY', title: 'Senior Machine Learning Engineer',
+    id: 'ey', tone: 'tuning', big: 'LoRA, QLoRA', means: 'training a small part of a model instead of all of it', page: 'fine-tuning', cta: 'Try fine-tuning in your browser', company: 'EY', title: 'Senior Machine Learning Engineer',
     dates: 'Sep 2026 to now', place: 'Dallas, TX',
     headline: 'Building the platform that trains small language models for an enterprise.',
     points: [
@@ -37,7 +41,7 @@ export const roles: Role[] = [
     stack: ['Python', 'Hugging Face Transformers', 'PEFT', 'SFT', 'DPO', 'NVIDIA NeMo'],
   },
   {
-    id: 'apnimed', page: 'sleep-staging', company: 'Apnimed', title: 'Full-Stack Software and Machine Learning Engineer',
+    id: 'apnimed', tone: 'sleep', big: 'Under 2 seconds', means: 'to score a full night of sleep, on a CPU', page: 'sleep-staging', company: 'Apnimed', title: 'Full-Stack Software and Machine Learning Engineer',
     dates: 'Jan to Dec 2025, Mar to Aug 2026', place: 'Cambridge, MA',
     headline: 'Eight hours of sleep, scored in under two seconds.',
     points: [
@@ -50,7 +54,7 @@ export const roles: Role[] = [
     stack: ['PyTorch', 'FastAPI', 'React', 'TypeScript', 'Flutter', 'SwiftUI', 'PostgreSQL', 'Redis', 'Docker'],
   },
   {
-    id: 'gupshup', company: 'Gupshup', title: 'Software Engineer',
+    id: 'gupshup', tone: 'bot', big: '10M+', means: 'people using it every day', company: 'Gupshup', title: 'Software Engineer',
     dates: 'Mar 2022 to Aug 2023', place: 'Bangalore, India',
     headline: 'Conversational features for more than 10 million people a day.',
     points: [
@@ -62,7 +66,7 @@ export const roles: Role[] = [
     stack: ['React', 'Next.js', 'TypeScript', 'Python', 'MySQL', 'AWS', 'Playwright'],
   },
   {
-    id: 'kreditbee', company: 'KreditBee', title: 'Software Engineer',
+    id: 'kreditbee', tone: 'animal', big: '40% to 85%', means: 'test coverage', company: 'KreditBee', title: 'Software Engineer',
     dates: 'Oct 2020 to Mar 2022', place: 'Bangalore, India',
     headline: 'Loan tooling, with the tests to back it up.',
     points: [
@@ -186,9 +190,11 @@ export const essays: [string, string][] = [
   ['Redesigning the Walmart shopping cart', m + 'redesigning-the-walmart-shopping-cart-experience-a-user-first-approach-c0923ca6b9ac'],
 ];
 
-export const recommendations = [
+export const recommendations: { name: string; role: string; img: string; url: string; pull: string; full: string[]; facts?: [string, string][] }[] = [
   {
-    name: 'Lindsay Werner', role: 'Director of Graduate Student Services, Northeastern University', img: 'lindsay', url: 'https://coe.northeastern.edu/people/werner-lindsay/',
+    name: 'Lindsay Werner', role: 'Director of Graduate Student Services, Northeastern University',
+    facts: [['$40,000+', 'saved by moving the department to Adobe Sign'], ['5,000+', 'people moved over'], ['40,000', 'submissions a year']],
+    img: 'lindsay', url: 'https://coe.northeastern.edu/people/werner-lindsay/',
     pull: 'An exceptional software developer who combines technical depth with strong user empathy and collaboration.',
     full: [
       'I am pleased to recommend Ketan Keshava for software development roles. As Director of Graduate Student Services at Northeastern University, I supervised Ketan from July 2024 to July 2025, during which he consistently demonstrated outstanding technical skill, creativity, and user-focused problem-solving.',
