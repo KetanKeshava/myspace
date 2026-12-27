@@ -1,75 +1,55 @@
 const root = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel);
-const store = { get(k: string) { try { return localStorage.getItem(k); } catch { return null; } }, set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
-
-type Stage = ReturnType<typeof import('./stage')['createStage']>;
-let stage: Stage | undefined;
-const theme = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
 
 /* Theme */
 const themeButton = $<HTMLButtonElement>('#theme')!;
-const labelTheme = () => themeButton.setAttribute('aria-label', theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+const labelTheme = () => themeButton.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
 labelTheme();
 themeButton.addEventListener('click', () => {
-  const apply = () => { root.dataset.theme = theme() === 'dark' ? 'light' : 'dark'; store.set('theme', theme()); labelTheme(); stage?.setTheme(theme()); };
-  if (!reduced && 'startViewTransition' in document) document.startViewTransition(apply); else apply();
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch { /* private mode */ }
+  labelTheme();
 });
 
-/* Motion */
-const motionButton = $<HTMLButtonElement>('#motion')!;
-let still = store.get('motion') === 'off';
-const labelMotion = () => { motionButton.textContent = still ? 'Play motion' : 'Pause motion'; };
-labelMotion();
-motionButton.addEventListener('click', () => { still = !still; store.set('motion', still ? 'off' : 'on'); labelMotion(); stage?.setPaused(still); });
-
-/* Hero name: letters widen near the pointer */
-const letters = [...document.querySelectorAll<HTMLElement>('.name i')];
-if (letters.length && !reduced) {
-  const width = letters.map(() => 100);
-  let x = -1e4, y = -1e4, raf = 0, intro = still ? 1 : 0, started = 0;
-  const tick = (now: number) => {
-    raf = 0;
-    started ||= now;
-    if (intro < 1) intro = Math.min((now - started) / 1500, 1);
-    let moving = intro < 1;
-    // Read every box before writing any style.
-    const boxes = letters.map((l) => l.getBoundingClientRect());
-    boxes.forEach((r, i) => {
-      const d = Math.hypot(r.left + r.width / 2 - x, (r.top + r.height / 2 - y) * 0.7);
-      const wave = intro < 1 ? Math.exp(-(((i / letters.length) * 1.5 - 0.25 - intro * 1.5) ** 2) / 0.03) : 0;
-      const goal = 100 + 25 * Math.max(Math.exp(-(d * d) / (r.height * r.height * 1.6)), wave);
-      width[i] += (goal - width[i]) * 0.16;
-      if (Math.abs(goal - width[i]) > 0.1) moving = true;
-    });
-    letters.forEach((l, i) => { l.style.fontStretch = `${width[i].toFixed(1)}%`; });
-    if (moving) raf = requestAnimationFrame(tick);
-  };
-  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const hero = $('.hero')!;
-  hero.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { x = e.clientX; y = e.clientY; go(); } }, { passive: true });
-  hero.addEventListener('pointerleave', () => { x = y = -1e4; go(); });
-  go();
+/* How long do you have? Folds the page down to fit. */
+const picker = $<HTMLFieldSetElement>('#time');
+const setTime = (t: string) => {
+  if (t === 'all') delete root.dataset.time; else root.dataset.time = t;
+  const url = new URL(location.href);
+  if (t === 'all') url.searchParams.delete('time'); else url.searchParams.set('time', t);
+  url.hash = '';
+  history.replaceState(null, '', url);
+  const radio = picker?.querySelector<HTMLInputElement>(`[value="${t}"]`);
+  if (radio) radio.checked = true;
+};
+if (picker) {
+  setTimeout(() => { const r = picker.querySelector<HTMLInputElement>(`[value="${root.dataset.time ?? 'all'}"]`); if (r) r.checked = true; });
+  picker.addEventListener('change', (e) => setTime((e.target as HTMLInputElement).value));
+  $('#start')!.addEventListener('click', () => {
+    const next = $(root.dataset.time === '1' ? '#summary' : '#work')!;
+    next.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+    next.focus({ preventScroll: true });
+  });
+  // The shortest version has no sections to jump to, so a menu link brings them back.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest?.<HTMLElement>('a[href^="#"], [data-all]');
+    if (!a) return;
+    if (a.dataset.all !== undefined) { setTime('all'); $('#work')!.scrollIntoView(); }
+    else if (root.dataset.time === '1' && !/^#(top|contact|main)$/.test(a.getAttribute('href')!)) setTime('all');
+  }, true);
 }
 
-/* Navigation highlight */
-const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav nav a')];
-const spy = new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting) for (const a of navLinks) {
-    if (a.hash === `#${(e.target as HTMLElement).dataset.nav}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-  }
-}, { rootMargin: '-45% 0px -50%' });
-if (navLinks.some((a) => a.getAttribute('href')!.startsWith('#'))) document.querySelectorAll('main section').forEach((el) => spy.observe(el));
-
-/* The header takes the color of whatever sheet is under it */
-const sheets = [...document.querySelectorAll<HTMLElement>('.sheet')];
-const under = new Set<HTMLElement>();
-const strip = new IntersectionObserver((entries) => {
-  for (const e of entries) if (e.isIntersecting) under.add(e.target as HTMLElement); else under.delete(e.target as HTMLElement);
-  const top = [...under].pop();
-  if (top) root.dataset.over = top.classList.contains('alt') ? 'alt' : 'sheet'; else delete root.dataset.over;
-}, { rootMargin: `-32px 0px ${33 - innerHeight}px 0px` });
-sheets.forEach((el) => strip.observe(el));
+/* Menu highlight */
+const menu = [...document.querySelectorAll<HTMLAnchorElement>('.menu a')];
+if (picker) {
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) for (const a of menu) {
+      if (a.hash === `#${(e.target as HTMLElement).dataset.nav}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-45% 0px -50%' });
+  document.querySelectorAll('main > section').forEach((el) => spy.observe(el));
+}
 
 /* Copy buttons */
 document.addEventListener('click', async (e) => {
@@ -81,25 +61,23 @@ document.addEventListener('click', async (e) => {
   setTimeout(() => { button.textContent = label; }, 1800);
 });
 
-/* Short version */
-const brief = $<HTMLDialogElement>('#brief')!;
-document.querySelectorAll('[data-brief]').forEach((b) => b.addEventListener('click', () => brief.showModal()));
-brief.addEventListener('click', (e) => { if (e.target === brief || (e.target as HTMLElement).closest('[data-close]')) brief.close(); });
-
-/* Say something in blocks (home page only) */
-let phrase = 'KK';
-const say = $<HTMLFormElement>('#say');
-if (say) {
-  const input = say.querySelector('input')!, share = $<HTMLButtonElement>('#share')!;
-  const clean = (v: string) => v.replace(/[^\p{L}\p{N} .!?&+\-]/gu, '').slice(0, 18);
-  const setShare = (v: string) => { share.hidden = !v; share.dataset.copy = `${location.origin}${location.pathname}?say=${encodeURIComponent(v)}#contact`; };
-  const shared = clean(new URLSearchParams(location.search).get('say') ?? '');
-  if (shared) { phrase = input.value = shared; setShare(shared); }
-  let typing = 0;
-  const write = () => { const v = clean(input.value); setShare(v.trim()); stage?.write(v || 'KK'); };
-  input.addEventListener('input', () => { clearTimeout(typing); typing = window.setTimeout(write, 350); });
-  say.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); write(); });
-}
+/* Sideways rail with a ruler that shows where you are */
+document.querySelectorAll<HTMLElement>('.rail').forEach((rail) => {
+  const box = rail.parentElement!, needle = box.querySelector<HTMLElement>('.needle')!;
+  const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-step]')];
+  const update = () => {
+    const max = rail.scrollWidth - rail.clientWidth;
+    const at = max > 1 ? Math.min(Math.max(rail.scrollLeft / max, 0), 1) : 0;
+    needle.style.left = `${at * 100}%`;
+    box.classList.toggle('fits', max <= 1);
+    buttons.forEach((b) => { b.disabled = +b.dataset.step! < 0 ? at < 0.01 : at > 0.99; });
+  };
+  rail.addEventListener('scroll', update, { passive: true });
+  new ResizeObserver(update).observe(rail);
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    rail.scrollBy({ left: +b.dataset.step! * rail.firstElementChild!.getBoundingClientRect().width, behavior: calm.matches ? 'auto' : 'smooth' });
+  }));
+});
 
 /* Live pull request status, on top of the snapshot from the last build */
 const oss = $('#open-source');
@@ -124,23 +102,3 @@ if (oss) new IntersectionObserver(async (entries, io) => {
     }
   } catch { /* the snapshot stays */ }
 }, { rootMargin: '400px' }).observe(oss);
-
-/* 3D, once the page itself is ready */
-const boot = async () => {
-  try {
-    const [{ createStage }] = await Promise.all([import('./stage'), document.fonts.load('800 100px "Archivo Variable"')]);
-    const canvas = $<HTMLCanvasElement>('#stage')!;
-    stage = createStage({
-      canvas, reduced, phrase,
-      sections: [...document.querySelectorAll<HTMLElement>('[data-shape]')],
-      towers: JSON.parse($('#towers')?.textContent ?? '[]'),
-    });
-    stage.setTheme(theme());
-    stage.setPaused(still || reduced);
-    root.classList.add('has-3d');
-  } catch (err) {
-    console.warn('3D is unavailable, showing the page without it.', err);
-    root.classList.add('no-3d');
-  }
-};
-if ('requestIdleCallback' in window) requestIdleCallback(() => void boot(), { timeout: 1200 }); else setTimeout(boot, 200);

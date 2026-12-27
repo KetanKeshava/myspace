@@ -2,9 +2,9 @@
 
 My portfolio: https://ketankeshava.github.io/myspace/
 
-One set of 2,600 3D blocks rearranges itself as you scroll. Each arrangement explains a piece of work: LoRA adapters beside frozen weights, a night of sleep stages, test coverage as 100 columns, a Ticketdude ticket, and a skyline of the open source projects I've contributed to. At the end, the blocks spell whatever you type.
+Flat color, large type and real evidence. Every project keeps its own color wherever it appears, in both themes. "How long do you have?" folds the home page to fit the answer, and `?time=1` or `?time=5` links straight to a shorter version.
 
-Built with Astro, TypeScript and Three.js.
+Built with Astro and TypeScript. The drawings are SVG, generated at build time.
 
 ## Run it
 
@@ -22,9 +22,9 @@ npm run dev
 ## Where things are
 
 - `src/data/site.ts` holds all the writing: roles, projects, certifications, links.
-- `src/scripts/shapes.ts` defines each block arrangement.
-- `src/scripts/stage.ts` renders and animates them.
-- `src/styles/site.css` has both color themes at the top.
+- `src/components/Art.astro` draws every figure, including the scannable ticket.
+- `src/scripts/main.ts` runs the theme switch, the reading-time picker, the sideways galleries and the live pull request status.
+- `src/styles/site.css` has both color themes and the project colors at the top.
 
 ## Deploying
 
@@ -34,7 +34,7 @@ For a custom domain, set `SITE_URL` and `BASE_PATH=/` for the build step in `.gi
 
 ## Project pages
 
-Each lives in `src/pages/` and is built from `CaseHero`, `Scene` and `Next`:
+Each lives in `src/pages/` and is built from `CaseHero`, `Chapter`, `Panel` and `Next`:
 
 - `fine-tuning.astro`, a live comparison of a small language model before and after training
 - `ticketdude.astro`
@@ -42,7 +42,7 @@ Each lives in `src/pages/` and is built from `CaseHero`, `Scene` and `Next`:
 - `advising-bot.astro`
 - `animago.astro`
 
-To add a figure, write it in `src/scripts/shapes.ts`, then register it in `src/scripts/stage.ts` (both palettes and `build`) and give it a ground color in `src/styles/site.css`.
+To add a figure, draw it in `src/components/Art.astro` and place it with `<Panel kind="…" tone="…" />`. Project colors are the `data-tone` rules in `src/styles/site.css`.
 
 ## The fine-tuning demo
 

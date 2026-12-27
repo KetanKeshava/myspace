@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
-import Brief from '../components/Brief.astro';
+import Footer from '../components/Footer.astro';
 import CaseHero from '../components/CaseHero.astro';
 import Next from '../components/Next.astro';
+import Extract from '../components/Extract.astro';
 import TuningDemo from '../components/TuningDemo.astro';
 import lab from '../data/lab.json';
 type Miss = { message: string; wrong: { field: string; got: unknown; want: unknown }[] };
@@ -21,22 +22,22 @@ const recipe = [
   ['In your browser', 'ONNX Runtime on WebAssembly, from 4-bit weights'],
 ];
 ---
-<Base title="Fine-tuning, live in your browser, by Ketan Keshava" description="A small language model before and after fine-tuning, running entirely in your browser. Type a message and compare." path="fine-tuning/" ground="lora">
+<Base title="Fine-tuning, live in your browser, by Ketan Keshava" description="A small language model before and after fine-tuning, running entirely in your browser. Type a message and compare." path="fine-tuning/">
   <Header />
   <main id="main">
-    <CaseHero shape="lora" name={'Live fine-\u2060tuning'} back="projects" lede="One small language model, before and after training. Both run in your browser."
-      stats={[[`${(100 * lab.trained / (lab.total + lab.trained)).toFixed(1)}%`, 'of the weights were trained'], [`${tuned.fields}%`, `of fields right. Prompting alone got ${examples.fields}%`], [`${lab.minutes} min`, 'of training, on a CPU']]}
-      figure="LoRA, in blocks. The large layers are the frozen model. The thin orange strips are all that was trained.">
+    <CaseHero slug="fine-tuning" tone="tuning" name={'Live fine-\u2060tuning'} lede="One small language model, before and after training. Both run in your browser."
+      stats={[[`${(100 * lab.trained / (lab.total + lab.trained)).toFixed(1)}%`, 'of the weights were trained'], [`${tuned.fields}%`, `of fields right. Prompting alone got ${examples.fields}%`], [`${lab.minutes} min`, 'of training, on a CPU']]}>
       <p>The job: read a messy message to an event help desk, and pull out the six facts a support tool needs.</p>
       <p slot="actions" class="actions"><a class="btn solid" href="#try">Try it</a><a class="btn" href={code}>Code</a></p>
+      <Extract slot="art" />
     </CaseHero>
 
-    <section class="sheet" id="try" aria-labelledby="t-t">
+    <section class="band" id="try" aria-labelledby="t-t">
       <h2 id="t-t">Same question, same model</h2>
       <TuningDemo />
     </section>
 
-    <section class="sheet" aria-labelledby="s-t">
+    <section class="band" aria-labelledby="s-t">
       <div class="two">
         <h2 id="s-t">Did it work?</h2>
         <div class="prose">
@@ -58,7 +59,7 @@ const recipe = [
       </div>}
     </section>
 
-    <section class="sheet" aria-labelledby="c-t">
+    <section class="band" aria-labelledby="c-t">
       <div class="two">
         <h2 id="c-t">Then compression broke it</h2>
         <div class="prose">
@@ -69,7 +70,7 @@ const recipe = [
       </div>
     </section>
 
-    <section class="sheet" aria-labelledby="h-t">
+    <section class="band" aria-labelledby="h-t">
       <div class="two">
         <h2 id="h-t">How it was made</h2>
         <div class="prose">
@@ -80,7 +81,7 @@ const recipe = [
       </div>
     </section>
 
-    <Next slug="ticketdude" name="Ticketdude" line="The event platform behind 100K+ tickets" />
+    <Next slug="ticketdude" tone="ticket" name="Ticketdude" line="The event platform behind 100K+ tickets" />
+    <Footer />
   </main>
-  <Brief />
 </Base>

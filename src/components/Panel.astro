@@ -1,0 +1,7 @@
+---
+// A drawing on a flat color, with an optional caption underneath.
+import Art from './Art.astro';
+interface Props { kind: string; tone: string; caption?: string }
+const { kind, tone, caption } = Astro.props;
+---
+<figure class="panel-fig"><div class="panel" data-tone={tone}><Art kind={kind} /></div>{caption && <figcaption>{caption}</figcaption>}</figure>

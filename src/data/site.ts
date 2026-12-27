@@ -13,7 +13,6 @@ export const links = {
 
 export interface Role {
   id: string;
-  shape: string;
   company: string;
   title: string;
   dates: string;
@@ -21,14 +20,13 @@ export interface Role {
   headline: string;
   points: string[];
   stack: string[];
-  figure: string;
   page?: string;
   cta?: string;
 }
 
 export const roles: Role[] = [
   {
-    id: 'ey', page: 'fine-tuning', cta: 'Try fine-tuning in your browser', shape: 'lora', company: 'EY', title: 'Senior Machine Learning Engineer',
+    id: 'ey', page: 'fine-tuning', cta: 'Try fine-tuning in your browser', company: 'EY', title: 'Senior Machine Learning Engineer',
     dates: 'Sep 2026 to now', place: 'Dallas, TX',
     headline: 'Building the platform that trains small language models for an enterprise.',
     points: [
@@ -37,10 +35,9 @@ export const roles: Role[] = [
       'Designed an agent that reads Teams Copilot meeting recaps and proposes RAID entries in Microsoft Lists. A person approves every entry before it is logged.',
     ],
     stack: ['Python', 'Hugging Face Transformers', 'PEFT', 'SFT', 'DPO', 'NVIDIA NeMo'],
-    figure: 'LoRA, in blocks. The large layers are frozen base weights. The thin orange ones are all you train.',
   },
   {
-    id: 'apnimed', page: 'sleep-staging', shape: 'hypnogram', company: 'Apnimed', title: 'Full-Stack Software and Machine Learning Engineer',
+    id: 'apnimed', page: 'sleep-staging', company: 'Apnimed', title: 'Full-Stack Software and Machine Learning Engineer',
     dates: 'Jan to Dec 2025, Mar to Aug 2026', place: 'Cambridge, MA',
     headline: 'Eight hours of sleep, scored in under two seconds.',
     points: [
@@ -51,10 +48,9 @@ export const roles: Role[] = [
       'Shipped the clinician portal in React and TypeScript (+40% operational efficiency) and a Flutter app with real-time snore detection.',
     ],
     stack: ['PyTorch', 'FastAPI', 'React', 'TypeScript', 'Flutter', 'SwiftUI', 'PostgreSQL', 'Redis', 'Docker'],
-    figure: 'A hypnogram: one night moving between wake, REM, light and deep sleep. REM is orange. Illustrative, not patient data.',
   },
   {
-    id: 'gupshup', shape: 'chat', company: 'Gupshup', title: 'Software Engineer',
+    id: 'gupshup', company: 'Gupshup', title: 'Software Engineer',
     dates: 'Mar 2022 to Aug 2023', place: 'Bangalore, India',
     headline: 'Conversational features for more than 10 million people a day.',
     points: [
@@ -64,10 +60,9 @@ export const roles: Role[] = [
       'Placed in the top 3 of 20+ teams at the company AI hackathon with a travel chatbot built on Hugging Face models.',
     ],
     stack: ['React', 'Next.js', 'TypeScript', 'Python', 'MySQL', 'AWS', 'Playwright'],
-    figure: 'A message, and its reply.',
   },
   {
-    id: 'kreditbee', shape: 'coverage', company: 'KreditBee', title: 'Software Engineer',
+    id: 'kreditbee', company: 'KreditBee', title: 'Software Engineer',
     dates: 'Oct 2020 to Mar 2022', place: 'Bangalore, India',
     headline: 'Loan tooling, with the tests to back it up.',
     points: [
@@ -77,7 +72,6 @@ export const roles: Role[] = [
       'Built a mobile verification module with image recognition that lowered fraud rates by 15%.',
     ],
     stack: ['React', 'Go', 'AWS', 'Cypress', 'MySQL'],
-    figure: '100 columns, one per percent of test coverage. Orange is the climb from 40% to 85%. The short ones are still uncovered.',
   },
 ];
 
@@ -131,6 +125,36 @@ export const projects: Project[] = [
     detail: 'Terraform for the network, load balancer, Cloud SQL, KMS and autoscaled instances. Packer builds the machine images, GitHub Actions ships them, and Pub/Sub triggers serverless functions.',
     stack: ['Terraform', 'GCP', 'Packer', 'Node.js', 'GitHub Actions'], links: [['Code', 'https://github.com/orgs/Ketan-Keshava-CSYE6225/repositories']],
   },
+  {
+    name: 'Anime recommender', line: 'A chatbot that searches before it answers',
+    detail: 'Finds matching shows in a vector database, then has a language model running on your own machine write the recommendation. It comes with a Docker image and load tests.',
+    stack: ['Python', 'RAG', 'ChromaDB', 'FastAPI', 'Streamlit', 'Docker', 'Locust'], links: [['Code', 'https://github.com/KetanKeshav/anime-recommendation-rag']],
+  },
+  {
+    name: 'Universe', line: 'A community app for Northeastern students',
+    detail: 'Posts, messaging, suggested connections and an admin view with user analytics. A team project for a web design course.',
+    stack: ['React', 'Node.js', 'Express', 'MongoDB', 'AWS EC2', 'Hugging Face'], links: [['Code', 'https://github.com/KetanKeshava/Universe']],
+  },
+  {
+    name: 'Phoenix', line: 'From a shelter to a job, in one system',
+    detail: 'A desktop application that connects the NGOs, shelters, clinics and employers helping people out of homelessness in Boston, from registration through health checks and training to a job.',
+    stack: ['Java', 'Swing'], links: [['Code', 'https://github.com/KetanKeshava/Phoenix']],
+  },
+  {
+    name: 'Certificate generator', line: 'A spreadsheet in, personal certificates out',
+    detail: 'A script that reads names from a spreadsheet, prints each one on a certificate and emails it to its owner.',
+    stack: ['Python', 'Pillow'], links: [['Code', 'https://github.com/KetanKeshav/Certificate-Generator-cum-Mailing']],
+  },
+];
+
+const gh = 'https://github.com/KetanKeshava/';
+/** Concept prototypes, one per Microsoft product. */
+export const reimagined: { name: string; img: string; idea: string; text: string; url: string }[] = [
+  { name: 'Word', img: 'word', url: gh + 'word-voice', idea: 'Keep your own voice', text: 'Measures how you write, then flags the sentences AI has flattened and offers them back in your style.' },
+  { name: 'PowerPoint', img: 'powerpoint', url: gh + 'powerpoint-buildplan', idea: 'See the plan before the edit', text: 'The agent proposes numbered steps. You approve, change or reject each one before it touches a slide.' },
+  { name: 'Edge', img: 'edge', url: gh + 'edge-trust', idea: 'An agent that asks first', text: 'Every browsing step comes with a reason and a confidence rating, and the agent stops itself when it’s unsure.' },
+  { name: 'Teams', img: 'teams', url: gh + 'teams-context', idea: 'Meetings that stay connected', text: 'A recap that links decisions and action items to the emails, files and tasks around them.' },
+  { name: 'SharePoint', img: 'sharepoint', url: gh + 'sharepoint-health', idea: 'A health score for every page', text: 'Shows authors, as they type, how useful their page will be to the AI that reads it.' },
 ];
 
 export const certs: [string, string, string][] = [
@@ -142,13 +166,13 @@ export const certs: [string, string, string][] = [
 ];
 
 const m = 'https://medium.com/@ketan.keshav7/';
-/** Amount, story, link, and type size relative to the largest. */
-export const failures: [string, string, string, number][] = [
-  ['£10B', 'The NHS IT program that imploded', m + 'the-10-billion-question-how-the-worlds-biggest-it-project-imploded-0bb0235cd122', 1],
-  ['$630M', 'How organizational failure sank Healthcare.gov', m + 'the-630-million-lesson-how-organizational-failure-sank-healthcare-gov-b73c2ce0ce06', 0.72],
-  ['$400M', 'Denver Airport’s baggage fiasco', m + 'the-400-million-lesson-what-the-denver-airport-baggage-fiasco-taught-us-about-escalation-and-c6f0bbc37305', 0.62],
-  ['$175M', 'What project leaders learned from Antennagate', m + 'the-175-million-lesson-what-project-leaders-learned-from-apples-antennagate-99e9143beda1', 0.5],
-  ['$170M', 'The failure that made the FBI rewrite the rulebook', m + 'the-170-million-lesson-how-a-post-9-11-tech-disaster-forced-the-fbi-to-rewrite-the-rulebook-2acc3889efe0', 0.49],
+/** Amount, story and link. */
+export const failures: [string, string, string][] = [
+  ['£10B', 'The NHS IT program that imploded', m + 'the-10-billion-question-how-the-worlds-biggest-it-project-imploded-0bb0235cd122'],
+  ['$630M', 'How organizational failure sank Healthcare.gov', m + 'the-630-million-lesson-how-organizational-failure-sank-healthcare-gov-b73c2ce0ce06'],
+  ['$400M', 'Denver Airport’s baggage fiasco', m + 'the-400-million-lesson-what-the-denver-airport-baggage-fiasco-taught-us-about-escalation-and-c6f0bbc37305'],
+  ['$175M', 'What project leaders learned from Antennagate', m + 'the-175-million-lesson-what-project-leaders-learned-from-apples-antennagate-99e9143beda1'],
+  ['$170M', 'The failure that made the FBI rewrite the rulebook', m + 'the-170-million-lesson-how-a-post-9-11-tech-disaster-forced-the-fbi-to-rewrite-the-rulebook-2acc3889efe0'],
 ];
 export const essays: [string, string][] = [
   ['The Enterprise UI Playbook, part 1', m + 'the-enterprise-ui-playbook-building-an-in-house-component-system-for-accelerated-client-delivery-b3b1ae0f0a44'],

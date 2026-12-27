@@ -15,14 +15,12 @@
     "refresh": "node scripts/refresh.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/familjen-grotesk": "^6.0.1",
     "astro": "^7.5.3",
-    "onnxruntime-web": "^1.31.1",
-    "three": "^0.188.0"
+    "onnxruntime-web": "^1.31.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/three": "^0.188.0",
     "typescript": "^6.0.3"
   }
 }

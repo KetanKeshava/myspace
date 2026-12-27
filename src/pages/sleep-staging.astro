@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
-import Brief from '../components/Brief.astro';
+import Footer from '../components/Footer.astro';
 import CaseHero from '../components/CaseHero.astro';
-import Scene from '../components/Scene.astro';
+import Chapter from '../components/Chapter.astro';
+import Panel from '../components/Panel.astro';
+import Art from '../components/Art.astro';
 import Next from '../components/Next.astro';
 import DropoutDemo from '../components/DropoutDemo.astro';
 const steps: [string, string][] = [
@@ -26,16 +28,16 @@ const parts: [string, string][] = [
   ['Mobile', 'Flutter for iOS and Android, with real-time snore detection and on-device ML'],
 ];
 ---
-<Base title="Sleep staging at Apnimed, by Ketan Keshava" description="How Ketan Keshava built a production sleep-staging service: noisy wearable data, eight versioned models, release gating and 34,335 recordings." path="sleep-staging/" ground="hypnogram">
+<Base title="Sleep staging at Apnimed, by Ketan Keshava" description="How Ketan Keshava built a production sleep-staging service: noisy wearable data, eight versioned models, release gating and 34,335 recordings." path="sleep-staging/">
   <Header />
   <main id="main">
-    <CaseHero shape="hypnogram" name="Sleep staging" back="apnimed" lede="Turning a night of noisy wearable data into sleep stages a clinician can read."
-      stats={[['< 2 s', 'per full night, on CPU'], ['8', 'versioned models'], ['34,335', 'recordings scored']]}
-      figure="One night, in four levels: wake, REM (orange), light and deep. Illustrative, not patient data.">
+    <CaseHero slug="sleep-staging" tone="sleep" name="Sleep staging" lede="Turning a night of noisy wearable data into sleep stages a clinician can read."
+      stats={[['< 2 s', 'per full night, on CPU'], ['8', 'versioned models'], ['34,335', 'recordings scored']]}>
       <p>At Apnimed I built and owned the production inference service, the preprocessing in front of it, and the evaluation that decided which models could ship.</p>
+      <div slot="art"><Art kind="hypnogram" /><p class="small">One night, with REM sleep marked. Illustrative, not patient data.</p></div>
     </CaseHero>
 
-    <section class="sheet" aria-labelledby="w">
+    <section class="band" aria-labelledby="w">
       <div class="two">
         <h2 id="w">Eight models, one contract</h2>
         <div class="prose">
@@ -46,12 +48,13 @@ const parts: [string, string][] = [
       </div>
     </section>
 
-    <Scene shape="dropout" title="Wearables slip, and data goes missing." figure="A night of signal with one stretch lost. The rest of it is still perfectly good.">
+    <Chapter title="Wearables slip, and data goes missing.">
+      <Panel slot="figure" kind="dropout" tone="sleep" caption="One stretch lost. The rest of the night is still perfectly good." />
       <p>The original noise check was all or nothing: a recording that failed it was thrown out. One sensor dropout could cost an entire night of usable sleep.</p>
       <p>I replaced it with a five-stage pipeline that judges the night piece by piece.</p>
-    </Scene>
+    </Chapter>
 
-    <section class="sheet" aria-labelledby="p">
+    <section class="band" aria-labelledby="p">
       <div class="two">
         <h2 id="p">Keep the good hours, mask the bad ones</h2>
         <dl class="parts">{steps.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -59,18 +62,20 @@ const parts: [string, string][] = [
       <DropoutDemo />
     </section>
 
-    <Scene shape="confusion" title="No model shipped on accuracy alone." figure="A four-class confusion matrix. Orange is where model and human agree. Heights are illustrative.">
+    <Chapter title="No model shipped on accuracy alone." flip>
+      <Panel slot="figure" kind="confusion" tone="sleep" caption="A four-class confusion matrix. Yellow is where model and human agree. Values are illustrative." />
       <p>People spend about half the night in light sleep. A model that always answers “light” would look half right and be useless.</p>
       <p>So I owned an evaluation harness that every candidate had to pass. It scored each one against polysomnography, the clinical reference for sleep, annotated by experts.</p>
       <dl class="parts tight">{measures.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    </Scene>
+    </Chapter>
 
-    <Scene shape="batch" title="34,335 nights, without starting over." figure="343 blocks, one for every hundred recordings.">
+    <Chapter title="34,335 nights, without starting over.">
+      <Panel slot="figure" kind="batch" tone="sleep" caption="343 squares, one for every hundred recordings. A run can stop anywhere and pick up from there." />
       <p>Scoring the full archive took about 31 hours of compute and produced about 34 GB of results. On a job that long, something will interrupt it.</p>
       <p>I kept a durable ledger with an entry for every recording. When a run stops, the next one reads the ledger and carries on from there, and finished work is never lost or repeated.</p>
-    </Scene>
+    </Chapter>
 
-    <section class="sheet" aria-labelledby="b">
+    <section class="band" aria-labelledby="b">
       <div class="two">
         <h2 id="b">And the screens people use</h2>
         <div class="prose">
@@ -81,7 +86,7 @@ const parts: [string, string][] = [
       </div>
     </section>
 
-    <Next slug="advising-bot" name="COE Advising Bot" line="Answers for 10,000+ students, at any hour" />
+    <Next slug="advising-bot" tone="bot" name="COE Advising Bot" line="Answers for 10,000+ students, at any hour" />
+    <Footer />
   </main>
-  <Brief />
 </Base>

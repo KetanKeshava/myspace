@@ -1,0 +1,8 @@
+---
+interface Props { title: string; flip?: boolean }
+const { title, flip } = Astro.props;
+---
+<section class:list={['chapter', { flip }]}>
+  <div class="chapter-text"><h2>{title}</h2><slot /></div>
+  <div class="chapter-fig"><slot name="figure" /></div>
+</section>

@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
-import Brief from '../components/Brief.astro';
+import Footer from '../components/Footer.astro';
 import CaseHero from '../components/CaseHero.astro';
-import Scene from '../components/Scene.astro';
+import Chapter from '../components/Chapter.astro';
+import Panel from '../components/Panel.astro';
+import Art from '../components/Art.astro';
 import Next from '../components/Next.astro';
 const news = 'https://www.bu.edu/spark/2025/03/05/2025-civic-tech-hackathon-breaks-record-in-attendance-and-creativity/';
 const parts: [string, string][] = [
@@ -14,16 +16,16 @@ const parts: [string, string][] = [
   ['Maps', 'GeoPy and Leaflet'],
 ];
 ---
-<Base title="AnimaGo, by Ketan Keshava" description="AnimaGo turns spotting real wildlife into a game. Best Design at the 2025 Civic Tech Hackathon." path="animago/" ground="animal">
+<Base title="AnimaGo, by Ketan Keshava" description="AnimaGo turns spotting real wildlife into a game. Best Design at the 2025 Civic Tech Hackathon." path="animago/">
   <Header />
   <main id="main">
-    <CaseHero shape="animal" name="AnimaGo" back="projects" lede="A game where the creatures you collect are real."
-      figure="An object detector’s view: find the animal, draw the box.">
+    <CaseHero slug="animago" tone="animal" name="AnimaGo" lede="A game where the creatures you collect are real.">
       <p>Point your phone at an animal, let computer vision identify it, and add it to your collection. I built it with a team at the 2025 Civic Tech Hackathon at Boston University, where it won Best Design.</p>
       <p slot="actions" class="actions"><a class="btn solid" href="https://devpost.com/software/animago">See it on Devpost</a><a class="btn" href="https://github.com/Tetraslam/AnimaGo">Code</a></p>
+      <Art slot="art" kind="fox" />
     </CaseHero>
 
-    <section class="sheet" aria-labelledby="w">
+    <section class="band" aria-labelledby="w">
       <div class="two">
         <h2 id="w">Get gamers outside, and get data back</h2>
         <div class="prose">
@@ -33,12 +35,13 @@ const parts: [string, string][] = [
       </div>
     </section>
 
-    <Scene shape="heatmap" title="Every sighting is a data point." figure="Sightings as a height map. Illustrative data.">
+    <Chapter title="Every sighting is a data point.">
+      <Panel slot="figure" kind="heatmap" tone="animal" caption="Sightings on a map. Illustrative data." />
       <p>The idea goes further than a personal collection. Pooled together, sightings can become a map of where animals are being seen.</p>
       <p>Players can also donate to wildlife organizations, and take on quests that help protect nature in the real world.</p>
-    </Scene>
+    </Chapter>
 
-    <section class="sheet" aria-labelledby="b">
+    <section class="band" aria-labelledby="b">
       <div class="two">
         <h2 id="b">How it’s built</h2>
         <dl class="parts">{parts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -52,7 +55,7 @@ const parts: [string, string][] = [
       </div>
     </section>
 
-    <Next slug="ticketdude" name="Ticketdude" line="The event platform behind 100K+ tickets" />
+    <Next slug="fine-tuning" tone="tuning" name={'Live fine-\u2060tuning'} line="A small language model you can try in your browser" />
+    <Footer />
   </main>
-  <Brief />
 </Base>

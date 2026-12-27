@@ -1,10 +1,10 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
-import font from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import '@fontsource-variable/familjen-grotesk/index.css';
+import font from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
 import '../styles/site.css';
 import { links } from '../data/site';
-interface Props { title: string; description: string; path?: string; ground?: string }
-const { title, description, path = '', ground = 'signal' } = Astro.props;
+interface Props { title: string; description: string; path?: string }
+const { title, description, path = '' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const home = new URL(`${base}/`, Astro.site).href;
 const url = home + path;
@@ -16,7 +16,7 @@ const person = {
 };
 ---
 <!doctype html>
-<html lang="en" data-theme="dark" data-ground={ground}>
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,12 +32,12 @@ const person = {
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
     <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
-    <script is:inline>try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
+    <script is:inline>try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}
+      { const t = new URLSearchParams(location.search).get('time'); if (t === '1' || t === '5') document.documentElement.dataset.time = t; }</script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <canvas id="stage" aria-hidden="true"></canvas>
     <slot />
     <script>import '../scripts/main';</script>
   </body>

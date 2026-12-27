@@ -1,17 +1,16 @@
 ---
-interface Props { shape: string; name: string; lede: string; back: string; stats?: string[][]; figure?: string }
-const { shape, name, lede, back, stats, figure } = Astro.props;
+interface Props { slug: string; tone: string; name: string; lede: string; stats?: string[][] }
+const { slug, tone, name, lede, stats } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<section class="chapter case-hero" data-shape={shape} aria-labelledby="t">
-  <div class="grab" data-grab aria-hidden="true"></div>
-  <div class="copy">
-    <a class="back" href={`${base}/#${back}`}>Back to all work</a>
-    <h1 id="t">{name}</h1>
+<section class="case-hero" data-tone={tone} style={`view-transition-name: cover-${slug}`} aria-labelledby="t">
+  <a class="back" href={`${base}/#work`}>All work</a>
+  <h1 id="t">{name}</h1>
+  <div class="case-text">
     <p class="lede">{lede}</p>
     <slot />
-    {stats && <dl class="stats">{stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>}
     <slot name="actions" />
   </div>
-  {figure && <div class="figure"><p>{figure}</p></div>}
+  <div class="case-art"><slot name="art" /></div>
+  {stats && <dl class="stats">{stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>}
 </section>

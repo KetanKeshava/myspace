@@ -1,11 +1,11 @@
 ---
-import Social from '../components/Social.astro';
 import Base from '../layouts/Base.astro';
 import PullRequests from '../components/PullRequests.astro';
 import Header from '../components/Header.astro';
-import Brief from '../components/Brief.astro';
-import Work from '../components/Work.astro';
-import { links, roles, ticketdude, projects, certs, failures, essays, recommendations, skills } from '../data/site';
+import Footer from '../components/Footer.astro';
+import Art from '../components/Art.astro';
+import Extract from '../components/Extract.astro';
+import { links, roles, ticketdude, projects, reimagined, certs, failures, essays, recommendations, skills } from '../data/site';
 import posts from '../data/posts.json';
 import oss from '../data/contributions.json';
 
@@ -14,88 +14,129 @@ const resume = `${base}/Ketan_Keshava_Resume.pdf`;
 const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const repos = oss.repos as Record<string, { stars: number; language: string | null }>;
 const count = (s: string) => oss.prs.filter((p) => p.state === s).length;
-const towers = Object.entries(repos).map(([name, r]) => ({ stars: r.stars, merged: oss.prs.some((p) => p.repo === name && p.state === 'merged') }));
 const rank: Record<string, number> = { merged: 0, open: 1, closed: 2 };
 const prs = [...oss.prs].sort((a, b) => rank[a.state] - rank[b.state] || (repos[b.repo]?.stars ?? 0) - (repos[a.repo]?.stars ?? 0));
 const [latest, ...older] = posts;
-const first = 'Ketan', second = 'Keshava';
+const more = projects.filter((p) => !p.page);
+const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transition-name: cover-${slug}` });
 ---
 <Base title="Ketan Keshava, machine learning and full-stack engineer" description="Ketan Keshava trains language models and builds the software around them. Senior Machine Learning Engineer at EY, founder of Ticketdude.">
   <Header />
 
   <main id="main">
-    <section class="hero" id="top" data-shape="signal">
-      <h1 class="name" aria-label="Ketan Keshava">
-        <span aria-hidden="true">{[...first].map((l) => <i>{l}</i>)}</span>{' '}<span aria-hidden="true">{[...second].map((l) => <i>{l}</i>)}</span>
-      </h1>
+    <section class="hero" id="top">
+      <h1 class="name"><span>Ketan</span> <span>Keshava</span></h1>
+      <img class="me" src={`${base}/img/ketan-cut.webp`} width="900" height="1236" alt="Ketan Keshava, smiling, in a black zip-up jacket" fetchpriority="high" />
       <div class="intro">
         <p class="lede">I train language models and build the software around them.</p>
-        <div><p>Senior Machine Learning Engineer at EY. Founder of Ticketdude. Available for full-time roles from January 2027.</p>
-        <p class="actions"><a class="btn solid" href="#work">See the work</a><a class="btn" href={resume}>Résumé (PDF)</a></p><Social /></div>
+        <p>Senior Machine Learning Engineer at EY. Founder of Ticketdude.</p>
+        <fieldset id="time">
+          <legend>How long do you have?</legend>
+          <div class="choices">
+            <label><input type="radio" name="time" value="1" /><span>1 minute</span></label>
+            <label><input type="radio" name="time" value="5" /><span>5 minutes</span></label>
+            <label><input type="radio" name="time" value="all" checked /><span>All day</span></label>
+          </div>
+        </fieldset>
+        <p class="actions"><button id="start" class="btn solid" type="button">Start reading</button><a class="btn" href={resume}>Résumé (PDF)</a></p>
       </div>
     </section>
 
-    <section class="sheet about" aria-labelledby="about-t">
-      <img src={`${base}/img/ketan.webp`} width="900" height="1350" alt="Ketan Keshava, smiling, in a black zip-up jacket" loading="lazy" />
-      <div>
-        <h2 id="about-t">I built my first app at 14 and never really stopped.</h2>
-        <p>Since then it has been loan systems in Bangalore, chat software used by more than 10 million people a day, sleep models for clinicians in Cambridge, and now a training platform for small language models at EY.</p>
-        <p>I like owning the whole path: cleaning the data, training the model, putting it behind an API that stays up, and making the screen someone actually uses. I have a master’s in Computer Software Engineering from Northeastern University, and I have won more than 25 hackathons along the way.</p>
-        <p class="hint">The blocks behind this page are a single set. They rearrange to show each piece of work. Drag a figure to turn it, or tap to scatter it.</p>
-      </div>
-    </section>
-
-    <div id="work">
-      <h2 class="vh">Work</h2>
-      {roles.map((role) => <Work role={role} />)}
-    </div>
-
-    <section class="chapter td" id="ticketdude" data-shape="ticket" data-nav="ticketdude" aria-labelledby="td-t">
-      <div class="grab" data-grab aria-hidden="true"></div>
-      <div class="copy">
-        <p class="who"><strong>Ticketdude</strong><span>Founder and product lead</span></p>
-        <h2 id="td-t">I started a company that runs other people’s events.</h2>
-        <p class="body">Conferences, hackathons and workshops use Ticketdude to sell passes, verify members, scan people in at the door and send certificates afterwards. I built it across web and mobile, including payments, a LLaMA-based support chatbot and the release pipeline.</p>
-        <dl class="stats">{ticketdude.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
-        <p class="actions"><a class="btn solid" href={`${base}/ticketdude/`}>Read the Ticketdude story</a><a class="btn" href={links.ticketdude}>Visit ticketdude.app</a></p>
-      </div>
-    </section>
-
-    <section class="sheet" id="projects" data-nav="projects" aria-labelledby="pr-t">
-      <h2 id="pr-t">More things I’ve built</h2>
-      <div class="projects">
-        {projects.map((p, i) => (
-          <details name="project" open={i === 0}>
-            <summary><h3>{p.name}</h3><span>{p.line}</span></summary>
-            <div class="inside">
-              <p>{p.detail}</p>
-              <p class="stack">{p.stack.join(', ')}</p>
-              {(p.page || p.links.length > 0) && <p class="links">{p.page && <a href={`${base}/${p.page}/`}>{p.page === 'fine-tuning' ? 'Try it' : 'Read the full story'}</a>}{p.links.map(([t, u]) => <a href={u}>{t}</a>)}</p>}
-            </div>
-          </details>
-        ))}
-      </div>
-    </section>
-
-    <section class="chapter oss" id="open-source" data-shape="skyline" data-nav="open-source" aria-labelledby="os-t">
-      <div class="grab" data-grab aria-hidden="true"></div>
-      <div class="copy">
-        <h2 id="os-t">Fixing things in tools other people rely on</h2>
-        <p class="body">Lately I’ve been sending patches to projects like curl, Istio, Quarkus, Zellij and uutils.</p>
-        <dl class="stats">
-          <div><dt>pull requests</dt><dd data-count="prs">{oss.prs.length}</dd></div>
-          <div><dt>projects</dt><dd data-count="projects">{Object.keys(repos).length}</dd></div>
-          <div><dt>merged</dt><dd data-count="merged">{count('merged')}</dd></div>
-          <div><dt>in review</dt><dd data-count="open">{count('open')}</dd></div>
+    <section class="summary" id="summary" tabindex="-1" aria-labelledby="su-t">
+      <div id="summary-text">
+        <h2 id="su-t">Ketan in one minute</h2>
+        <p>Machine learning and full-stack engineer with 4+ years of experience.</p>
+        <dl>
+          <div><dt>EY, now</dt><dd>Building an enterprise training platform for small language models (SFT, LoRA, DPO).</dd></div>
+          <div><dt>Apnimed</dt><dd>Owned the production sleep-staging service. 8 models, a full night scored in under 2 seconds.</dd></div>
+          <div><dt>Gupshup</dt><dd>Conversational AI features for 10M+ daily users.</dd></div>
+          <div><dt>KreditBee</dt><dd>Took test coverage from 40% to 85%.</dd></div>
+          <div><dt>Ticketdude, founder</dt><dd>100K+ tickets sold for 40+ organizers.</dd></div>
+          <div><dt>Certified</dt><dd>Five Databricks certifications, including Machine Learning Professional.</dd></div>
+          <div><dt>Education</dt><dd>M.S. in Computer Software Engineering, Northeastern University.</dd></div>
         </dl>
-        <PullRequests prs={prs.slice(0, 7)} repos={repos} />
-        {prs.length > 7 && <details class="more"><summary>Show {prs.length - 7} more</summary><PullRequests prs={prs.slice(7)} repos={repos} /></details>}
-        <p class="links"><a href={links.github}>GitHub</a><a href={links.githubEarlier}>Earlier GitHub account</a></p>
       </div>
-      <div class="figure"><p>One tower per project. Height follows its GitHub stars. Orange means a pull request was merged.</p></div>
+      <p class="actions"><button class="btn solid" type="button" data-copy="#summary-text">Copy as text</button><button class="btn" type="button" data-all>Show me everything</button></p>
     </section>
 
-    <section class="sheet" id="writing" data-nav="writing" aria-labelledby="wr-t">
+    <section class="work" id="work" data-nav="work" tabindex="-1" aria-labelledby="wo-t">
+      <h2 id="wo-t">Things I’ve built</h2>
+      <div class="covers">
+        <a class="cover wide" data-tone="ticket" {...cover('ticketdude')}>
+          <div class="cover-text">
+            <h3>Ticketdude</h3>
+            <p>I started a company that runs other people’s events. Passes, check-in at the door, and certificates afterwards.</p>
+            <dl class="stats">{ticketdude.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
+          </div>
+          <div class="cover-art"><Art kind="ticket" /></div>
+        </a>
+        <a class="cover" data-tone="tuning" {...cover('fine-tuning')}>
+          <div class="cover-text"><h3>Live fine-{'\u2060'}tuning</h3><p>A small language model, before and after I trained it. It runs in your browser, so you can try it.</p></div>
+          <div class="cover-art"><Extract /></div>
+        </a>
+        <a class="cover" data-tone="sleep" {...cover('sleep-staging')}>
+          <div class="cover-text"><h3>Sleep staging</h3><p>Eight hours of sleep, scored in under two seconds. Production models at Apnimed.</p></div>
+          <div class="cover-art"><Art kind="hypnogram" /></div>
+        </a>
+        <a class="cover" data-tone="bot" {...cover('advising-bot')}>
+          <div class="cover-text"><h3>COE Advising Bot</h3><p>Answers for 10,000+ Northeastern students, at any hour.</p></div>
+          <div class="cover-art"><Art kind="branches" /></div>
+        </a>
+        <a class="cover" data-tone="animal" {...cover('animago')}>
+          <div class="cover-text"><h3>AnimaGo</h3><p>A game where the creatures you collect are real. Best Design, Civic Tech Hackathon 2025.</p></div>
+          <div class="cover-art"><Art kind="fox" /></div>
+        </a>
+      </div>
+      <div class="lessons">
+        <div class="lessons-head"><h3>Five Microsoft products, rethought</h3><p>Working prototypes, each built around one idea. Independent concepts, not affiliated with Microsoft.</p></div>
+        <ul class="rail shots" tabindex="0" aria-label="Microsoft product concepts, scrolls sideways">
+          {reimagined.map((r) => <li><a href={r.url}><img src={`${base}/img/ms-${r.img}.webp`} width="1200" height="750" loading="lazy" alt={`${r.name} prototype`} /><strong>{r.name}. {r.idea}</strong><span>{r.text}</span></a></li>)}
+        </ul>
+        <div class="ruler"><button type="button" data-step="-1" aria-label="Previous">←</button><div aria-hidden="true"><i class="needle"></i></div><button type="button" data-step="1" aria-label="Next">→</button></div>
+      </div>
+      <div class="also long">
+        <h3>And a few more</h3>
+        <ul>
+          {more.map((p) => (
+            <li><details name="project">
+              <summary><strong>{p.name}</strong><i aria-hidden="true"></i><span>{p.line}</span></summary>
+              <div><p>{p.detail}</p><p class="stack">{p.stack.join(', ')}</p>{p.links.length > 0 && <p class="links">{p.links.map(([t, u]) => <a href={u}>{t}</a>)}</p>}</div>
+            </details></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="split" id="experience" data-nav="experience" aria-labelledby="ex-t">
+      <div class="side">
+        <h2 id="ex-t">I built my first app at 14 and never really stopped.</h2>
+        <p>I like owning the whole path: cleaning the data, training the model, putting it behind an API that stays up, and making the screen someone actually uses.</p>
+        <p class="links"><a href={resume}>Full résumé (PDF)</a></p>
+      </div>
+      <ol class="roles">
+        {roles.map((r) => (
+          <li id={r.id}>
+            <p class="dates">{r.dates}</p>
+            <h3>{r.company}</h3>
+            <p class="title">{r.title}, {r.place}</p>
+            <p class="headline">{r.headline}</p>
+            <ul>{r.points.map((p, i) => <li class={i > 1 ? 'long' : undefined}>{p}</li>)}</ul>
+            <p class="stack">{r.stack.join(', ')}</p>
+            {r.page && <p class="links"><a href={`${base}/${r.page}/`}>{r.cta ?? 'How it works'}</a></p>}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="oss" id="open-source" data-nav="open-source" aria-labelledby="os-t">
+      <h2 id="os-t">Fixing things in tools other people rely on</h2>
+      <p class="tally"><b data-count="prs">{oss.prs.length}</b> pull requests to <b data-count="projects">{Object.keys(repos).length}</b> projects, including curl, Istio, Quarkus and Zellij. <b data-count="merged">{count('merged')}</b> merged so far, <b data-count="open">{count('open')}</b> in review.</p>
+      <PullRequests prs={prs.slice(0, 7)} repos={repos} />
+      {prs.length > 7 && <details class="more long"><summary>Show {prs.length - 7} more</summary><PullRequests prs={prs.slice(7)} repos={repos} /></details>}
+      <p class="links"><a href={links.github}>GitHub</a><a href={links.githubEarlier}>Earlier GitHub account</a></p>
+    </section>
+
+    <section class="writing" id="writing" data-nav="writing" aria-labelledby="wr-t">
       <h2 id="wr-t">I test AI every day and write down what happened</h2>
       <div class="substack">
         <a class="latest" href={latest.url}>
@@ -103,85 +144,62 @@ const first = 'Ketan', second = 'Keshava';
           <h3>{latest.title}</h3>
           <p>{latest.subtitle}</p>
         </a>
-        <ul>{older.slice(0, 5).map((p) => <li><a href={p.url}><span class="date">{day(p.date)}</span>{p.title}</a></li>)}</ul>
+        <div><ul>{older.slice(0, 5).map((p) => <li><a href={p.url}><span class="date">{day(p.date)}</span><span>{p.title}</span></a></li>)}</ul>
+        <p class="links"><a href={links.substack}>Read Ketan Builds</a></p></div>
       </div>
-      <p class="links"><a href={links.substack}>Read Ketan Builds</a></p>
 
-      <h3 class="sub">Expensive lessons</h3>
-      <p class="body">Case studies on Medium about large projects that failed, and why.</p>
-      <ul class="failures">
-        {failures.map(([amount, story, url, size]) => (
-          <li><a href={url}><b style={`--s:${size}`}>{amount}</b><span>{story}</span></a></li>
-        ))}
-      </ul>
+      <div class="lessons">
+        <div class="lessons-head"><h3>Expensive lessons</h3><p>Case studies on Medium about large projects that failed, and why.</p></div>
+        <ul class="rail" tabindex="0" aria-label="Case studies, scrolls sideways">
+          {failures.map(([amount, story, url]) => <li><a href={url}><b>{amount}</b><span>{story}</span></a></li>)}
+        </ul>
+        <div class="ruler"><button type="button" data-step="-1" aria-label="Previous">←</button><div aria-hidden="true"><i class="needle"></i></div><button type="button" data-step="1" aria-label="Next">→</button></div>
+      </div>
 
-      <h3 class="sub">Essays</h3>
-      <ul class="essays">{essays.map(([t, u]) => <li><a href={u}>{t}</a></li>)}</ul>
-      <p class="links"><a href={links.medium}>All articles on Medium</a></p>
+      <div class="essays long">
+        <h3>Essays</h3>
+        <div><ul>{essays.map(([t, u]) => <li><a href={u}>{t}</a></li>)}</ul>
+        <p class="links"><a href={links.medium}>All articles on Medium</a></p></div>
+      </div>
     </section>
 
-    <section class="sheet alt" aria-labelledby="ce-t">
-      <h2 id="ce-t">Five Databricks certifications</h2>
-      <ul class="certs">
-        {certs.map(([name, date, id]) => (
-          <li><a href={`https://www.credential.net/${id}`}><span>{name}</span><small>{date}</small></a></li>
-        ))}
-      </ul>
-      <p class="links"><a href={links.credentials}>All 124 verified credentials, including IEEE</a></p>
-    </section>
-
-    <section class="sheet" aria-labelledby="re-t">
+    <section class="people" aria-labelledby="re-t">
       <h2 id="re-t">What people I’ve worked with say</h2>
       <div class="recs">
         {recommendations.map((r) => (
           <figure>
-            <blockquote><p>“{r.pull}”</p></blockquote>
+            <blockquote><p>{r.pull}</p></blockquote>
             <figcaption>
-              <img src={`${base}/img/${r.img}.webp`} width="56" height="56" alt="" loading="lazy" />
+              <img src={`${base}/img/${r.img}.webp`} width="64" height="64" alt="" loading="lazy" />
               <span><a href={r.url}>{r.name}</a><small>{r.role}</small></span>
             </figcaption>
             <details><summary>Read the full letter</summary>{r.full.map((p) => <p>{p}</p>)}</details>
           </figure>
         ))}
       </div>
+    </section>
 
-      <div class="ground">
-        <div>
-          <h3 class="sub">Education</h3>
-          <p><strong>Northeastern University, Boston</strong><br />M.S. in Computer Software Engineering, December 2025</p>
-          <p><strong>Visvesvaraya Technological University, Bangalore</strong><br />B.E. in Computer Science and Engineering, 2020</p>
-          <h3 class="sub">Events and community</h3>
-          <p>Long-time IEEE volunteer with the Bangalore Section. I’ve worked on websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE.</p>
-        </div>
-        <div>
-          <h3 class="sub">Tools I work with</h3>
-          <dl class="skills">{skills.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <section class="split background" aria-labelledby="ce-t">
+      <div class="side">
+        <h2 id="ce-t">Five Databricks certifications</h2>
+        <p class="links"><a href={links.credentials}>All 124 verified credentials, including IEEE</a></p>
+      </div>
+      <div>
+        <ul class="certs">{certs.map(([name, date, id]) => <li><a href={`https://www.credential.net/${id}`}><strong>{name}</strong><i aria-hidden="true"></i><span>{date}</span></a></li>)}</ul>
+        <div class="long">
+          <h3>Education</h3>
+          <dl class="parts">
+            <div><dt>Northeastern University, Boston</dt><dd>M.S. in Computer Software Engineering, December 2025</dd></div>
+            <div><dt>Visvesvaraya Technological University, Bangalore</dt><dd>B.E. in Computer Science and Engineering, 2020</dd></div>
+          </dl>
+          <h3>Events and community</h3>
+          <p>I’ve won more than 25 hackathons. I’m also a long-time IEEE volunteer with the Bangalore Section, and have built websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE. The code for more than 25 of those sites is on <a href={links.githubEarlier}>my earlier GitHub account</a>.</p>
+          <h3>Tools I work with</h3>
+          <dl class="parts">{skills.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </div>
     </section>
 
-    <section class="chapter contact" id="contact" data-shape="text" data-nav="contact" aria-labelledby="co-t">
-      <div class="grab" data-grab aria-hidden="true"></div>
-      <div class="copy">
-        <h2 id="co-t">Let’s build something.</h2>
-        <p class="body">I’m available for full-time roles from January 2027. Email is the quickest way to reach me.</p>
-        <p class="mail"><a href={`mailto:${links.email}`}>{links.email}</a></p>
-        <p class="actions">
-          <button class="btn solid" type="button" data-copy={links.email}>Copy email</button>
-          <a class="btn" href={links.whatsapp}>WhatsApp</a>
-          <a class="btn" href={resume}>Résumé (PDF)</a>
-        </p>
-        <form id="say">
-          <label for="say-i">Type your name or your company’s, and the blocks will spell it.</label>
-          <div><input id="say-i" type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder="KK" /><button id="share" class="btn" type="button" data-copy="" hidden>Copy link</button></div>
-        </form>
-        <p class="links"><a href={links.linkedin}>LinkedIn</a><a href={links.github}>GitHub</a><a href={links.substack}>Substack</a><a href={links.medium}>Medium</a></p>
-        <p class="end">Boston, MA. {links.phone}</p>
-      </div>
-    </section>
+    <Footer />
   </main>
-
-  <Brief />
-
-  <script is:inline type="application/json" id="towers" set:html={JSON.stringify(towers)} />
 </Base>

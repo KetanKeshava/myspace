@@ -1,0 +1,10 @@
+---
+// The fine-tuning result in one glance: a real message and the model's real, recorded output.
+import lab from '../data/lab.json';
+const s = lab.samples[0];
+const out = JSON.parse(s.after) as Record<string, string | number | null>;
+---
+<div class="extract">
+  <p class="msg">{s.message}</p>
+  <dl>{Object.entries(out).filter(([, v]) => v !== null).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+</div>
