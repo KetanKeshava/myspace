@@ -170,6 +170,45 @@ h2, .chapter h3 { font-size: clamp(2rem, 3.9vw, 3.6rem); font-stretch: 108%; }
 .demo .verdicts strong { display: block; font-size: clamp(1.4rem, 2.8vw, 2.3rem); font-stretch: 108%; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .demo .note, .demo .verdicts span { margin: 0; color: var(--soft); }
 
+/* Fine-tuning demo */
+#try { scroll-margin-top: 2rem; }
+.tuning { margin-top: clamp(2rem, 4vw, 3.5rem); }
+.tuning form { display: grid; gap: 1rem; }
+.tuning label { font-weight: 640; }
+.tuning textarea { width: 100%; padding: 0.9rem 1rem; border: 1.5px solid var(--line); border-radius: 0.5rem; background: var(--sheet); color: var(--ink); font: inherit; line-height: 1.5; resize: vertical; }
+.tuning .tries { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; margin: 0; }
+.tuning .tries span, .tuning .state, .tuning .verdict, .tuning .none { color: var(--soft); }
+.tuning .tries button { padding: 0.35rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 560; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.tuning .tries button:hover { color: var(--accent); }
+.tuning .actions { align-items: center; margin: 0; }
+.tuning .actions .btn { font-variant-numeric: tabular-nums; }
+.tuning progress { width: 100%; height: 0.4rem; accent-color: #ff5a26; }
+.tuning .sides { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); }
+.tuning .sides section { display: flex; flex-direction: column; gap: 1rem; min-width: 0; padding-top: 1.1rem; border-top: 2px solid var(--line); }
+.tuning .sides [data-side=after] { border-color: var(--accent); }
+.tuning pre { margin: 0; font: 0.9375rem/1.6 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tuning [data-side=before] pre { min-height: 14rem; max-height: 24rem; overflow: auto; }
+.tuning [data-side=after] pre { min-height: 4.8em; color: var(--soft); font-size: 0.8125rem; }
+.tuning dl { margin: 0; }
+.tuning dl div { display: grid; grid-template-columns: 6rem 1fr; min-height: 2.5rem; align-items: center; border-bottom: 1px solid var(--line); }
+.tuning dt { color: var(--soft); }
+.tuning dd { margin: 0; font-weight: 640; overflow-wrap: anywhere; }
+.tuning dd.none { font-weight: 400; }
+.tuning .verdict { margin: auto 0 0; }
+.tuning .strength { display: grid; gap: 0.6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.tuning .strength output { font-variant-numeric: tabular-nums; margin-left: 0.4rem; }
+.tuning input[type=range] { width: min(100%, 30rem); height: 2rem; accent-color: #ff5a26; }
+.scores { margin-top: 3rem; overflow-x: auto; }
+.scores table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.scores th, .scores td { padding: 1rem 1rem 1rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.scores thead th { color: var(--soft); }
+.scores tbody tr:last-child > * { font-weight: 700; color: var(--accent); }
+.scores + .two { margin-top: clamp(3.5rem, 8vw, 7rem); }
+.misses { list-style: none; margin: 0; padding: 0; }
+.misses li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.misses p { margin: 0 0 0.3rem; }
+.two .soft { color: var(--soft); }
+
 .next { display: grid; gap: 2.5rem; }
 .next-link { display: grid; gap: 0.5rem; text-decoration: none; }
 .next-link strong { font-size: clamp(2.4rem, 6.4vw, 6rem); line-height: 1; font-weight: 740; letter-spacing: -0.035em; font-stretch: 100%; transition: font-stretch 0.5s, color 0.25s; }
@@ -326,7 +365,11 @@ dialog .actions { margin-top: 1.5rem; }
   .prs .what { grid-column: 1 / -1; grid-row: 2; }
   .two, .previews { grid-template-columns: minmax(0, 1fr); }
   .previews { gap: 2.8rem; }
-  .demo .verdicts { grid-template-columns: 1fr; }
+  .demo .verdicts, .tuning .sides { grid-template-columns: minmax(0, 1fr); }
+  .tuning .sides [data-side=after] { order: -1; }
+  .tuning [data-side=before] pre { min-height: 0; max-height: 16rem; }
+  .tuning textarea { min-height: 8.5rem; }
+  .scores th, .scores td { padding-right: 0.7rem; font-size: 0.9375rem; }
   .parts div { grid-template-columns: 1fr; gap: 0.2rem; }
   .certs li, .certs li:nth-child(-n + 2) { grid-column: 1 / -1; }
   .certs a { min-height: 0; gap: 0.8rem; }

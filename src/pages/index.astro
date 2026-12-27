@@ -70,7 +70,7 @@ const first = 'Ketan', second = 'Keshava';
             <div class="inside">
               <p>{p.detail}</p>
               <p class="stack">{p.stack.join(', ')}</p>
-              {(p.page || p.links.length > 0) && <p class="links">{p.page && <a href={`${base}/${p.page}/`}>Read the full story</a>}{p.links.map(([t, u]) => <a href={u}>{t}</a>)}</p>}
+              {(p.page || p.links.length > 0) && <p class="links">{p.page && <a href={`${base}/${p.page}/`}>{p.page === 'fine-tuning' ? 'Try it' : 'Read the full story'}</a>}{p.links.map(([t, u]) => <a href={u}>{t}</a>)}</p>}
             </div>
           </details>
         ))}

@@ -23,11 +23,12 @@ export interface Role {
   stack: string[];
   figure: string;
   page?: string;
+  cta?: string;
 }
 
 export const roles: Role[] = [
   {
-    id: 'ey', shape: 'lora', company: 'EY', title: 'Senior Machine Learning Engineer',
+    id: 'ey', page: 'fine-tuning', cta: 'Try fine-tuning in your browser', shape: 'lora', company: 'EY', title: 'Senior Machine Learning Engineer',
     dates: 'Sep 2026 to now', place: 'Dallas, TX',
     headline: 'Building the platform that trains small language models for an enterprise.',
     points: [
@@ -89,6 +90,11 @@ export const ticketdude = {
 
 export interface Project { name: string; line: string; detail: string; page?: string; stack: string[]; links: [string, string][] }
 export const projects: Project[] = [
+  {
+    name: 'Live fine-tuning', page: 'fine-tuning', line: 'A small language model, before and after training',
+    detail: 'Type a message and watch the same model answer it twice: once as it came, and once with a LoRA adapter that turns messy text into structured data. Both run in your browser.',
+    stack: ['PyTorch', 'LoRA', 'ONNX', 'WebAssembly', 'TypeScript'], links: [['Code', 'https://github.com/KetanKeshava/myspace/tree/main/lab']],
+  },
   {
     name: 'COE Advising Bot', page: 'advising-bot', line: 'Answers for 10,000+ Northeastern students, at any hour',
     detail: 'After the college piloted vendor tools, I designed and built its own advising bot. Guided conversations handle the questions advisors were answering again and again.',

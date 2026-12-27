@@ -1,0 +1,289 @@
+{
+ "bytes": 96784059,
+ "trained": 921600,
+ "total": 134515008,
+ "seen": 7200,
+ "minutes": 27,
+ "samples": [
+  {
+   "label": "At the door",
+   "message": "hi, I'm at the door of the Midnight Ramen Tour and my QR code won't scan. order TD-4471, Jonas",
+   "before": "The order TD-4471, Jonas, is a standard order ticket that can be purchased at the Midnight Ramen Tour. The order is valid for 30 days from the date of purchase.",
+   "after": "{\"topic\": \"access\", \"urgency\": \"high\", \"name\": \"Jonas\", \"event\": \"Midnight Ramen Tour\", \"order\": \"TD-4471\", \"tickets\": null}"
+  },
+  {
+   "label": "Moving tickets",
+   "message": "Can I move my 2 tickets for Kite Festival over to my neighbour? No rush. - Amina",
+   "before": "I'm sorry for the misunderstanding, but as an AI, I don't have the ability to move or access your tickets. I'm designed to handle sensitive information and sensitive transactions. I'm unable to access your tickets or move them. I recommend contacting the ticket seller directly or the ticket seller's customer service for assistance.",
+   "after": "{\"topic\": \"transfer\", \"urgency\": \"low\", \"name\": \"Amina\", \"event\": \"Kite Festival\", \"order\": null, \"tickets\": 2}"
+  },
+  {
+   "label": "Charged twice",
+   "message": "you charged my card twice for Glassblowing 101, please fix this today. Order 30518. Rafael Souza",
+   "before": "The order for Rafael Souza's Glassblowing 101 was cancelled due to a dispute with the seller. The seller has been acting strangely, and they've been acting strangely for the past few days. They've been acting strangely for the past few days, and they've been acting strangely for the past few days. They've been acting strangely for the past few days. They've been acting strangely for the past few days. They've",
+   "after": "{\"topic\": \"payment\", \"urgency\": \"high\", \"name\": \"Rafael Souza\", \"event\": \"Glassblowing 101\", \"order\": \"30518\", \"tickets\": null}"
+  },
+  {
+   "label": "Lost glasses",
+   "message": "Left my glasses at the Swing Dance Social, did anyone find them?",
+   "before": "The Swing Dance Social was a local event held at the Swing Dance Hotel on Saturday, June 15, 2023. The event was attended by a total of 100 people, including attendees from various locations, including the local coffee shop, the hospital, and the hospital's medical center. The event was held in a small, intimate space with a few other local businesses and a few other local organizations. The",
+   "after": "{\"topic\": \"other\", \"urgency\": \"normal\", \"name\": null, \"event\": \"Swing Dance Social\", \"order\": null, \"tickets\": null}"
+  }
+ ],
+ "test": {
+  "untrained": {
+   "n": 40,
+   "json": 0,
+   "fields": 0,
+   "all": 0,
+   "each": {
+    "topic": 0,
+    "urgency": 0,
+    "name": 0,
+    "event": 0,
+    "order": 0,
+    "tickets": 0
+   }
+  },
+  "examples": {
+   "n": 40,
+   "json": 39,
+   "fields": 48,
+   "all": 1,
+   "each": {
+    "topic": 8,
+    "urgency": 25,
+    "name": 19,
+    "event": 21,
+    "order": 11,
+    "tickets": 31
+   }
+  },
+  "tuned": {
+   "n": 40,
+   "json": 40,
+   "fields": 90,
+   "all": 21,
+   "each": {
+    "topic": 36,
+    "urgency": 36,
+    "name": 36,
+    "event": 32,
+    "order": 40,
+    "tickets": 37
+   }
+  },
+  "misses": [
+   {
+    "message": "I'd like to pass both of my tickets for Moonlight Cinema to my parents. Is that possible? Thanks, Beth",
+    "wrong": [
+     {
+      "field": "topic",
+      "got": "pass",
+      "want": "transfer"
+     },
+     {
+      "field": "tickets",
+      "got": null,
+      "want": 2
+     }
+    ]
+   },
+   {
+    "message": "Do you allow photography at your events? I'm a student working on a project. Yuki Tanaka",
+    "wrong": [
+     {
+      "field": "event",
+      "got": "photography at your events",
+      "want": null
+     }
+    ]
+   },
+   {
+    "message": "hey its Omar, i cant log in to see my pass for Startup Grind Boston and it starts tonight",
+    "wrong": [
+     {
+      "field": "event",
+      "got": "Startup Grind",
+      "want": "Startup Grind Boston"
+     }
+    ]
+   },
+   {
+    "message": "My card keeps getting declined when I try to buy a ticket to Winter Gala. It works everywhere else. Greta Lind",
+    "wrong": [
+     {
+      "field": "topic",
+      "got": "purchase",
+      "want": "payment"
+     }
+    ]
+   },
+   {
+    "message": "Is Trail Runners Meetup still on if it rains tomorrow? I need to know today. Fatima",
+    "wrong": [
+     {
+      "field": "event",
+      "got": "Trend Runners Meetup",
+      "want": "Trail Runners Meetup"
+     }
+    ]
+   },
+   {
+    "message": "The PDF ticket won't open on my phone. Order 91827.",
+    "wrong": [
+     {
+      "field": "urgency",
+      "got": "high",
+      "want": "normal"
+     }
+    ]
+   },
+   {
+    "message": "Love what you do! We make eco-friendly wristbands and would like to become a sponsor. Lucia Romano",
+    "wrong": [
+     {
+      "field": "event",
+      "got": "eco-friendly wristbands",
+      "want": null
+     }
+    ]
+   },
+   {
+    "message": "The receipt shows 6 tickets for Oktoberfest Boston but I was billed for 8. Please sort this out right away. Hans Gruber, order TD-4410",
+    "wrong": [
+     {
+      "field": "event",
+      "got": "Oktoberfest",
+      "want": "Oktoberfest Boston"
+     },
+     {
+      "field": "tickets",
+      "got": 8,
+      "want": 6
+     }
+    ]
+   },
+   {
+    "message": "hi can i still get in to the Sourdough Masterclass, website says sold out :( - mei",
+    "wrong": [
+     {
+      "field": "name",
+      "got": "i",
+      "want": "mei"
+     }
+    ]
+   },
+   {
+    "message": "Please move ticket 78123 over to my brother Andre, he's going to Chess Open instead of me.",
+    "wrong": [
+     {
+      "field": "name",
+      "got": "Andre",
+      "want": null
+     }
+    ]
+   },
+   {
+    "message": "No QR code in my email, only a blank box. I'm Tariq Aziz and I'm going to AI in Healthcare Symposium next month.",
+    "wrong": [
+     {
+      "field": "topic",
+      "got": "schedule",
+      "want": "access"
+     }
+    ]
+   },
+   {
+    "message": "How long does Astronomy Night last? My daughter has school the next day.",
+    "wrong": [
+     {
+      "field": "urgency",
+      "got": "high",
+      "want": "normal"
+     }
+    ]
+   },
+   {
+    "message": "We can't make Family Science Fair anymore. 5 tickets, order 60606. Refund to the same card please. The Hendersons",
+    "wrong": [
+     {
+      "field": "name",
+      "got": null,
+      "want": "The Hendersons"
+     }
+    ]
+   },
+   {
+    "message": "What's the dress code for Charity Ball 2027? Take your time replying. Olivia",
+    "wrong": [
+     {
+      "field": "event",
+      "got": "Charity Ball",
+      "want": "Charity Ball 2027"
+     }
+    ]
+   },
+   {
+    "message": "three of us want to come to Pub Quiz Thursday, can we pay at the door?",
+    "wrong": [
+     {
+      "field": "topic",
+      "got": "payment",
+      "want": "purchase"
+     },
+     {
+      "field": "event",
+      "got": "Pub Quiz",
+      "want": "Pub Quiz Thursday"
+     }
+    ]
+   },
+   {
+    "message": "Can we split the payment for order 44190 across two cards? Sven",
+    "wrong": [
+     {
+      "field": "tickets",
+      "got": 2,
+      "want": null
+     }
+    ]
+   },
+   {
+    "message": "Where can I send feedback about the food at Lantern Festival? No reply needed soon.",
+    "wrong": [
+     {
+      "field": "urgency",
+      "got": "high",
+      "want": "low"
+     },
+     {
+      "field": "event",
+      "got": "food at Lantern Festival",
+      "want": "Lantern Festival"
+     }
+    ]
+   },
+   {
+    "message": "Hola, I'm Diego. Is there a waiting list for Salsa Social? I need 2 spots.",
+    "wrong": [
+     {
+      "field": "name",
+      "got": "Dilbert",
+      "want": "Diego"
+     }
+    ]
+   },
+   {
+    "message": "The time on my ticket says 7pm but the website says 8pm for Haunted House Tour. Which one is right?",
+    "wrong": [
+     {
+      "field": "urgency",
+      "got": "high",
+      "want": "normal"
+     }
+    ]
+   }
+  ]
+ }
+}

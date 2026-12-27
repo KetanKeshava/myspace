@@ -1,0 +1,109 @@
+---
+import lab from '../data/lab.json';
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/model/`;
+const labels = [['topic', 'Topic'], ['urgency', 'Urgency'], ['name', 'Name'], ['event', 'Event'], ['order', 'Order'], ['tickets', 'Tickets']];
+---
+<div class="demo tuning" id="tuning" data-root={root}>
+  <form>
+    <label for="msg">A message to an event help desk</label>
+    <textarea id="msg" rows="3" maxlength="400" spellcheck="false">{lab.samples[0].message}</textarea>
+    <p class="tries"><span>Or try:</span>{lab.samples.map((s, i) => <button type="button" data-sample={i}>{s.label}</button>)}</p>
+    <p class="actions"><button class="btn solid" type="submit">Load the model ({Math.round(lab.bytes / 1e6)} MB)</button><span class="state" role="status">It downloads once and runs on your device. Nothing you type is sent anywhere.</span></p>
+    <progress max="1" value="0" hidden></progress>
+  </form>
+  <div class="sides">
+    <section data-side="before" aria-labelledby="b-t">
+      <h3 id="b-t">Before training</h3>
+      <pre tabindex="0"></pre>
+      <p class="verdict"></p>
+    </section>
+    <section data-side="after" aria-labelledby="a-t">
+      <h3 id="a-t">After training</h3>
+      <dl>{labels.map(([k, l]) => <div><dt>{l}</dt><dd data-key={k}></dd></div>)}</dl>
+      <pre tabindex="0"></pre>
+      <p class="verdict"></p>
+    </section>
+  </div>
+  <div class="strength">
+    <label for="strength">Adapter strength <output for="strength">100%</output></label>
+    <input id="strength" type="range" min="0" max="100" step="10" value="100" disabled />
+    <p class="note">Same model, same question. The slider sets how much of the training is applied, and it works once the model has loaded.</p>
+  </div>
+</div>
+<script>
+  import lab from '../data/lab.json';
+  const root = document.querySelector<HTMLElement>('#tuning')!;
+  const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+  const form = $<HTMLFormElement>('form'), box = $<HTMLTextAreaElement>('textarea'), go = $<HTMLButtonElement>('[type=submit]');
+  const state = $<HTMLElement>('.state'), bar = $<HTMLProgressElement>('progress'), slider = $<HTMLInputElement>('#strength'), shown = $<HTMLOutputElement>('output');
+  const KEYS = ['topic', 'urgency', 'name', 'event', 'order', 'tickets'];
+  let worker: Worker | null = null, ready = false;
+
+  const parse = (text: string): Record<string, unknown> | null => {
+    try { const v = JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? ''); return v && typeof v === 'object' ? v : null; } catch { return null; }
+  };
+  function show(side: string, text: string, end?: { seconds?: number; cut?: boolean; recorded?: boolean }) {
+    const el = $<HTMLElement>(`[data-side=${side}]`), found = parse(text);
+    el.querySelector('pre')!.textContent = text;
+    el.querySelectorAll<HTMLElement>('[data-key]').forEach((d) => {
+      // Fill each field as soon as it has been written.
+      const m = text.match(new RegExp(`"${d.dataset.key}":\\s*("(?:[^"\\\\]|\\\\.)*"|null|\\d+(?=\\D))`));
+      let v: unknown;
+      try { v = m && JSON.parse(m[1]); } catch { v = undefined; }
+      d.textContent = m ? (v === null ? 'Not given' : String(v)) : '';
+      d.classList.toggle('none', v === null);
+    });
+    const verdict = el.querySelector('.verdict')!;
+    if (!end) { verdict.textContent = 'Writing…'; return; }
+    const missing = found ? KEYS.filter((k) => !(k in found)).length : 0;
+    const says = !found ? (end.cut ? 'No usable JSON before the length limit.' : 'Not JSON, so software can’t use it.') : missing ? `JSON, but ${missing} of 6 fields are missing.` : 'Valid JSON with all six fields.';
+    verdict.textContent = `${says} ${end.recorded ? 'Recorded earlier.' : `${end.seconds!.toFixed(1)} seconds on your device.`}`;
+  }
+  const clear = (side: string) => { show(side, ''); $(`[data-side=${side}] .verdict`).textContent = 'Waiting…'; };
+
+  function run(only?: string) {
+    const text = box.value.trim();
+    if (!text) { state.textContent = 'Write a message first.'; box.focus(); return; }
+    const runs = [{ side: 'after', strength: +slider.value / 100 }, { side: 'before', strength: 0 }].filter((r) => !only || r.side === only);
+    // The left side may still be waiting its turn when only the slider moved.
+    if (only && /^(Writing|Waiting)/.test($('[data-side=before] .verdict').textContent!)) runs.push({ side: 'before', strength: 0 });
+    runs.forEach((r) => clear(r.side));
+    state.textContent = '';
+    worker!.postMessage({ type: 'run', text, runs });
+  }
+  function fail(message: string) {
+    worker?.terminate(); worker = null; ready = false; slider.disabled = true;
+    bar.hidden = true; go.disabled = false; go.textContent = 'Try again';
+    state.textContent = `The model couldn’t start: ${message}. The results shown are recorded.`;
+    record(0);
+  }
+  function load() {
+    go.disabled = true; bar.hidden = false; state.textContent = 'Downloading…';
+    worker = new Worker(new URL('../scripts/lab.worker.ts', import.meta.url), { type: 'module' });
+    worker.onerror = (e) => fail(e.message || 'your browser blocked it');
+    worker.onmessage = ({ data }) => {
+      if (data.type === 'progress') { bar.value = data.done / data.total; state.textContent = `Downloading, ${Math.round((100 * data.done) / data.total)}%`; }
+      if (data.type === 'starting') { bar.removeAttribute('value'); state.textContent = 'Starting the model…'; }
+      if (data.type === 'ready') { ready = true; bar.hidden = true; go.disabled = false; go.textContent = 'Run'; slider.disabled = false; run(); }
+      if (data.type === 'text') show(data.side, data.text);
+      if (data.type === 'done') show(data.side, data.text, data);
+      if (data.type === 'error') fail(data.message);
+    };
+    worker.postMessage({ type: 'load', root: new URL(root.dataset.root!, location.href).href });
+  }
+  function record(i: number) {
+    const s = lab.samples[i];
+    box.value = s.message;
+    show('before', s.before, { recorded: true }); show('after', s.after, { recorded: true });
+  }
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (ready) run(); else if (!worker) load(); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) form.requestSubmit(); });
+  form.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-sample]');
+    if (!b) return;
+    if (ready) { box.value = lab.samples[+b.dataset.sample!].message; run(); } else record(+b.dataset.sample!);
+  });
+  slider.addEventListener('input', () => { shown.textContent = `${slider.value}%`; });
+  slider.addEventListener('change', () => run('after'));
+  record(0);
+</script>
