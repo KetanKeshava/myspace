@@ -82,7 +82,11 @@ export const ticketdude = {
   stack: ['React', 'Flutter', 'Python', 'Django', 'LLaMA', 'Redis', 'Celery', 'MySQL', 'DigitalOcean', 'fastlane'],
 };
 
-export interface Project { name: string; line: string; detail: string; page?: string; stack: string[]; links: [string, string][] }
+export interface Project { name: string; line: string; detail: string; page?: string; stack: string[]; links: [string, string][];
+  /** Time before and after, as a label and in minutes. */
+  saved?: [string, number, string, number];
+  /** Drawing in Small.astro and the color it sits on. */
+  art?: string; tone?: string }
 export const projects: Project[] = [
   {
     name: 'Live fine-tuning', page: 'fine-tuning', line: 'A small language model, before and after training',
@@ -101,47 +105,47 @@ export const projects: Project[] = [
     links: [['Devpost', 'https://devpost.com/software/animago'], ['Code', 'https://github.com/Tetraslam/AnimaGo'], ['Boston University coverage', 'https://www.bu.edu/spark/2025/03/05/2025-civic-tech-hackathon-breaks-record-in-attendance-and-creativity/']],
   },
   {
-    name: 'In-house LLM for sleep analysis', line: 'Clinical report review, from 3 hours to 15 minutes',
+    name: 'In-house LLM for sleep analysis', saved: ['3 hours', 180, '15 minutes', 15], line: 'Clinical report review, from 3 hours to 15 minutes',
     detail: 'An internal language model at Apnimed, fine-tuned on sleep data, with retrieval and an API that automates clinical report generation. Proprietary work.',
     stack: ['Python', 'LLaMA', 'RAG', 'OpenAI'], links: [],
   },
   {
-    name: 'Cerebra Auto CLI', line: 'Sleep-study setup, from 3 hours to 20 minutes',
+    name: 'Cerebra Auto CLI', saved: ['3 hours', 180, '20 minutes', 20], line: 'Sleep-study setup, from 3 hours to 20 minutes',
     detail: 'A command-line tool that automates EDF file ingestion, patch validation and scoring workflows, using multithreading and centralized logging. Proprietary work.',
     stack: ['Python', 'CLI', 'EDF'], links: [],
   },
   {
-    name: 'Sleep apnea mobile app', line: 'Snore detection in real time, on the phone',
+    name: 'Sleep apnea mobile app', art: 'snore', tone: 'sleep', line: 'Snore detection in real time, on the phone',
     detail: 'A cross-platform iOS and Android app that captures audio, processes the signal and analyzes snore patterns. Proprietary work.',
     stack: ['Flutter', 'Dart', 'SwiftUI', 'Signal processing'], links: [],
   },
   {
-    name: 'RedCap Cloud automation', line: 'An all-day data export, done in under 30 minutes',
+    name: 'RedCap Cloud automation', saved: ['All day', 480, 'Under 30 minutes', 30], line: 'An all-day data export, done in under 30 minutes',
     detail: 'Browser automation that extracts clinical data in parallel batches instead of one report at a time. Proprietary work.',
     stack: ['Python', 'Playwright', 'Selenium'], links: [],
   },
   {
-    name: 'Cloud infrastructure on GCP', line: 'A complete deployment, written as code',
+    name: 'Cloud infrastructure on GCP', art: 'cloud', tone: 'cloud', line: 'A complete deployment, written as code',
     detail: 'Terraform for the network, load balancer, Cloud SQL, KMS and autoscaled instances. Packer builds the machine images, GitHub Actions ships them, and Pub/Sub triggers serverless functions.',
     stack: ['Terraform', 'GCP', 'Packer', 'Node.js', 'GitHub Actions'], links: [['Code', 'https://github.com/orgs/Ketan-Keshava-CSYE6225/repositories']],
   },
   {
-    name: 'Anime recommender', line: 'A chatbot that searches before it answers',
+    name: 'Anime recommender', art: 'search', tone: 'tuning', line: 'A chatbot that searches before it answers',
     detail: 'Finds matching shows in a vector database, then has a language model running on your own machine write the recommendation. It comes with a Docker image and load tests.',
     stack: ['Python', 'RAG', 'ChromaDB', 'FastAPI', 'Streamlit', 'Docker', 'Locust'], links: [['Code', 'https://github.com/KetanKeshav/anime-recommendation-rag']],
   },
   {
-    name: 'Universe', line: 'A community app for Northeastern students',
+    name: 'Universe', art: 'people', tone: 'bot', line: 'A community app for Northeastern students',
     detail: 'Posts, messaging, suggested connections and an admin view with user analytics. A team project for a web design course.',
     stack: ['React', 'Node.js', 'Express', 'MongoDB', 'AWS EC2', 'Hugging Face'], links: [['Code', 'https://github.com/KetanKeshava/Universe']],
   },
   {
-    name: 'Phoenix', line: 'From a shelter to a job, in one system',
+    name: 'Phoenix', art: 'steps', tone: 'animal', line: 'From a shelter to a job, in one system',
     detail: 'A desktop application that connects the NGOs, shelters, clinics and employers helping people out of homelessness in Boston, from registration through health checks and training to a job.',
     stack: ['Java', 'Swing'], links: [['Code', 'https://github.com/KetanKeshava/Phoenix']],
   },
   {
-    name: 'Certificate generator', line: 'A spreadsheet in, personal certificates out',
+    name: 'Certificate generator', art: 'certs', tone: 'ticket', line: 'A spreadsheet in, personal certificates out',
     detail: 'A script that reads names from a spreadsheet, prints each one on a certificate and emails it to its owner.',
     stack: ['Python', 'Pillow'], links: [['Code', 'https://github.com/KetanKeshav/Certificate-Generator-cum-Mailing']],
   },

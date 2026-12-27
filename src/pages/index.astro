@@ -4,6 +4,7 @@ import PullRequests from '../components/PullRequests.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Art from '../components/Art.astro';
+import Small from '../components/Small.astro';
 import Extract from '../components/Extract.astro';
 import { links, roles, ticketdude, projects, reimagined, certs, failures, essays, recommendations, skills } from '../data/site';
 import posts from '../data/posts.json';
@@ -17,7 +18,8 @@ const count = (s: string) => oss.prs.filter((p) => p.state === s).length;
 const rank: Record<string, number> = { merged: 0, open: 1, closed: 2 };
 const prs = [...oss.prs].sort((a, b) => rank[a.state] - rank[b.state] || (repos[b.repo]?.stars ?? 0) - (repos[a.repo]?.stars ?? 0));
 const [latest, ...older] = posts;
-const more = projects.filter((p) => !p.page);
+const quick = projects.filter((p) => p.saved);
+const more = projects.filter((p) => p.art);
 const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transition-name: cover-${slug}` });
 ---
 <Base title="Ketan Keshava, machine learning and full-stack engineer" description="Ketan Keshava trains language models and builds the software around them. Senior Machine Learning Engineer at EY, founder of Ticketdude.">
@@ -94,14 +96,35 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
         </ul>
         <div class="ruler"><button type="button" data-step="-1" aria-label="Previous">←</button><div aria-hidden="true"><i class="needle"></i></div><button type="button" data-step="1" aria-label="Next">→</button></div>
       </div>
+      <div class="saved long">
+        <div class="lessons-head"><h3>Hours of work, now minutes</h3><p>Three tools I built for clinical work. Bars are to scale, with a day as 8 hours.</p></div>
+        <ul>
+          {quick.map((p) => {
+            const [was, wasMin, now, nowMin] = p.saved!;
+            return <li>
+              <div class="job"><h4>{p.name}</h4><p class="line">{p.line.split(',')[0]}</p><p>{p.detail}</p><p class="stack">{p.stack.join(', ')}</p></div>
+              <dl class="bars">
+                <div><dt>Before</dt><dd><i style={`width:${(wasMin / 480) * 100}%`}></i>{was}</dd></div>
+                <div class="now"><dt>After</dt><dd><i style={`width:${(nowMin / 480) * 100}%`}></i>{now}</dd></div>
+              </dl>
+            </li>;
+          })}
+        </ul>
+      </div>
       <div class="also long">
         <h3>And a few more</h3>
         <ul>
           {more.map((p) => (
-            <li><details name="project">
-              <summary><strong>{p.name}</strong><i aria-hidden="true"></i><span>{p.line}</span></summary>
-              <div><p>{p.detail}</p><p class="stack">{p.stack.join(', ')}</p>{p.links.length > 0 && <p class="links">{p.links.map(([t, u]) => <a href={u}>{t}</a>)}</p>}</div>
-            </details></li>
+            <li>
+              <div class="tile" data-tone={p.tone}><Small kind={p.art!} /></div>
+              <div class="about">
+                <h4>{p.name}</h4>
+                <p class="line">{p.line}</p>
+                <p>{p.detail}</p>
+                <p class="stack">{p.stack.join(', ')}</p>
+                {p.links.length > 0 && <p class="links">{p.links.map(([t, u]) => <a href={u} aria-label={`${t} for ${p.name}`}>{t}</a>)}</p>}
+              </div>
+            </li>
           ))}
         </ul>
       </div>

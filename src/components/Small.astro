@@ -1,0 +1,31 @@
+---
+// Small flat drawings for the shorter project list.
+interface Props { kind: string }
+const { kind } = Astro.props;
+const wave = [10, 22, 14, 38, 62, 30, 48, 84, 56, 26, 44, 70, 34, 18, 28, 12];
+const people: [number, number][] = [[160, 100], [66, 52], [254, 46], [78, 152], [250, 150]];
+---
+<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {kind === 'snore' && <>{wave.map((h, i) => <rect x={43 + i * 15} y={100 - h} width="8" height={h * 2} rx="4" fill={h > 55 ? 'var(--p-pop)' : 'var(--p-ink)'} />)}</>}
+  {kind === 'cloud' && <>
+    <g fill="none" stroke="var(--p-ink)" stroke-width="4"><path d="M160 58v26M160 84H76v22M160 84v22M160 84h84v22M76 142v16h168v-16M160 142v16" /></g>
+    <rect x="122" y="24" width="76" height="36" rx="5" fill="var(--p-pop)" />
+    {[44, 128, 212].map((x) => <rect x={x} y="106" width="64" height="38" rx="5" fill="var(--p-ink)" />)}
+    <rect x="104" y="156" width="112" height="22" rx="5" fill="var(--p-ink)" />
+  </>}
+  {kind === 'search' && <>
+    <path fill="var(--p-ink)" d="M54 34h212a10 10 0 0 1 10 10v92a10 10 0 0 1-10 10H122l-34 28v-28H54a10 10 0 0 1-10-10V44a10 10 0 0 1 10-10z" />
+    <path fill="var(--p-pop)" d="m160 46 13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z" />
+  </>}
+  {kind === 'people' && <>
+    <path fill="none" stroke="var(--p-ink)" stroke-width="4" d="M160 100 66 52M160 100l94-54M160 100 78 152M160 100l90 50M66 52l12 100M254 46l-4 104" />
+    {people.map(([x, y], i) => <circle cx={x} cy={y} r={i ? 20 : 30} fill={i ? 'var(--p-ink)' : 'var(--p-pop)'} />)}
+  </>}
+  {kind === 'steps' && <>
+    {[0, 1, 2, 3].map((i) => <rect x={48 + i * 58} y={142 - i * 32} width="50" height={34 + i * 32} rx="4" fill={i === 3 ? 'var(--p-pop)' : 'var(--p-ink)'} />)}
+  </>}
+  {kind === 'certs' && <>
+    <rect x="98" y="26" width="166" height="112" rx="5" fill="var(--p-ink)" opacity="0.4" /><rect x="77" y="44" width="166" height="112" rx="5" fill="var(--p-ink)" opacity="0.7" /><rect x="56" y="62" width="166" height="112" rx="5" fill="var(--p-ink)" />
+    <path stroke="var(--p-bg)" stroke-width="7" stroke-linecap="round" d="M78 92h92M78 114h58" /><circle cx="190" cy="142" r="17" fill="var(--p-pop)" />
+  </>}
+</svg>
