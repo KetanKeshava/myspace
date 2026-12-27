@@ -182,7 +182,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
     <section class="split background" aria-labelledby="ce-t">
       <div class="side">
         <h2 id="ce-t">Five Databricks certifications</h2>
-        <p class="links"><a href={links.credentials}>All 124 verified credentials, including IEEE</a></p>
+        <p class="links"><a href={links.credentials}>All verified credentials, including IEEE</a></p>
       </div>
       <div>
         <ul class="certs">{certs.map(([name, date, id]) => <li><a href={`https://www.credential.net/${id}`}><strong>{name}</strong><i aria-hidden="true"></i><span>{date}</span></a></li>)}</ul>
