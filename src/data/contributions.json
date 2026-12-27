@@ -1,0 +1,215 @@
+{
+  "updated": "2026-12-27",
+  "repos": {
+    "curl/curl": {
+      "stars": 43893,
+      "language": "C"
+    },
+    "istio/istio": {
+      "stars": 38642,
+      "language": "Go"
+    },
+    "quarkusio/quarkus": {
+      "stars": 16068,
+      "language": "Java"
+    },
+    "zellij-org/zellij": {
+      "stars": 36875,
+      "language": "Rust"
+    },
+    "uutils/coreutils": {
+      "stars": 24570,
+      "language": "Rust"
+    },
+    "LearningCircuit/local-deep-research": {
+      "stars": 9897,
+      "language": "Python"
+    },
+    "OWASP/DockSec": {
+      "stars": 524,
+      "language": "Python"
+    },
+    "neomjs/neo": {
+      "stars": 3363,
+      "language": "JavaScript"
+    },
+    "Django-CRM/Django-CRM": {
+      "stars": 2493,
+      "language": "Python"
+    },
+    "mxsm/rocketmq-rust": {
+      "stars": 1602,
+      "language": "Rust"
+    },
+    "uber-go/nilaway": {
+      "stars": 3954,
+      "language": "Go"
+    },
+    "maziyarpanahi/openmed": {
+      "stars": 6319,
+      "language": "Python"
+    },
+    "graphistry/pygraphistry": {
+      "stars": 2594,
+      "language": "Python"
+    },
+    "googleapis/release-please": {
+      "stars": 7919,
+      "language": "TypeScript"
+    }
+  },
+  "prs": [
+    {
+      "repo": "curl/curl",
+      "number": 24697,
+      "title": "tool_operate: reset the URL state when moving to the next config",
+      "url": "https://github.com/curl/curl/pull/24697",
+      "date": "2026-12-26",
+      "state": "open"
+    },
+    {
+      "repo": "istio/istio",
+      "number": 63613,
+      "title": "istio-cni: log updates for deleted pods at debug level",
+      "url": "https://github.com/istio/istio/pull/63613",
+      "date": "2026-12-26",
+      "state": "open"
+    },
+    {
+      "repo": "quarkusio/quarkus",
+      "number": 59632,
+      "title": "Fix NPE when an exception in the cause chain has no message",
+      "url": "https://github.com/quarkusio/quarkus/pull/59632",
+      "date": "2026-12-26",
+      "state": "open"
+    },
+    {
+      "repo": "zellij-org/zellij",
+      "number": 6220,
+      "title": "fix(kitty): accept image chunks that each have their own base64 padding",
+      "url": "https://github.com/zellij-org/zellij/pull/6220",
+      "date": "2026-12-26",
+      "state": "open"
+    },
+    {
+      "repo": "uutils/coreutils",
+      "number": 17877,
+      "title": "stty: add exta and extb",
+      "url": "https://github.com/uutils/coreutils/pull/17877",
+      "date": "2026-12-25",
+      "state": "open"
+    },
+    {
+      "repo": "uutils/coreutils",
+      "number": 17876,
+      "title": "stty: accept drain and -drain together with -a and -g",
+      "url": "https://github.com/uutils/coreutils/pull/17876",
+      "date": "2026-12-25",
+      "state": "open"
+    },
+    {
+      "repo": "uutils/coreutils",
+      "number": 17875,
+      "title": "cp: say that cloning failed with --reflink=always",
+      "url": "https://github.com/uutils/coreutils/pull/17875",
+      "date": "2026-12-25",
+      "state": "open"
+    },
+    {
+      "repo": "LearningCircuit/local-deep-research",
+      "number": 11686,
+      "title": "test(ui): find the PDF storage button in the management section",
+      "url": "https://github.com/LearningCircuit/local-deep-research/pull/11686",
+      "date": "2026-12-25",
+      "state": "merged"
+    },
+    {
+      "repo": "OWASP/DockSec",
+      "number": 305,
+      "title": "feat(output): add schema_version and a JSON Schema for the JSON output",
+      "url": "https://github.com/OWASP/DockSec/pull/305",
+      "date": "2026-12-25",
+      "state": "open"
+    },
+    {
+      "repo": "neomjs/neo",
+      "number": 24853,
+      "title": "fix(form): uncheck unlisted boxes of a group in setValues() (#24829)",
+      "url": "https://github.com/neomjs/neo/pull/24853",
+      "date": "2026-12-25",
+      "state": "merged"
+    },
+    {
+      "repo": "Django-CRM/Django-CRM",
+      "number": 1096,
+      "title": "test(frontend): cover the scoring rule and comment author helpers",
+      "url": "https://github.com/Django-CRM/Django-CRM/pull/1096",
+      "date": "2026-12-25",
+      "state": "merged"
+    },
+    {
+      "repo": "mxsm/rocketmq-rust",
+      "number": 15939,
+      "title": "[ISSUE #15925]📝Explain when ScheduleMessageService::update_offset records a position and advances the version",
+      "url": "https://github.com/mxsm/rocketmq-rust/pull/15939",
+      "date": "2026-12-25",
+      "state": "merged"
+    },
+    {
+      "repo": "uber-go/nilaway",
+      "number": 610,
+      "title": "fix(assertiontree): accept slicing guarded by a len or cap bound",
+      "url": "https://github.com/uber-go/nilaway/pull/610",
+      "date": "2026-12-25",
+      "state": "open"
+    },
+    {
+      "repo": "maziyarpanahi/openmed",
+      "number": 6271,
+      "title": "feat: report registered calendars and year ranges in openmed doctor",
+      "url": "https://github.com/maziyarpanahi/openmed/pull/6271",
+      "date": "2026-12-25",
+      "state": "open"
+    },
+    {
+      "repo": "maziyarpanahi/openmed",
+      "number": 6269,
+      "title": "feat: record GGUF artifact digests and add an export verifier",
+      "url": "https://github.com/maziyarpanahi/openmed/pull/6269",
+      "date": "2026-12-25",
+      "state": "open"
+    },
+    {
+      "repo": "maziyarpanahi/openmed",
+      "number": 6268,
+      "title": "feat: add strict from_dict loaders for Maple task results",
+      "url": "https://github.com/maziyarpanahi/openmed/pull/6268",
+      "date": "2026-12-25",
+      "state": "open"
+    },
+    {
+      "repo": "graphistry/pygraphistry",
+      "number": 2999,
+      "title": "fix(gfql/polars): return null for NaN on the eager point-lookup routes",
+      "url": "https://github.com/graphistry/pygraphistry/pull/2999",
+      "date": "2026-12-24",
+      "state": "closed"
+    },
+    {
+      "repo": "graphistry/pygraphistry",
+      "number": 2992,
+      "title": "fix(gfql/polars): lower =~ with a column pattern in row expressions",
+      "url": "https://github.com/graphistry/pygraphistry/pull/2992",
+      "date": "2026-12-24",
+      "state": "open"
+    },
+    {
+      "repo": "googleapis/release-please",
+      "number": 3017,
+      "title": "fix: html-escape BREAKING CHANGE notes in default changelog notes",
+      "url": "https://github.com/googleapis/release-please/pull/3017",
+      "date": "2026-12-24",
+      "state": "open"
+    }
+  ]
+}

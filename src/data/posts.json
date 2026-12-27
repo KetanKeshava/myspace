@@ -1,0 +1,98 @@
+[
+  {
+    "title": "I Built a 22-Line Search Engine for My Notes. It Beat Keyword Search 6 to 1.",
+    "subtitle": "Ship It Saturday #2: search by meaning, running free on a laptop, plus the two questions it couldn't answer",
+    "url": "https://ketanbuilds.substack.com/p/i-built-a-22-line-search-engine-for",
+    "date": "2026-12-26"
+  },
+  {
+    "title": "I Asked AI to Scale a Christmas Recipe for 14 People. The Math Was Perfect. The Pans Were Not.",
+    "subtitle": "A holiday kitchen test: ChatGPT vs a small AI on my laptop, and the one question that saved dessert",
+    "url": "https://ketanbuilds.substack.com/p/i-asked-ai-to-scale-a-christmas-recipe",
+    "date": "2026-12-25"
+  },
+  {
+    "title": "I Turned Sentences Into Numbers. \"Happy\" and \"Not Happy\" Came Out Almost the Same.",
+    "subtitle": "How AI finds things by meaning instead of exact words, tested on my own laptop, including where it gets confused",
+    "url": "https://ketanbuilds.substack.com/p/i-turned-sentences-into-numbers-happy",
+    "date": "2026-12-24"
+  },
+  {
+    "title": "I Asked an AI for Clean Data 20 Times. It Was Perfect Every Time, and Wrong 19 Times.",
+    "subtitle": "Getting a reply a computer can read is easy now. Getting one that's actually right is a different problem.",
+    "url": "https://ketanbuilds.substack.com/p/i-asked-an-ai-for-clean-data-20-times",
+    "date": "2026-12-23"
+  },
+  {
+    "title": "\"Think Step by Step\" Took a Small AI From 1 Right Answer to 14. ChatGPT Didn't Need It at All.",
+    "subtitle": "I tested the most famous prompt trick on 11 tricky questions and two very different models",
+    "url": "https://ketanbuilds.substack.com/p/think-step-by-step-took-a-small-ai",
+    "date": "2026-12-22"
+  },
+  {
+    "title": "I Stopped Explaining What I Wanted and Showed ChatGPT Two Examples Instead. It Half Worked.",
+    "subtitle": "Telling vs showing, tested on band names and a messy to-do list, and the combo that finally got 6 out of 6",
+    "url": "https://ketanbuilds.substack.com/p/i-stopped-explaining-what-i-wanted",
+    "date": "2026-12-21"
+  },
+  {
+    "title": "Week 1 Roundup: Six Things I Tested, and the One That Changed How I Use AI",
+    "subtitle": "Hidden instructions, tokens, dice rolls, an untrained model and a summary prompt, all on one page",
+    "url": "https://ketanbuilds.substack.com/p/week-1-roundup-six-things-i-tested",
+    "date": "2026-12-20"
+  },
+  {
+    "title": "I Built One Prompt to Summarize Anything. Then I Fact-Checked It on Three Articles.",
+    "subtitle": "Ship It Saturday #1: a copy-paste summary prompt, tested on space probes, bread and bees",
+    "url": "https://ketanbuilds.substack.com/p/i-built-one-prompt-to-summarize-anything",
+    "date": "2026-12-19"
+  },
+  {
+    "title": "I Asked ChatGPT for a Birthday Message Three Ways. Only One Sounded Like a Person.",
+    "subtitle": "The same request, lazy, okay and specific, and the five details that made the difference",
+    "url": "https://ketanbuilds.substack.com/p/i-asked-chatgpt-for-a-birthday-message",
+    "date": "2026-12-18"
+  },
+  {
+    "title": "I Asked an Untrained AI the Capital of France. It Said Indianapolis.",
+    "subtitle": "The same small model, before and after it learned to chat, and what that shows about how ChatGPT is made",
+    "url": "https://ketanbuilds.substack.com/p/i-asked-an-untrained-ai-the-capital",
+    "date": "2026-12-17"
+  },
+  {
+    "title": "I Asked ChatGPT the Same Question Five Times. I Got Four Different Answers.",
+    "subtitle": "Why AI gives different answers to the same question, and the \"temperature\" dial behind it",
+    "url": "https://ketanbuilds.substack.com/p/i-asked-chatgpt-the-same-question",
+    "date": "2026-12-16"
+  },
+  {
+    "title": "ChatGPT Counted the E's in My Sentence. Then It Showed Its Work and Got It Wrong.",
+    "subtitle": "Why AI is weirdly bad at spelling and counting letters, explained with tokens",
+    "url": "https://ketanbuilds.substack.com/p/chatgpt-counted-the-es-in-my-sentence",
+    "date": "2026-12-15"
+  },
+  {
+    "title": "I Wrote My Own Hidden Instructions for an AI. It Ignored Half of Them.",
+    "subtitle": "What a system prompt is, why ChatGPT won't show you its own, and what happened when I wrote four of mine",
+    "url": "https://ketanbuilds.substack.com/p/i-wrote-my-own-hidden-instructions",
+    "date": "2026-12-14"
+  },
+  {
+    "title": "I Told ChatGPT My Dog's Name. Then I Fed It a 120-Page Diary and the Chat Broke.",
+    "subtitle": "The context window, explained with four small tests (and why your AI \"forgets\" things)",
+    "url": "https://ketanbuilds.substack.com/p/i-told-chatgpt-my-dogs-name-then",
+    "date": "2026-12-13"
+  },
+  {
+    "title": "Why I'm Learning AI in Public (and Why You Might Want to Follow Along)",
+    "subtitle": "A daily notebook of what I'm building, breaking and figuring out in AI, from the basics to building agents",
+    "url": "https://ketanbuilds.substack.com/p/why-im-learning-ai-in-public-and",
+    "date": "2026-12-13"
+  },
+  {
+    "title": "I Tried to Catch ChatGPT Lying. It Refused. Then It Told Me \"Lollipop\" Backwards Is \"Pilolol.\"",
+    "subtitle": "Five 2-minute experiments that show what's really happening inside an AI chatbot (and why it spells worse than a 7-year-old)",
+    "url": "https://ketanbuilds.substack.com/p/i-tried-to-catch-chatgpt-lying-it",
+    "date": "2026-12-12"
+  }
+]
