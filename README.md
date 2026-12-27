@@ -23,7 +23,7 @@ npm run dev
 
 - `src/data/site.ts` holds all the writing: roles, projects, certifications, links.
 - `src/components/Art.astro` draws every figure, including the scannable ticket.
-- `src/components/Career.astro`, `Seal.astro` and `Small.astro` draw the job panels, certification seals and smaller project tiles.
+- `src/components/Career.astro`, `Seal.astro`, `Squares.astro` and `Small.astro` draw the job panels, certification seals, project losses and smaller project tiles.
 - `src/scripts/main.ts` runs the theme switch, the reading-time picker, the sideways galleries and the live pull request status.
 - `src/styles/site.css` has both color themes and the project colors at the top.
 

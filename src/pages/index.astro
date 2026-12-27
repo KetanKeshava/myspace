@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import Art from '../components/Art.astro';
 import Career from '../components/Career.astro';
 import Seal from '../components/Seal.astro';
+import Squares from '../components/Squares.astro';
 import Small from '../components/Small.astro';
 import Extract from '../components/Extract.astro';
 import { links, roles, ticketdude, projects, reimagined, certs, failures, essays, recommendations, skills } from '../data/site';
@@ -191,12 +192,16 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
         <p class="links"><a href={links.substack}>Read Ketan Builds</a></p></div>
       </div>
 
-      <div class="lessons">
-        <div class="lessons-head"><h3>Expensive lessons</h3><p>Case studies on Medium about large projects that failed, and why.</p></div>
-        <ul class="rail" tabindex="0" aria-label="Case studies, scrolls sideways">
-          {failures.map(([amount, story, url]) => <li><a href={url}><b>{amount}</b><span>{story}</span></a></li>)}
+      <div class="losses">
+        <div class="losses-head"><h3>Expensive lessons</h3><p>Case studies on Medium about large projects that failed, and why. Each square is 10 million: pounds for the NHS, dollars for the rest.</p></div>
+        <ul>
+          {failures.map(([amount, millions, story, url], i) => (
+            <li><a href={url} data-tone={i ? undefined : 'tuning'}>
+              <span class="loss"><b>{amount}</b><span>{story}</span></span>
+              {i ? <Squares millions={millions} cols={10} /> : <><Squares millions={millions} cols={100} class="broad" /><Squares millions={millions} cols={40} class="narrow" /></>}
+            </a></li>
+          ))}
         </ul>
-        <div class="ruler"><button type="button" data-step="-1" aria-label="Previous">←</button><div aria-hidden="true"><i class="needle"></i></div><button type="button" data-step="1" aria-label="Next">→</button></div>
       </div>
 
       <div class="essays long">

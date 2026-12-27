@@ -2,13 +2,13 @@
 :root {
   color-scheme: dark;
   --bg: #0f1613; --alt: #18221d; --ink: #edf2ee; --soft: #a8b6ae; --line: rgb(237 242 238 / 0.17);
-  --mark: #ffc12e; --hero: #17513f; --hero-ink: #ffc12e; --hero-text: #f2f7f3;
+  --mark: #ffc12e; --loss: #ff8f7d; --hero: #17513f; --hero-ink: #ffc12e; --hero-text: #f2f7f3;
   --pad: clamp(1.25rem, 4vw, 4.5rem); --gap: clamp(5.5rem, 12vw, 11rem);
 }
 [data-theme='light'] {
   color-scheme: light;
   --bg: #fff; --alt: #eff4f0; --ink: #10231b; --soft: #50635a; --line: rgb(16 35 27 / 0.17);
-  --mark: #17694f; --hero: #ffc12e; --hero-ink: #10231b; --hero-text: #10231b;
+  --mark: #17694f; --loss: #b3261a; --hero: #ffc12e; --hero-ink: #10231b; --hero-text: #10231b;
 }
 /* Each project keeps its own color everywhere it appears, in both themes. */
 [data-tone] { background: var(--p-bg); color: var(--p-ink); --ink: var(--p-ink); --bg: var(--p-bg); --soft: var(--p-ink); --line: color-mix(in srgb, var(--p-ink) 35%, transparent); --mark: var(--p-pop); }
@@ -135,7 +135,7 @@ main > section > h2 { max-width: 18ch; margin-bottom: clamp(2rem, 4.5vw, 4rem); 
 /* Smaller projects */
 .also { margin-top: clamp(4rem, 8vw, 7rem); }
 .also h3 { margin-bottom: 1.6rem; }
-.also h3, .essays h3, .lessons h3, .saved h3, .background h3 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+.also h3, .essays h3, .lessons h3, .losses h3, .saved h3, .background h3 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
 .also ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2.4rem, 4vw, 3.6rem) clamp(1rem, 2vw, 2rem); }
 .tile { border-radius: 0.5rem; overflow: hidden; }
 .tile svg { width: 100%; aspect-ratio: 1.6; }
@@ -221,22 +221,36 @@ main > section.oss.oss { padding-block: clamp(3.5rem, 7vw, 6.5rem); background: 
 .substack li + li { border-top: 1px solid var(--line); }
 .substack li:first-child a { padding-top: 0; }
 .substack .links { margin-top: 1rem; }
-.lessons { margin-top: clamp(4rem, 8vw, 7rem); }
+.lessons, .losses { margin-top: clamp(4rem, 8vw, 7rem); }
 .lessons-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.5rem; margin-bottom: 1.4rem; }
 .lessons-head p { color: var(--soft); }
+.losses-head { display: grid; gap: 0.5rem; margin-bottom: 1.6rem; }
+.losses-head p { max-width: 44rem; color: var(--soft); }
+/* --u is one square. It comes from the wide panel, so every story shares one scale. */
+.losses { container-type: inline-size; --in: clamp(1.2rem, 2.6vw, 2.6rem); }
+.losses ul { --u: calc((100cqw - 2 * var(--in)) / 100); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.1rem); }
+.losses li:first-child { grid-column: 1 / -1; }
+.losses a { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; height: 100%; padding: clamp(1.2rem, 1.8vw, 1.7rem); border-radius: 0.5rem; background: var(--alt); text-decoration: none; }
+.losses li:first-child a { padding: var(--in); background: var(--p-bg); }
+.squares { flex: none; width: calc(var(--cols) * var(--u)); max-width: none; color: var(--loss); }
+.losses [data-tone] .squares { color: var(--p-pop); }
+.squares.narrow { display: none; }
+.loss { display: grid; gap: 0.7rem; }
+.loss b { font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 0.9; font-weight: 700; letter-spacing: -0.055em; }
+.loss span { font-size: 1.25rem; line-height: 1.25; font-weight: 580; letter-spacing: -0.01em; text-wrap: balance; }
+.losses li:first-child .loss { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0.8rem clamp(1.5rem, 4vw, 4rem); }
+.losses li:first-child b { font-size: clamp(5.5rem, 16vw, 15rem); line-height: 0.78; margin-left: -0.04em; }
+.losses li:first-child .loss span { max-width: 20rem; font-size: clamp(1.4rem, 2.4vw, 2.2rem); line-height: 1.1; }
+.losses a:hover .loss span { text-decoration: underline; text-decoration-thickness: 2px; }
 .rail { display: flex; gap: 0.75rem; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scroll-padding: 0 var(--pad); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .rail li { flex: none; width: min(27rem, 78vw); scroll-snap-align: start; }
-.rail a { display: flex; flex-direction: column; justify-content: space-between; gap: 3.5rem; height: 100%; min-height: 17rem; padding: 1.4rem 1.5rem; background: var(--alt); border-radius: 0.5rem; text-decoration: none; transition: background-color 0.2s, color 0.2s; }
 .shots li { width: min(36rem, 84vw); }
-.shots.shots a { justify-content: flex-start; gap: 0.5rem; min-height: 0; padding: 0; background: none; color: inherit; }
+.shots a { display: flex; flex-direction: column; gap: 0.5rem; text-decoration: none; }
 .shots img { width: 100%; aspect-ratio: 1200 / 723; object-fit: cover; object-position: top; margin-bottom: 0.6rem; border-radius: 0.5rem; outline: 1px solid var(--line); outline-offset: -1px; }
 .shots strong { font-size: 1.4rem; line-height: 1.2; font-weight: 640; letter-spacing: -0.015em; }
-.shots.shots span { max-width: 32rem; font-size: 1.125rem; line-height: 1.45; font-weight: 400; color: var(--soft); }
+.shots span { max-width: 32rem; font-size: 1.125rem; line-height: 1.45; font-weight: 400; color: var(--soft); }
 .shots a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
-.rail b { font-size: clamp(4.4rem, 9vw, 7.6rem); line-height: 0.8; font-weight: 700; letter-spacing: -0.06em; margin: 0.4rem 0 0 -0.04em; }
-.rail span { max-width: 18rem; font-size: 1.3rem; line-height: 1.25; font-weight: 560; }
-.rail:not(.shots) a:hover { background: #ffc12e; color: #10231b; }
 .ruler { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
 .ruler div { position: relative; flex: 1; height: 1.1rem; background: linear-gradient(90deg, var(--soft) 1px, transparent 1px) 0 100% / 0.75rem 50% repeat-x; }
 .needle { position: absolute; bottom: 0; width: 3px; height: 1.1rem; margin-left: -1.5px; background: var(--mark); }
@@ -385,6 +399,9 @@ main > section.oss.oss { padding-block: clamp(3.5rem, 7vw, 6.5rem); background: 
   .cover.cover { grid-column: 1 / -1; }
   .cover.wide { flex-direction: column; align-items: stretch; }
   .opener, .roles > li, .essays ul, .facts, .substack, .saved li, .two, .chapter, .case-hero, .contact, .recs, .previews { grid-template-columns: minmax(0, 1fr); }
+  .losses ul { --u: calc((100cqw - 2 * var(--in)) / 40); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .squares.broad { display: none; }
+  .squares.narrow { display: block; }
   .tools, .certs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .certs li:first-child { grid-column: 1 / -1; grid-row: auto; }
   .recs { grid-template-rows: none; }
@@ -410,6 +427,9 @@ main > section.oss.oss { padding-block: clamp(3.5rem, 7vw, 6.5rem); background: 
 }
 @media (min-width: 561px) and (max-width: 820px) { .also ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
+  .losses ul { grid-template-columns: minmax(0, 1fr); }
+  .losses li:not(:first-child) a { flex-direction: row; gap: 1.2rem; }
+  .losses li:first-child .loss { grid-template-columns: minmax(0, 1fr); }
   .tools { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
   .certs a { gap: 1.4rem; padding: 1.1rem; }
   .certs li:not(:first-child) strong { font-size: 1.1875rem; }

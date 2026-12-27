@@ -174,13 +174,13 @@ export const certs: [string, string, string][] = [
 ];
 
 const m = 'https://medium.com/@ketan.keshav7/';
-/** Amount, story and link. */
-export const failures: [string, string, string][] = [
-  ['£10B', 'The NHS IT program that imploded', m + 'the-10-billion-question-how-the-worlds-biggest-it-project-imploded-0bb0235cd122'],
-  ['$630M', 'How organizational failure sank Healthcare.gov', m + 'the-630-million-lesson-how-organizational-failure-sank-healthcare-gov-b73c2ce0ce06'],
-  ['$400M', 'Denver Airport’s baggage fiasco', m + 'the-400-million-lesson-what-the-denver-airport-baggage-fiasco-taught-us-about-escalation-and-c6f0bbc37305'],
-  ['$175M', 'What project leaders learned from Antennagate', m + 'the-175-million-lesson-what-project-leaders-learned-from-apples-antennagate-99e9143beda1'],
-  ['$170M', 'The failure that made the FBI rewrite the rulebook', m + 'the-170-million-lesson-how-a-post-9-11-tech-disaster-forced-the-fbi-to-rewrite-the-rulebook-2acc3889efe0'],
+/** Amount, the same in millions, story and link. */
+export const failures: [string, number, string, string][] = [
+  ['£10B', 10000, 'The NHS IT program that imploded', m + 'the-10-billion-question-how-the-worlds-biggest-it-project-imploded-0bb0235cd122'],
+  ['$630M', 630, 'How organizational failure sank Healthcare.gov', m + 'the-630-million-lesson-how-organizational-failure-sank-healthcare-gov-b73c2ce0ce06'],
+  ['$400M', 400, 'Denver Airport’s baggage fiasco', m + 'the-400-million-lesson-what-the-denver-airport-baggage-fiasco-taught-us-about-escalation-and-c6f0bbc37305'],
+  ['$175M', 175, 'What project leaders learned from Antennagate', m + 'the-175-million-lesson-what-project-leaders-learned-from-apples-antennagate-99e9143beda1'],
+  ['$170M', 170, 'The failure that made the FBI rewrite the rulebook', m + 'the-170-million-lesson-how-a-post-9-11-tech-disaster-forced-the-fbi-to-rewrite-the-rulebook-2acc3889efe0'],
 ];
 export const essays: [string, string][] = [
   ['The Enterprise UI Playbook, part 1', m + 'the-enterprise-ui-playbook-building-an-in-house-component-system-for-accelerated-client-delivery-b3b1ae0f0a44'],

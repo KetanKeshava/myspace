@@ -1,0 +1,12 @@
+---
+// One square for every 10 million. Drawn as a single path.
+interface Props { millions: number; cols: number; class?: string }
+const { millions, cols, class: cls } = Astro.props;
+const n = millions / 10;
+// A square fills 0.8 of its cell. The last one may be a part square.
+const d = Array.from({ length: Math.ceil(n) }, (_, i) => {
+  const w = +(Math.min(n - i, 1) * 0.8).toFixed(2);
+  return `M${i % cols} ${Math.floor(i / cols)}h${w}v.8h-${w}z`;
+}).join('');
+---
+<svg class:list={['squares', cls]} style={`--cols:${cols}`} viewBox={`0 0 ${cols} ${Math.ceil(n / cols)}`} aria-hidden="true"><path fill="currentColor" d={d} /></svg>
