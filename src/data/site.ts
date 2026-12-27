@@ -191,9 +191,9 @@ export const essays: [string, string][] = [
   ['Redesigning the Walmart shopping cart', m + 'redesigning-the-walmart-shopping-cart-experience-a-user-first-approach-c0923ca6b9ac'],
 ];
 
-export const recommendations: { name: string; role: string; img: string; url: string; pull: string; full: string[]; facts?: [string, string][] }[] = [
+export const recommendations: { name: string; role: string; how: string; img: string; url: string; pull: string; full: string[]; facts?: [string, string][] }[] = [
   {
-    name: 'Lindsay Werner', role: 'Director of Graduate Student Services, Northeastern University',
+    name: 'Lindsay Werner', role: 'Director of Graduate Student Services, Northeastern University', how: 'Supervised me from July 2024 to July 2025',
     facts: [['$40,000+', 'saved by moving the department to Adobe Sign'], ['5,000+', 'people moved over'], ['40,000', 'submissions a year']],
     img: 'lindsay', url: 'https://coe.northeastern.edu/people/werner-lindsay/',
     pull: 'An exceptional software developer who combines technical depth with strong user empathy and collaboration.',
@@ -205,7 +205,7 @@ export const recommendations: { name: string; role: string; img: string; url: st
     ],
   },
   {
-    name: 'Chengappa Munjandira, PhD', role: 'Senior Technologist, Hewlett Packard Enterprise', img: 'chengappa', url: 'https://www.linkedin.com/in/chengappa-munjandira/',
+    name: 'Chengappa Munjandira, PhD', role: 'Senior Technologist, Hewlett Packard Enterprise', how: 'Worked with me as an IEEE volunteer', img: 'chengappa', url: 'https://www.linkedin.com/in/chengappa-munjandira/',
     pull: 'One of the most dedicated professionals I’ve worked with.',
     full: [
       'I have had the opportunity to collaborate with many IEEE volunteers throughout IEEE days, but I must admit that Ketan came across as a unique IEEE volunteer to collaborate with; Ketan’s commitment to IEEE is pristine, and he is easily adjustable to any given situation. His ability to go out of his way to help others has made him stand out.',
@@ -213,7 +213,7 @@ export const recommendations: { name: string; role: string; img: string; url: st
     ],
   },
   {
-    name: 'Puneet Kumar Mishra', role: 'Scientist/Engineer-SG, U R Rao Satellite Centre', img: 'puneet', url: 'https://www.linkedin.com/in/puneet-kumar-mishra-252aba5/',
+    name: 'Puneet Kumar Mishra', role: 'Scientist/Engineer-SG, U R Rao Satellite Centre', how: 'Worked with me on IEEE projects', img: 'puneet', url: 'https://www.linkedin.com/in/puneet-kumar-mishra-252aba5/',
     pull: 'He quickly grasps complex concepts and adapts to new technologies with remarkable speed.',
     full: [
       'I had the pleasure of working with Ketan Keshava on several technical projects at the IEEE and I was consistently impressed by his strong engineering acumen, problem-solving mindset, and dedication to excellence. Ketan brings a unique blend of technical expertise and curiosity to every task he undertakes. He quickly grasps complex concepts and adapts to new technologies with remarkable speed, often going beyond what is required to deliver thoughtful and well-engineered solutions. His approach to challenges is both analytical and innovative, which made him an invaluable contributor to our team.',

@@ -23,7 +23,7 @@ npm run dev
 
 - `src/data/site.ts` holds all the writing: roles, projects, certifications, links.
 - `src/components/Art.astro` draws every figure, including the scannable ticket.
-- `src/components/Career.astro`, `Seal.astro`, `Hourglass.astro`, `Emblem.astro`, `Squares.astro` and `Small.astro` draw the job panels, wax seals, project losses and smaller project tiles.
+- `src/components/Career.astro`, `Seal.astro`, `Hourglass.astro`, `Emblem.astro`, `Letters.astro`, `Squares.astro` and `Small.astro` draw the job panels, wax seals, project losses and smaller project tiles.
 - `src/components/Candles.astro` hangs the candles in the opening.
 - `src/components/Map.astro` is the map of the site. Open it from the footer, or type "I solemnly swear" on any page.
 - `src/scripts/main.ts` runs the theme switch, the reading-time picker and the live pull request status.

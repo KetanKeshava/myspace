@@ -1,7 +1,7 @@
 ---
-// A wax seal. Each one is pressed a little differently.
-interface Props { seed: number }
-const { seed } = Astro.props;
+// A wax seal, with a tick or an initial. Each one is pressed a little differently.
+interface Props { seed: number; letter?: string }
+const { seed, letter } = Astro.props;
 const n = 40;
 const p = Array.from({ length: n }, (_, i) => {
   const a = (i / n) * 2 * Math.PI, r = 45 + 2.4 * Math.sin(a * 5 + seed) + 1.8 * Math.sin(a * 8 + seed * 2.3);
@@ -10,4 +10,4 @@ const p = Array.from({ length: n }, (_, i) => {
 const mid = (a: number[], b: number[]) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
 const d = `M${mid(p[n - 1], p[0])}` + p.map((q, i) => `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${mid(q, p[(i + 1) % n])}`).join('') + 'Z';
 ---
-<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d={d} /><circle cx="50" cy="50" r="33" fill="none" stroke="var(--hole)" stroke-width="2.5" /><path fill="none" stroke="var(--hole)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" d="m36 51 10 10 19-21" /></svg>
+<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d={d} /><circle cx="50" cy="50" r="33" fill="none" stroke="var(--hole)" stroke-width="2.5" />{letter ? <text x="50" y="66" text-anchor="middle" font-size="47" fill="var(--hole)">{letter}</text> : <path fill="none" stroke="var(--hole)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" d="m36 51 10 10 19-21" />}</svg>

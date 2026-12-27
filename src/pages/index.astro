@@ -8,11 +8,12 @@ import Career from '../components/Career.astro';
 import Candles from '../components/Candles.astro';
 import Emblem from '../components/Emblem.astro';
 import Hourglass from '../components/Hourglass.astro';
+import Letters from '../components/Letters.astro';
 import Seal from '../components/Seal.astro';
 import Squares from '../components/Squares.astro';
 import Small from '../components/Small.astro';
 import Extract from '../components/Extract.astro';
-import { links, roles, ticketdude, projects, reimagined, certs, failures, essays, recommendations, skills } from '../data/site';
+import { links, roles, ticketdude, projects, reimagined, certs, failures, essays, skills } from '../data/site';
 import posts from '../data/posts.json';
 import oss from '../data/contributions.json';
 
@@ -222,19 +223,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
 
     <section class="people" aria-labelledby="re-t">
       <h2 id="re-t">What people I’ve worked with say</h2>
-      <div class="recs">
-        {recommendations.map((r) => (
-          <figure data-tone={r.facts && 'ticket'}>
-            <blockquote><p>{r.pull}</p></blockquote>
-            {r.facts && <dl class="stats">{r.facts.map(([n, t]) => <div><dt>{t}</dt><dd>{n}</dd></div>)}</dl>}
-            <figcaption>
-              <img src={`${base}/img/${r.img}.webp`} width="64" height="64" alt="" loading="lazy" />
-              <span><a href={r.url}>{r.name}</a><small>{r.role}</small></span>
-            </figcaption>
-            <details><summary>Read the full letter</summary>{r.full.map((p) => <p>{p}</p>)}</details>
-          </figure>
-        ))}
-      </div>
+      <Letters />
     </section>
 
     <section class="background" aria-labelledby="ce-t">

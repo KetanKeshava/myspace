@@ -1,0 +1,47 @@
+---
+// Recommendations as letters. The full text of each one opens on a page of its own.
+import Seal from './Seal.astro';
+import { recommendations } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+/** Splits a paragraph around the quoted line, so the letter can mark where the quote comes from. */
+const around = (text: string, pull: string) => {
+  const line = pull.replace(/^An |\.$/g, ''), at = text.toLowerCase().lastIndexOf(line.toLowerCase());
+  return at < 0 ? [text] : [text.slice(0, at), text.slice(at, at + line.length), text.slice(at + line.length)];
+};
+---
+<div class="mailbag">
+  {recommendations.map((r, i) => (
+    <figure class={`envelope mail-${i}`}>
+      <div class="sheet">
+        <blockquote><p>{r.pull}</p></blockquote>
+        {r.facts && <dl class="stats">{r.facts.map(([n, t]) => <div><dt>{t}</dt><dd>{n}</dd></div>)}</dl>}
+        <button type="button" data-letter={`letter-${r.img}`} aria-haspopup="dialog" aria-label={`Read the full letter from ${r.name}`}>Read the full letter</button>
+      </div>
+      <figcaption>
+        <Seal seed={i * 2.7 + 1} letter={r.name[0]} />
+        <span><a href={r.url}>{r.name}</a><small>{r.role}</small><small>{r.how}</small></span>
+        <span class="stamp"><img src={`${base}/img/${r.img}.webp`} width="96" height="96" alt="" loading="lazy" /></span>
+      </figcaption>
+    </figure>
+  ))}
+</div>
+{recommendations.map((r, i) => (
+  <dialog class={`letter mail-${i}`} id={`letter-${r.img}`} aria-labelledby={`${r.img}-t`}>
+    <header>
+      <span class="stamp"><img src={`${base}/img/${r.img}.webp`} width="96" height="96" alt="" loading="lazy" /></span>
+      <div><h3 id={`${r.img}-t`} tabindex="-1" autofocus>A letter from {r.name}</h3><p>{r.role}</p><p>{r.how}</p></div>
+    </header>
+    {r.full.map((p) => { const [a, line, b] = around(p, r.pull); return <p>{a}{line && <mark>{line}</mark>}{b}</p>; })}
+    <form method="dialog"><button class="btn" type="submit">Close the letter</button><Seal seed={i * 2.7 + 1} letter={r.name[0]} /></form>
+  </dialog>
+))}
+<script>
+  for (const button of document.querySelectorAll<HTMLElement>('[data-letter]')) {
+    const letter = document.getElementById(button.dataset.letter!) as HTMLDialogElement;
+    button.addEventListener('click', () => { letter.showModal(); letter.scrollTop = 0; });
+    letter.addEventListener('click', (e) => { if (e.target === letter) {
+      const r = letter.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) letter.close();
+    } });
+  }
+</script>
