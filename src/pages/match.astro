@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MatchCard from '../components/MatchCard.astro';
+import { facts } from '../data/match';
+import { links } from '../data/site';
+import '../styles/match.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const kinds = ['ketan', 'ticket', 'sleep'] as const;
+---
+<Base title="The Seeker’s Match, a game by Ketan Keshava" description="Take the broom for two minutes. Fly through the hoops, dodge the iron balls and catch the golden one." path="match/" image="og-match.png">
+  <Header />
+  <main id="main">
+    <section id="match" aria-label="The Seeker’s Match">
+      <canvas id="pitch" role="img" aria-label="A rider on a broom above a crowded stadium"></canvas>
+      <p class="sr" id="match-live" role="status"></p>
+
+      <div class="hud" aria-hidden="true">
+        <p><b id="hud-score">0</b><span id="hud-streak"></span></p>
+        <i><i id="hud-bar"></i></i>
+      </div>
+      <div class="hud-buttons">
+        <button type="button" data-sound aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z" /><path class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /><path class="cross" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16.5 9.5 5 5m0-5-5 5" /></svg></button>
+        <button type="button" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg></button>
+      </div>
+
+      <div class="screen opening" data-screen="title">
+        <h1>The Seeker’s Match</h1>
+        <p class="lede">Fly the hoops, dodge the iron balls, catch the golden one. It takes about two minutes, and the crowd will tell you about me.</p>
+        <p class="dare" id="dare" hidden></p>
+        <p class="actions"><button class="btn gold" id="play" type="button">Take off</button><button class="btn" type="button" data-sound aria-pressed="false">Sound <span data-word>off</span></button></p>
+        <p class="how"><span class="for-mouse">Move your mouse to fly, or use the arrow keys.</span><span class="for-touch">Drag your finger anywhere to fly.</span></p>
+      </div>
+
+      <div class="screen" data-screen="pause" role="dialog" aria-labelledby="pa-t" hidden>
+        <div class="paper small"><h2 id="pa-t">Time out</h2><p class="actions"><button class="btn solid" id="resume" type="button" data-focus>Keep flying</button><button class="btn" type="button" data-again>Start over</button><button class="btn" type="button" data-leave>Leave the match</button></p></div>
+      </div>
+
+      <div class="screen" data-screen="card" role="dialog" aria-labelledby="ca-t" hidden>
+        <div class="prize">
+          <h2 id="ca-t" tabindex="-1" data-focus>You won a card</h2>
+          <div data-card="0"><MatchCard kind="ketan" /></div>
+          <div data-card="1" hidden><MatchCard kind="ticket" /></div>
+          <p id="card-score"></p>
+          <button class="btn gold" id="next-round" type="button">Next round</button>
+        </div>
+      </div>
+
+      <div class="screen" data-screen="end" role="dialog" aria-labelledby="en-t" hidden>
+        <div class="paper finish">
+          <div class="score">
+            <h2 id="en-t" tabindex="-1" data-focus>You caught it in <span id="end-time">30</span> seconds</h2>
+            <dl><div><dt>points</dt><dd id="end-score">0</dd></div><div><dt>hoops</dt><dd id="end-hoops">0</dd></div><div><dt>longest streak</dt><dd id="end-streak">0</dd></div></dl>
+            <p id="end-best"></p>
+            <ul class="deck">{kinds.map((k) => <li><MatchCard kind={k} /></li>)}</ul>
+            <p class="actions"><button class="btn" type="button" data-again>Play again</button><button class="btn" type="button" id="challenge">Challenge a colleague</button><button class="btn" type="button" data-leave>Leave the match</button></p>
+          </div>
+          <form id="owl" data-email={links.email} data-whatsapp={links.whatsapp}>
+            <svg class="owl" viewBox="0 0 160 150" aria-hidden="true">
+              <path class="wing" fill="#74431f" d="M44 60C16 58 6 84 14 116c14-4 30-14 38-30z" /><path class="wing right" fill="#74431f" d="M116 60c28-2 38 24 30 56-14-4-30-14-38-30z" />
+              <path fill="#8f5c33" d="M80 16c30 0 44 22 44 54 0 36-18 60-44 60S36 106 36 70c0-32 14-54 44-54z" /><path fill="#8f5c33" d="M46 34 40 8l24 14zM114 34l6-26-24 14z" />
+              <path fill="#e6cf9f" d="M80 62c20 0 28 14 28 32 0 20-12 32-28 32S52 114 52 94c0-18 8-32 28-32z" /><path fill="none" stroke="#a5683d" stroke-width="4" stroke-linecap="round" d="m64 84 6 6 6-6M84 84l6 6 6-6M74 100l6 6 6-6" />
+              <circle cx="62" cy="50" r="19" fill="#fbf1d6" /><circle cx="98" cy="50" r="19" fill="#fbf1d6" /><circle cx="64" cy="50" r="9" fill="#23120d" /><circle cx="96" cy="50" r="9" fill="#23120d" /><circle cx="67" cy="47" r="3" fill="#fff" /><circle cx="99" cy="47" r="3" fill="#fff" /><path fill="#e0ac3f" d="m73 58 7 14 7-14z" />
+              <path fill="#fffaf0" stroke="#b98a3c" stroke-width="2" d="M50 118h60v28H50z" /><path fill="none" stroke="#b98a3c" stroke-width="2" d="m50 118 30 17 30-17" /><circle cx="80" cy="134" r="6" fill="#a3161d" />
+            </svg>
+            <h3>Send Ketan an owl</h3>
+            <fieldset><legend>What’s it about?</legend>
+              {[['role', 'A role'], ['project', 'A project'], ['hello', 'Just saying hi']].map(([v, t], i) => <label><input type="radio" name="topic" value={v} checked={!i} /><span>{t}</span></label>)}
+            </fieldset>
+            <label class="letter-text"><span>Your message</span><textarea id="owl-text" rows="5"></textarea></label>
+            <p class="actions"><button class="btn solid" type="submit">Send by email</button><button class="btn" type="button" id="owl-whatsapp">WhatsApp</button><button class="btn" type="button" id="owl-copy">Copy</button></p>
+            <p id="owl-state" role="status">Opens your email app with this message ready to send.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="spoilers" aria-labelledby="sp-t">
+      <h2 id="sp-t">Rather not fly?</h2>
+      <p class="lede">Here’s some of what the crowd is holding up.</p>
+      <ul>{facts.map(([n, t, href]) => <li><a href={`${base}/${href}`}><strong>{n}</strong><span>{t}</span></a></li>)}</ul>
+      <p class="note">I made this game from scratch for this site. It’s a fan’s tribute, not affiliated with J.K. Rowling or Warner Bros.</p>
+    </section>
+    <Footer />
+  </main>
+  <script>import '../scripts/match-owl'; import '../scripts/match';</script>
+</Base>

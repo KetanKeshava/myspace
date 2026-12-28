@@ -7,8 +7,8 @@ import font from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-l
 import '../styles/site.css';
 import Map from '../components/Map.astro';
 import { links } from '../data/site';
-interface Props { title: string; description: string; path?: string }
-const { title, description, path = '' } = Astro.props;
+interface Props { title: string; description: string; path?: string; image?: string }
+const { title, description, path = '', image = 'og.png' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const home = new URL(`${base}/`, Astro.site).href;
 const url = home + path;
@@ -31,7 +31,7 @@ const person = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
-    <meta property="og:image" content={new URL(`${base}/og.png`, Astro.site).href} />
+    <meta property="og:image" content={new URL(`${base}/${image}`, Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />

@@ -7,6 +7,7 @@ import Art from '../components/Art.astro';
 import Career from '../components/Career.astro';
 import Candles from '../components/Candles.astro';
 import Emblem from '../components/Emblem.astro';
+import Flutter from '../components/Flutter.astro';
 import Hourglass from '../components/Hourglass.astro';
 import Letters from '../components/Letters.astro';
 import Seal from '../components/Seal.astro';
@@ -55,9 +56,10 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
             <label><input type="radio" name="time" value="all" checked /><span>All day</span></label>
           </div>
         </fieldset>
-        <p class="actions"><button id="start" class="btn solid" type="button">Start reading</button><a class="btn" href={resume}>Résumé (PDF)</a></p>
+        <p class="actions"><button id="start" class="btn solid" type="button">Start reading</button><a class="btn" href={resume}>Résumé (PDF)</a><a class="btn" href={`${base}/match/`}>Play my game</a></p>
       </div>
     </section>
+    <Flutter />
 
     <section class="summary" id="summary" tabindex="-1" aria-labelledby="su-t">
       <div id="summary-text">
@@ -151,6 +153,15 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       </div>
     </section>
 
+    <section class="pitch" aria-labelledby="pi-t">
+      <img class="by-night" src={`${base}/img/match-night.webp`} width="1800" height="800" alt="" loading="lazy" /><img class="by-day" src={`${base}/img/match-day.webp`} width="1800" height="800" alt="" loading="lazy" />
+      <div>
+        <h2 id="pi-t">Fancy a match?</h2>
+        <p class="lede">I built a game. Take the broom, catch the golden ball and see what the crowd says about me.</p>
+        <p class="actions"><a class="btn" href={`${base}/match/`}>Take off</a><span>About two minutes</span></p>
+      </div>
+    </section>
+
     <section class="career" id="experience" data-nav="experience" aria-labelledby="ex-t">
       <div class="opener">
         <h2 id="ex-t">I built my first app at fourteen and never really stopped.</h2>
@@ -221,7 +232,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       </div>
     </section>
 
-    <section class="people" aria-labelledby="re-t">
+    <section class="people" id="recommendations" aria-labelledby="re-t">
       <h2 id="re-t">What people I’ve worked with say</h2>
       <Letters />
     </section>

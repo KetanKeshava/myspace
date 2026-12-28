@@ -352,6 +352,21 @@ main > section.oss.oss { padding-block: clamp(3.5rem, 7vw, 6.5rem); background: 
 .letter form { display: flex; align-items: center; justify-content: space-between; margin-top: 1.6rem; }
 .letter form svg { width: 5.5rem; color: var(--wax); --hole: var(--stamped); }
 
+/* The way into the game */
+main > .pitch.pitch.pitch.pitch.pitch { position: relative; display: grid; align-items: end; min-height: clamp(26rem, 44vw, 44rem); padding: clamp(1.4rem, 3.5vw, 3.4rem) var(--pad); overflow: hidden; background: #170c0c; color: #fff3da; --ink: #fff3da; --bg: #170c0c; --mark: #f0bd45; }
+.pitch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+[data-theme='light'] .by-night, [data-theme='dark'] .by-day { display: none; }
+.pitch::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, rgb(23 12 12 / 0.96), rgb(23 12 12 / 0.86) 34%, transparent 70%); }
+.pitch > div { position: relative; z-index: 1; display: grid; gap: 1rem; max-width: 34rem; }
+.pitch h2 { font-size: clamp(3rem, 7vw, 6.4rem); color: #f0bd45; }
+.pitch .btn { background: #f0bd45; border-color: #f0bd45; color: #35160f; } .pitch .btn:hover { background: #fff3da; border-color: #fff3da; }
+.pitch .actions { gap: 1rem; font-weight: 600; }
+.flutter { position: fixed; z-index: 15; left: 0; top: 0; width: 5.5rem; padding: 0.8rem; cursor: pointer; }
+.flutter[hidden] { display: none; }
+.flutter svg { overflow: visible; filter: drop-shadow(0 0 0.7rem rgb(240 189 69 / 0.8)); }
+.flutter path { transform-origin: 40px 20px; animation: flap 0.09s linear infinite alternate; } .flutter path + path { animation-name: flap-back; }
+@keyframes flap { from { rotate: 22deg; } to { rotate: -26deg; } } @keyframes flap-back { from { rotate: -22deg; } to { rotate: 26deg; } }
+
 /* Contact closes every page */
 .contact { margin-top: var(--gap); padding: clamp(2.5rem, 6vw, 5.5rem) var(--pad) 1.6rem; background: #f0bd45; color: #35160f; --ink: #35160f; --bg: #f0bd45; --mark: #35160f; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 6vw, 6rem); align-items: end; }
 .contact h2 { font-size: clamp(3.6rem, 10.5vw, 10rem); line-height: 0.86; font-weight: 400; letter-spacing: -0.02em; margin: 0; }
@@ -368,7 +383,7 @@ main > section.oss.oss { padding-block: clamp(3.5rem, 7vw, 6.5rem); background: 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #map { width: min(74rem, calc(100vw - 1.5rem)); max-width: none; max-height: calc(100dvh - 1.5rem); padding: clamp(0.8rem, 2vw, 1.8rem); border: 0; border-radius: 0.25rem; background: #ecdab0; color: #4a1d10; --ink: #4a1d10; --bg: #ecdab0; --mark: #8a1119; overflow: auto; overscroll-behavior: contain; }
 #map::backdrop { background: rgb(12 5 5 / 0.82); }
-.plan { position: relative; display: grid; grid-template: 'a a b b c c' 1fr 'a a h h c c' 1fr 'd d h h e e' 1fr 'd d h h f f' 1fr 'g g i i o o' 1fr / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; min-height: min(38rem, 72dvh); }
+.plan { position: relative; display: grid; grid-template: 'a a b b c c' 1fr 'a a h h c c' 1fr 'd d h h e e' 1fr 'd d h h f f' 1fr 'g g i i o o' 1fr 'p p p p p p' 0.8fr / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; min-height: min(38rem, 72dvh); }
 .plan a { display: grid; align-content: center; justify-items: center; gap: 0.1rem; padding: 0.5rem; border: 2px solid; outline: 1px solid; outline-offset: -7px; text-align: center; text-decoration: none; }
 .plan a:nth-of-type(even) { border-radius: 1.6rem 0; }
 .plan a:nth-of-type(3n) { border-radius: 0 0 2.2rem 2.2rem; }
@@ -499,7 +514,8 @@ main > section.oss.oss { padding-block: clamp(3.5rem, 7vw, 6.5rem); background: 
   .name { margin-top: 0; }
   .candles .big { display: none; }
   .candles .small { display: block; width: calc(min(9.5vw, 3.4rem) * var(--k)); }
-  .plan { grid-template: 'h h' auto 'a a' 4.9rem 'b c' 5.8rem 'e f' 5.8rem 'd d' 4.9rem 'g o' 4.9rem 'i i' 4.9rem / 1fr 1fr; }
+  main > .pitch.pitch.pitch.pitch.pitch { padding-top: 15.5rem; } .pitch img { height: 17rem; } .pitch::after { height: 17rem; background: linear-gradient(to top, #170c0c, transparent 40%); }
+  .plan { grid-template: 'h h' auto 'a a' 4.9rem 'b c' 5.8rem 'e f' 5.8rem 'd d' 4.9rem 'g o' 4.9rem 'p p' 4.9rem 'i i' 4.9rem / 1fr 1fr; }
   .hero { display: block; min-height: 0; padding: 1.1rem 0 0; }
   .name { padding: 0 var(--pad); font-size: 25.4vw; line-height: 0.82; margin-left: -0.05em; }
   .me { position: relative; width: 86%; height: auto; margin: -2.5vw 0 -11% auto; translate: none; }

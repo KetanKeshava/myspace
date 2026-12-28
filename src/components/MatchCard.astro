@@ -1,0 +1,22 @@
+---
+// The cards won in the match, in the spirit of the ones that come with sweets.
+interface Props { kind: 'ketan' | 'ticket' | 'sleep' }
+const { kind } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const all = {
+  ketan: { name: 'Ketan Keshava', text: 'Trains language models and builds the software around them. Has won more than 25 hackathons.', href: `${base}/#experience`, go: 'See my experience' },
+  ticket: { name: 'Ticketdude', text: 'The ticketing platform I built. More than 100,000 tickets sold and 75,000 people checked in at the door.', href: `${base}/ticketdude/`, go: 'See how it works' },
+  sleep: { name: 'The Night Watch', text: 'Eight models that score a full night of sleep in under two seconds. Built at Apnimed for clinical research.', href: `${base}/sleep-staging/`, go: 'See how it works' },
+};
+const card = all[kind];
+---
+<article class={`won won-${kind}`}>
+  <div class="frame">
+    {kind === 'ketan' && <img src={`${base}/img/ketan-cut.webp`} width="900" height="1236" alt="Ketan, smiling" />}
+    {kind === 'ticket' && <svg viewBox="0 0 200 170" aria-hidden="true"><g transform="rotate(-9 100 85)"><path fill="#fbf1d6" d="M22 44h156v26a15 15 0 0 0 0 30v26H22v-26a15 15 0 0 0 0-30z" /><path stroke="#8a141c" stroke-width="3" stroke-dasharray="6 7" d="M132 50v70" /><path fill="#8a141c" d="m80 58 8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" /><path fill="#35160f" d="M146 58h5v54h-5zM154 58h3v54h-3zM160 58h7v54h-7z" /></g></svg>}
+    {kind === 'sleep' && <svg viewBox="0 0 200 170" aria-hidden="true"><path fill="#fbf1d6" d="M128 22a44 44 0 1 0 30 68 36 36 0 0 1-30-68z" /><path fill="#f0bd45" d="m44 30 3 9 9 3-9 3-3 9-3-9-9-3 9-3zM170 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM66 66l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" /><path fill="none" stroke="#f0bd45" stroke-width="5" stroke-linejoin="round" d="M18 122h20v16h18v14h26v-22h18v22h24v-30h20v16h20v-16h18" /></svg>}
+  </div>
+  <h3>{card.name}</h3>
+  <p>{card.text}</p>
+  <a href={card.href} target="_blank" rel="noopener">{card.go}<span class="sr"> (opens in a new tab)</span></a>
+</article>

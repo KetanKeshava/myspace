@@ -26,6 +26,7 @@ npm run dev
 - `src/components/Career.astro`, `Seal.astro`, `Hourglass.astro`, `Emblem.astro`, `Letters.astro`, `Squares.astro` and `Small.astro` draw the job panels, wax seals, project losses and smaller project tiles.
 - `src/components/Candles.astro` hangs the candles in the opening.
 - `src/components/Map.astro` is the map of the site. Open it from the footer, or type "I solemnly swear" on any page.
+- `src/pages/match.astro` is The Seeker's Match, a game drawn on a canvas. `src/scripts/match.ts` holds the rules, `match-art.ts` the drawings, `match-sound.ts` the sounds and `match-owl.ts` the scorecard and message. The facts on the banners are in `src/data/match.ts`.
 - `src/scripts/main.ts` runs the theme switch, the reading-time picker and the live pull request status.
 - `src/styles/site.css` has both color themes and the project colors at the top.
 

@@ -1,0 +1,24 @@
+---
+// A golden ball that crosses the home page now and then. Catching it opens the game. The same link is in the opening, so it stays out of the tab order.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<a class="flutter" href={`${base}/match/`} tabindex="-1" aria-hidden="true" hidden>
+  <svg viewBox="0 0 80 40"><path fill="#fff6dc" stroke="#c9962f" d="M46 18C54 4 68 4 78 10c-6 2-8 4-9 6-5 1-7 3-9 5-5 1-9 1-14 1z" /><path fill="#fff6dc" stroke="#c9962f" d="M34 18C26 4 12 4 2 10c6 2 8 4 9 6 5 1 7 3 9 5 5 1 9 1 14 1z" /><circle cx="40" cy="20" r="9" fill="#e9b13c" /><circle cx="37" cy="17" r="3" fill="#fff6dc" /></svg>
+</a>
+<script>
+  const ball = document.querySelector<HTMLElement>('.flutter')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let trips = 0;
+  async function cross() {
+    if (calm.matches || document.hidden || document.querySelector('dialog[open]')) { setTimeout(cross, 20000); return; }
+    const w = innerWidth, h = innerHeight, back = trips % 2, y = () => h * (0.18 + Math.random() * 0.55);
+    // Hangs still in two places, long enough to be caught.
+    const stops = [-0.12, 0.3, 0.34, 0.62, 0.65, 1.1].map((x, i) => ({ x: (back ? 1 - x - 0.06 : x) * w, y: i % 2 ? y() : 0 }));
+    stops[0].y = y(); stops[2].y = stops[1].y + 12; stops[4].y = stops[3].y - 12;
+    ball.hidden = false;
+    const flight = ball.animate(stops.map((s, i) => ({ transform: `translate(${s.x}px, ${s.y}px)`, offset: [0, 0.16, 0.5, 0.62, 0.9, 1][i], easing: 'cubic-bezier(0.4, 0, 0.3, 1)' })), { duration: 9000 });
+    await flight.finished; ball.hidden = true;
+    if (++trips < 4) setTimeout(cross, 45000);
+  }
+  setTimeout(cross, 9000);
+</script>
