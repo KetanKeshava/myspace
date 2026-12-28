@@ -42,6 +42,7 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
           <h2 id="ca-t" tabindex="-1" data-focus>You won a card</h2>
           <div data-card="0"><MatchCard kind="ketan" /></div>
           <div data-card="1" hidden><MatchCard kind="ticket" /></div>
+          <button class="flip" id="flip" type="button" aria-pressed="false">Turn it over</button>
           <p id="card-score"></p>
           <button class="btn gold" id="next-round" type="button">Next round</button>
         </div>
@@ -53,7 +54,7 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
             <h2 id="en-t" tabindex="-1" data-focus>You caught it in <span id="end-time">30</span> seconds</h2>
             <dl><div><dt>points</dt><dd id="end-score">0</dd></div><div><dt>hoops</dt><dd id="end-hoops">0</dd></div><div><dt>longest streak</dt><dd id="end-streak">0</dd></div></dl>
             <p id="end-best"></p>
-            <ul class="deck">{kinds.map((k) => <li><MatchCard kind={k} /></li>)}</ul>
+            <ul class="deck">{kinds.map((k) => <li><MatchCard kind={k} small /></li>)}</ul>
             <p class="actions"><button class="btn" type="button" data-again>Play again</button><button class="btn" type="button" id="challenge">Challenge a colleague</button><button class="btn" type="button" data-leave>Leave the match</button></p>
           </div>
           <form id="owl" data-email={links.email} data-whatsapp={links.whatsapp}>

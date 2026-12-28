@@ -92,6 +92,21 @@ function leave() {
   g.state = 'title'; g.rings = []; g.irons = []; g.cloth = null; g.gold.on = false; g.notes = [];
   stage.classList.remove('full'); root.classList.remove('in-match'); show('title'); resize(); scrollTo(0, 0);
 }
+/* The card just won: it turns over, and it tilts and shines under the pointer. */
+const flip = $<HTMLButtonElement>('#flip'), prize = () => stage.querySelector<HTMLElement>('[data-card]:not([hidden]) .won')!;
+function turn(over: boolean) {
+  prize().classList.toggle('over', over); prize().querySelector<HTMLElement>('.verso')!.inert = !over;
+  flip.setAttribute('aria-pressed', String(over)); flip.textContent = over ? 'Turn it back' : 'Turn it over';
+}
+flip.addEventListener('click', () => turn(!prize().classList.contains('over')));
+for (const card of stage.querySelectorAll<HTMLElement>('[data-card] .won')) {
+  card.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('a')) turn(!card.classList.contains('over')); });
+  card.addEventListener('pointermove', (e) => {
+    if (calm.matches) return; const r = card.getBoundingClientRect(), x = clamp((e.clientX - r.left) / r.width, 0, 1), y = clamp((e.clientY - r.top) / r.height, 0, 1);
+    card.style.cssText = `--rx:${(0.5 - y) * 16}deg;--ry:${(x - 0.5) * 20}deg;--sx:${x * 100}%;--on:1`;
+  });
+  card.addEventListener('pointerleave', () => { card.style.cssText = ''; });
+}
 function finishRound() {
   sound.cheer();
   if (g.round < 2) {
@@ -99,7 +114,7 @@ function finishRound() {
     for (const card of stage.querySelectorAll<HTMLElement>('[data-card]')) card.hidden = card.dataset.card !== String(g.round);
     $('#next-round').textContent = ['Round two: mind the iron balls', 'Round three: catch the golden ball'][g.round];
     $('#card-score').textContent = `${g.score} points so far. Longest streak: ${g.best} ${g.best === 1 ? 'hoop' : 'hoops'}.`;
-    show('card');
+    turn(false); show('card');
   } else {
     g.state = 'end';
     stage.dispatchEvent(new CustomEvent('match-end', { detail: { score: g.score, time: g.caught, streak: g.best, hoops: g.hoops } }));

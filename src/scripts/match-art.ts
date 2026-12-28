@@ -84,33 +84,84 @@ export function paintScene(W: number, H: number, k: number, s: Sky): Scene {
   return { sky, castle, towers, rows, rail };
 }
 
-/** The Seeker, facing right. The origin sits on the broom, between the hands and the hips. */
+/** The rider's still parts, drawn once as paths. The head is drawn at twice its size and scaled down. */
+const at = (d: string) => new Path2D(d);
+const art = {
+  torso: at('M-30-8C-34-26-14-50 14-59C26-62 40-58 44-49C46-38 34-26 22-16C14-8 6 0-2 3C-12 4-26 2-30-8Z'),
+  shade: at('M-30-8C-20-8-2-14 12-24C26-33 38-42 44-49C46-38 34-26 22-16C14-8 6 0-2 3C-12 4-26 2-30-8Z'),
+  sash: at('M-31-15C-22-12-10-4-6 3'),
+  collar: at('M29-61C36-52 47-49 57-53'),
+  handle: at('M-62 9C-20 13 20 9 58 0C82-6 98-13 124-14'),
+  shine: at('M-54 7C-18 10 20 6 58-3C82-9 98-16 122-17'),
+  neck: at('M-27 12L-34 48C-18 60 0 58 12 48L14 36Z'),
+  face: at('M-31-34C-35-4-29 22-9 38C2 47 15 50 23 45C34 37 40 20 42 2C45-14 43-32 32-46L-20-48Z'),
+  cheek: at('M-31-14C-31 10-24 27-9 38C2 47 15 50 23 45C10 44-6 34-14 18C-19 8-21-4-20-16Z'),
+  ear: at('M-27-9C-37-14-43-4-38 7C-35 14-28 15-25 11Z'),
+  nose: at('M24 4C27 9 31 13 30 17C28 20 24 20 21 18'),
+  mouth: at('M6 30C13 35 23 34 29 28'),
+  scar: at('M19-41L13-32L19-32L14-23'),
+};
+
+/** Someone on a broom, flying right. The middle of the body is 0,0. */
 export function rider(c: Ctx, t: number, reach: number) {
   const f = (p: number, a: number) => Math.sin(t * 9 + p) * a;
-  // Cloak
-  c.fillStyle = '#5b0b11'; c.beginPath(); c.moveTo(24, -52); c.bezierCurveTo(-20, -58, -62, -46 + f(1, 6), -118, -30 + f(2.4, 13)); c.bezierCurveTo(-112, -12 + f(2.8, 8), -120, 2 + f(3.2, 8), -108, 14 + f(3.4, 12)); c.bezierCurveTo(-70, 6 + f(2, 6), -40, 4, -8, 2); c.fill();
-  c.fillStyle = '#a3161d'; c.beginPath(); c.moveTo(26, -52); c.bezierCurveTo(-20, -60, -62, -48 + f(1, 6), -118, -32 + f(2.4, 13)); c.bezierCurveTo(-108, -20 + f(2.6, 9), -108, -14 + f(2.8, 9), -104, -4 + f(3, 11)); c.bezierCurveTo(-66, -8 + f(2, 6), -34, -8, 0, -6); c.fill();
-  c.strokeStyle = '#f0bd45'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(-118, -31 + f(2.4, 13)); c.bezierCurveTo(-108, -20 + f(2.6, 9), -108, -14 + f(2.8, 9), -104, -4 + f(3, 11)); c.stroke();
+  const ink = (d: Path2D, color: string, width: number) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(d); };
+  c.lineCap = c.lineJoin = 'round';
+  // Far arm and far leg
+  line(c, [28, -44, 44, -20, 62, -6], 13, '#5b0b11'); disc(c, 65, -5, 7, '#4a2712');
+  line(c, [-8, -2, 30, 4, 2, 20], 13, '#b9a987'); line(c, [8, 17, -20, 25, -34, 21], 12, '#33190c');
+  // Robes streaming behind: gold lining, then the crimson outside
+  const robe = (drop: number, color: string | CanvasGradient) => {
+    c.fillStyle = color; c.beginPath(); c.moveTo(26, -60);
+    c.bezierCurveTo(-8, -68, -40, -60 + f(0.8, 5), -74, -62 + f(1.9, 10)); c.bezierCurveTo(-98, -63 + f(2.4, 12), -116, -52 + f(3, 13), -146, -58 + f(3.6, 15));
+    c.bezierCurveTo(-134, -48 + drop * 0.6 + f(3.7, 12), -140, -40 + drop + f(3.8, 12), -126, -33 + drop + f(3.7, 13)); c.bezierCurveTo(-130, -27 + drop + f(3.6, 11), -124, -22 + drop + f(3.4, 11), -112, -19 + drop + f(3.2, 12));
+    c.bezierCurveTo(-86, -28 + drop + f(2.4, 9), -56, -10 + drop * 0.6 + f(1.4, 5), -18, -2); c.fill();
+  };
+  robe(13, '#e0a534'); robe(8, '#5b0b11');
+  const red = c.createLinearGradient(0, -64, 0, 6); red.addColorStop(0, '#c8242d'); red.addColorStop(1, '#7c1018'); robe(0, red);
+  for (const [y, p, w] of [[-50, 0, 3], [-36, 0.7, 4]]) { c.strokeStyle = 'rgb(70 6 12 / 0.55)'; c.lineWidth = w; c.beginPath(); c.moveTo(-10, y); c.bezierCurveTo(-40, y - 5 + f(1 + p, 4), -68, y + 3 + f(2 + p, 8), -104 - w * 4, y - 1 + f(3 + p, 12)); c.stroke(); }
   // Broom
-  c.fillStyle = '#b98a4a'; c.beginPath(); c.moveTo(-58, 3); c.bezierCurveTo(-84, -12, -112, -12, -150, -4 + f(0, 2)); c.lineTo(-140, 6); c.lineTo(-154, 12 + f(1, 2)); c.lineTo(-138, 18); c.lineTo(-146, 28 + f(2, 2)); c.bezierCurveTo(-108, 30, -80, 26, -58, 14); c.fill();
-  for (const y of [-2, 6, 14, 21]) line(c, [-64, 8 + (y - 8) * 0.25, -138, y + 2], 1.6, '#7d5423');
-  c.fillStyle = '#e0ac3f'; c.fillRect(-66, 0, 5, 17); c.fillRect(-57, 1, 4, 15);
-  c.strokeStyle = '#5d351a'; c.lineWidth = 8; c.beginPath(); c.moveTo(-60, 8); c.quadraticCurveTo(30, 6, 112, -8); c.stroke();
-  c.strokeStyle = '#8f5c33'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-50, 6); c.quadraticCurveTo(30, 3.6, 110, -10); c.stroke();
-  // Leg, body, arm
-  line(c, [-14, -6, 20, 12, -12, 30], 15, '#e9ddc0'); line(c, [8, 19, -14, 31], 16, '#4a2712'); line(c, [-14, 31, -30, 26], 12, '#4a2712');
-  line(c, [-12, -12, 22, -40], 32, '#8a141c');
-  c.strokeStyle = '#f0bd45'; c.lineWidth = 4; c.beginPath(); c.moveTo(-24, -24); c.lineTo(-2, 2); c.stroke();
-  const hx = 70 + reach * 44, hy = -8 - reach * 34;
-  line(c, [22, -40, 46 + reach * 18, -20 - reach * 16, hx, hy], 13, '#a3161d'); line(c, [hx - 9, hy - 1, hx - 2, hy], 14, '#74431f'); disc(c, hx + 5, hy, 7, '#c58a5e');
-  // Scarf
-  for (let i = 0; i < 6; i++) { const a = i / 6, b = (i + 1) / 6, y = (p: number) => -54 - p * 14 + Math.sin(t * 9 + p * 5) * 9 * p; line(c, [28 - a * 74, y(a), 28 - b * 74, y(b)], 11, i % 2 ? '#f0bd45' : '#8a141c'); }
-  line(c, [26, -53, 42, -47], 12, '#f0bd45');
-  // Head
-  disc(c, 46, -68, 18, '#c58a5e'); disc(c, 63, -65, 4, '#c58a5e'); disc(c, 40, -66, 4.5, '#b0764c');
-  c.fillStyle = '#23120d'; c.beginPath(); c.moveTo(61, -78); c.bezierCurveTo(56, -94, 34, -94, 27, -78); c.bezierCurveTo(18, -80 + f(1, 2), 12, -76 + f(2, 3), 8, -70 + f(3, 3)); c.bezierCurveTo(18, -68, 24, -62, 30, -58); c.bezierCurveTo(34, -66, 36, -74, 44, -78); c.bezierCurveTo(50, -80, 56, -80, 61, -78); c.fill();
-  line(c, [30, -74, 50, -72], 4, '#74431f'); disc(c, 55, -71, 8, '#74431f'); disc(c, 55.5, -71, 5.4, '#f7dd98'); disc(c, 57, -73, 1.8, '#fffaf0');
-  c.strokeStyle = '#6b3a22'; c.lineWidth = 2.2; c.beginPath(); c.arc(54, -61, 5, 0.3, 1.7); c.stroke();
+  c.fillStyle = '#a8763a'; c.beginPath(); c.moveTo(-58, 5); c.bezierCurveTo(-82, -10, -116, -8, -164, 8 + f(0, 2)); c.lineTo(-150, 11); c.lineTo(-168, 17 + f(1, 2)); c.lineTo(-150, 19); c.lineTo(-160, 27 + f(2, 2)); c.bezierCurveTo(-116, 34, -82, 30, -58, 15); c.fill();
+  c.fillStyle = '#cf9d55'; c.beginPath(); c.moveTo(-58, 5); c.bezierCurveTo(-82, -10, -116, -8, -164, 8 + f(0, 2)); c.bezierCurveTo(-120, 4, -86, 6, -58, 10); c.fill();
+  for (const y of [-1, 6, 13, 21]) line(c, [-66, 10 + (y - 10) * 0.3, -104, y + 1, -148, y + 6], 1.6, '#6e4419');
+  ink(art.handle, '#43220f', 9); ink(art.handle, '#6d3c1c', 6.5); ink(art.shine, '#a86a3a', 2);
+  c.fillStyle = '#f0bd45'; c.fillRect(-71, 0, 5, 20); c.fillRect(-62, 2, 4, 16); line(c, [-6, 15, -18, 20], 3.5, '#f0bd45');
+  // Near leg: cream breeches, a leather knee guard and a tall boot
+  line(c, [-16, -4, 26, 11], 19, '#efe3c6'); line(c, [24, 12, -10, 28], 14, '#efe3c6'); line(c, [-12, 2, 14, 12], 4, '#cdbb92');
+  line(c, [19, 7, 29, 11, 22, 17], 13, '#7a4722'); line(c, [22, 6, 31, 11], 3, '#b27a45');
+  line(c, [6, 21, -20, 32], 15, '#54290f'); line(c, [-20, 32, -40, 24], 12, '#54290f'); line(c, [7, 14, 11, 26], 4, '#7a4722'); line(c, [-22, 27, -36, 21], 2.5, '#8b5530');
+  // Body
+  c.fillStyle = red; c.fill(art.torso); c.fillStyle = 'rgb(60 5 10 / 0.36)'; c.fill(art.shade); ink(art.sash, '#54290f', 7); ink(art.sash, '#f0bd45', 2);
+  // Head, turned a little toward us
+  c.save(); c.translate(60, -82); c.rotate(-0.06 + f(0.4, 0.015)); c.scale(0.6, 0.6);
+  c.fillStyle = '#d49a78'; c.fill(art.neck);
+  c.fillStyle = '#f2c6a4'; c.fill(art.face); c.fillStyle = '#dfa684'; c.fill(art.cheek); c.fillStyle = '#eebb98'; c.fill(art.ear); ink(at('M-34-3C-35 3-32 8-29 8'), '#c4835f', 2.2);
+  ink(art.nose, '#b8734f', 3); ink(art.mouth, '#8e3f35', 3.4);
+  for (const [x, w] of [[5, 1], [32, 0.8]]) {
+    c.save(); c.translate(x, -3); c.scale(w, 1);
+    disc(c, 0, 0, 13.5, 'rgb(255 255 255 / 0.4)'); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(1, 1, 8.6, 6.4, 0, 0, TAU); c.fill();
+    disc(c, 3.6, 0.6, 4.8, '#2f8f5b'); disc(c, 4.2, 0.6, 2.5, '#120b0a'); disc(c, 5.4, -1.2, 1.4, '#fff');
+    c.fillStyle = '#e6b08d'; c.beginPath(); c.moveTo(-9, -3); c.quadraticCurveTo(0, -13, 11, -4); c.lineTo(10, -8); c.lineTo(-8, -8); c.fill();
+    c.strokeStyle = '#1c1210'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-8.8, -2); c.quadraticCurveTo(1, -10.4, 10.6, -2.8); c.stroke();
+    c.lineWidth = 3.6; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.stroke(); c.restore();
+  }
+  line(c, [18, -6, 22, -6], 3.4, '#1c1210'); line(c, [-9, -5, -30, -7], 3.4, '#1c1210');
+  line(c, [-9, -21, 2, -23, 15, -18], 4.8, '#17100f'); line(c, [25, -18, 33, -23, 40, -22], 4.4, '#17100f');
+  ink(art.scar, '#b3392f', 3);
+  // Hair: never brushed, and now in the wind
+  const tuft = (pts: number[][], color: string) => { c.fillStyle = color; c.beginPath(); pts.forEach(([x, y, a = 0], i) => { const px = x - a * 6 + f(i * 0.8, a * 3), py = y + f(i * 0.8 + 1, a * 3); if (i) { const q = pts[i - 1]; c.quadraticCurveTo((px + q[0]) / 2 + (a ? 2 : -2), (py + q[1]) / 2 - 4, px, py); } else c.moveTo(px, py); }); c.fill(); };
+  tuft([[37, -34], [43, -45, 0.2], [39, -50], [38, -62, 0.4], [27, -63], [14, -73, 0.4], [6, -69], [-10, -76, 0.6], [-17, -69], [-36, -71, 0.8], [-37, -61], [-54, -57, 0.9], [-49, -47], [-64, -37, 1], [-53, -31], [-65, -17, 1], [-52, -13], [-62, 4, 1], [-48, 5], [-54, 20, 1], [-41, 19], [-42, 32, 0.7], [-30, 20], [-27, 6], [-22, 4], [-21, -12], [-18, -20], [-12, -16], [-10, -28], [1, -21], [3, -34], [11, -29], [15, -43], [26, -37], [28, -45]], '#17110f');
+  for (const [x, y, u, v] of [[18, -60, -4, -46], [4, -64, -26, -50], [-14, -63, -44, -42], [-22, -46, -50, -24], [-28, -28, -50, -4], [30, -56, 14, -44]]) { c.strokeStyle = '#43332f'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + u) / 2 - 2, (y + v) / 2 - 7, u + f(x, 1.5), v); c.stroke(); }
+  c.restore();
+  // Collar, then the near arm: wide sleeve, gold cuff, leather guard and glove
+  ink(art.collar, '#8a141c', 12); ink(at('M30-56C37-47 47-44 57-48'), '#f0bd45', 3.4);
+  const ex = 46 + reach * 22, ey = -17 - reach * 26, hx = 78 + reach * 42, hy = -8 - reach * 42;
+  line(c, [20, -44, ex, ey], 19, '#7c1018'); line(c, [20, -46, ex, ey - 2], 16, '#b81d27'); line(c, [ex, ey, ex + (hx - ex) * 0.42, ey + (hy - ey) * 0.42], 15, '#b81d27');
+  const gx = (n: number) => ex + (hx - ex) * n, gy = (n: number) => ey + (hy - ey) * n;
+  line(c, [gx(0.5), gy(0.5), gx(0.88), gy(0.88)], 12, '#7a4722'); c.lineCap = 'butt';
+  for (const n of [0.42, 0.5]) line(c, [gx(n) - (hy - ey) * 0.22, gy(n) + 7, gx(n) + (hy - ey) * 0.22, gy(n) - 7], 3, '#f0bd45');
+  c.lineCap = 'round'; disc(c, hx, hy, 8, '#54290f');
+  if (reach > 0.3) for (const a of [-0.95, -0.45, 0.05, 0.6]) line(c, [hx + 3, hy, hx + Math.cos(a) * 15, hy + Math.sin(a) * 15], 4.6, '#54290f'); else line(c, [hx - 3, hy + 4, hx + 5, hy + 5], 6, '#54290f');
 }
 
 /** Half of a hoop. The far half is drawn before the rider and the near half after. */

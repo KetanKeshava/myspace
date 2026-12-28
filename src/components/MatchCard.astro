@@ -1,22 +1,72 @@
 ---
-// The cards won in the match, in the spirit of the ones that come with sweets.
-interface Props { kind: 'ketan' | 'ticket' | 'sleep' }
-const { kind } = Astro.props;
+// The cards won in the match, in the spirit of the collector's cards that come with sweets:
+// a peaked gold frame, a portrait that won't keep still, and the story on the back.
+interface Props { kind: 'ketan' | 'ticket' | 'sleep'; small?: boolean }
+const { kind, small = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const all = {
-  ketan: { name: 'Ketan Keshava', text: 'Trains language models and builds the software around them. Has won more than 25 hackathons.', href: `${base}/#experience`, go: 'See my experience' },
-  ticket: { name: 'Ticketdude', text: 'The ticketing platform I built. More than 100,000 tickets sold and 75,000 people checked in at the door.', href: `${base}/ticketdude/`, go: 'See how it works' },
-  sleep: { name: 'The Night Watch', text: 'Eight models that score a full night of sleep in under two seconds. Built at Apnimed for clinical research.', href: `${base}/sleep-staging/`, go: 'See how it works' },
+  ketan: { name: 'Ketan Keshava', line: 'Trains language models. Has won 25+ hackathons.', text: 'Trains language models and builds the software around them. Has won more than 25 hackathons and built Ticketdude, which has sold more than 100,000 tickets.', href: `${base}/#experience`, go: 'See my experience' },
+  ticket: { name: 'Ticketdude', line: 'More than 100,000 tickets sold.', text: 'The ticketing platform I built. More than 100,000 tickets sold and 75,000 people checked in at the door.', href: `${base}/ticketdude/`, go: 'See how it works' },
+  sleep: { name: 'The Night Watch', line: 'Scores a night of sleep in under two seconds.', text: 'Eight models that score a full night of sleep in under two seconds. Built at Apnimed for clinical research.', href: `${base}/sleep-staging/`, go: 'See how it works' },
 };
 const card = all[kind];
+const id = `${kind}${small ? '-s' : ''}`;
+// The small card is all portrait; the large one leaves room for a ribbon and a line below.
+const sill = small ? 392 : 304;
+const shape = 'M150 5 290 84q5 3 5 9v313q0 9-9 9H14q-9 0-9-9V93q0-6 5-9z';
+const arch = `M48 ${sill}V166C48 116 92 82 150 50C208 82 252 116 252 166V${sill}Z`;
+const stars = [[70, 140], [104, 104], [196, 108], [232, 152], [64, 196], [238, 208], [150, 76], [78, 250], [226, 256]];
 ---
-<article class={`won won-${kind}`}>
-  <div class="frame">
-    {kind === 'ketan' && <img src={`${base}/img/ketan-cut.webp`} width="900" height="1236" alt="Ketan, smiling" />}
-    {kind === 'ticket' && <svg viewBox="0 0 200 170" aria-hidden="true"><g transform="rotate(-9 100 85)"><path fill="#fbf1d6" d="M22 44h156v26a15 15 0 0 0 0 30v26H22v-26a15 15 0 0 0 0-30z" /><path stroke="#8a141c" stroke-width="3" stroke-dasharray="6 7" d="M132 50v70" /><path fill="#8a141c" d="m80 58 8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" /><path fill="#35160f" d="M146 58h5v54h-5zM154 58h3v54h-3zM160 58h7v54h-7z" /></g></svg>}
-    {kind === 'sleep' && <svg viewBox="0 0 200 170" aria-hidden="true"><path fill="#fbf1d6" d="M128 22a44 44 0 1 0 30 68 36 36 0 0 1-30-68z" /><path fill="#f0bd45" d="m44 30 3 9 9 3-9 3-3 9-3-9-9-3 9-3zM170 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM66 66l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" /><path fill="none" stroke="#f0bd45" stroke-width="5" stroke-linejoin="round" d="M18 122h20v16h18v14h26v-22h18v22h24v-30h20v16h20v-16h18" /></svg>}
+<article class={`won won-${kind}${small ? ' tiny' : ''}`}>
+  <div class="turn">
+    <div class="face recto">
+      <svg class="gilt" viewBox="0 0 300 420" role="img" aria-label={kind === 'ketan' ? 'A gold-framed card with a portrait of Ketan, smiling' : `A gold-framed card for ${card.name}`}>
+        <defs>
+          <linearGradient id={`g-${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8" /><stop offset=".22" stop-color="#d79a33" /><stop offset=".46" stop-color="#ffe193" /><stop offset=".7" stop-color="#a8691c" /><stop offset="1" stop-color="#f6cf72" /></linearGradient>
+          <radialGradient id={`w-${id}`} cx=".5" cy=".42" r=".7"><stop offset="0" class="lit" /><stop offset="1" class="deep" /></radialGradient>
+          <clipPath id={`a-${id}`}><path d={arch} /></clipPath>
+        </defs>
+        <path fill={`url(#g-${id})`} d={shape} />
+        <path class="field" stroke="#5a3209" stroke-width="1.5" d="M150 19 281 93v308H19V93z" />
+        <g fill="none" stroke={`url(#g-${id})`} stroke-width="2.4" stroke-linecap="round">
+          <path stroke-width="1.6" d="M150 28 273 98v295H27V98z" />
+          {[1, -1].map((m) => <g transform={m < 0 ? 'matrix(-1 0 0 1 300 0)' : undefined}>
+            <path d="M34 170V112C34 102 46 94 58 90C70 86 76 96 69 102C63 107 55 102 58 96" /><path d="M34 140C44 138 50 128 46 120C43 113 35 116 37 122" /><path d="M76 82C90 80 98 66 114 60C124 57 128 66 121 70C116 73 111 68 114 64" />
+            <path d={`M34 ${sill - 110}V${sill - 14}M34 ${sill - 84}c10 4 10 18 0 22M34 ${sill - 52}c10 4 10 18 0 22`} />
+          </g>)}
+        </g>
+        <g fill={`url(#g-${id})`}><circle cx="58" cy="90" r="3.4" /><circle cx="242" cy="90" r="3.4" /></g>
+        <path fill={`url(#w-${id})`} d={arch} />
+        <g clip-path={`url(#a-${id})`}>
+          <g class="motes" fill="#ffe7a6">{stars.map(([x, y], i) => <path style={`--n:${i}`} transform={`translate(${x} ${y}) scale(${0.7 + (i % 3) * 0.3})`} d="M0-6 1.4-1.4 6 0 1.4 1.4 0 6-1.4 1.4-6 0-1.4-1.4z" />)}</g>
+          <g class="living">
+            {kind === 'ketan' && <image href={`${base}/img/ketan-cut.webp`} x={small ? 26 : 34} y={small ? 98 : 88} width={small ? 248 : 232} height={small ? 341 : 319} />}
+            {kind === 'ticket' && <g transform={`translate(150 ${small ? 238 : 196}) rotate(-12) scale(1.12)`}>
+              <path fill="#c99a3f" d="M-78-41h156v26a15 15 0 0 0 0 30v26H-78v-26a15 15 0 0 0 0-30z" transform="rotate(14) translate(2 4)" />
+              <path fill="#fbf1d6" d="M-78-41h156v26a15 15 0 0 0 0 30v26H-78v-26a15 15 0 0 0 0-30z" /><path fill="none" stroke="#c99a3f" stroke-width="2" d="M-70-33h96v66h-96z" /><path stroke="#8a141c" stroke-width="3" stroke-dasharray="6 7" d="M34-35v70" />
+              <path fill="#8a141c" d="m-22-27 8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" /><path fill="#35160f" d="M46-27h5v54h-5zM54-27h3v54h-3zM60-27h7v54h-7z" /></g>}
+            {kind === 'sleep' && <g transform={small ? 'translate(0 56)' : undefined}>
+              <path fill="#fbf1d6" d="M168 108a48 48 0 1 0 34 74 39 39 0 0 1-34-74z" />
+              <path fill="none" stroke="#f0bd45" stroke-width="5" stroke-linejoin="round" d="M40 232h28v18h20v16h26v-26h22v26h28v-36h22v20h24v-20h50" /></g>}
+          </g>
+        </g>
+        <path fill="none" stroke={`url(#g-${id})`} stroke-width="7" stroke-linejoin="round" d={arch} /><path fill="none" stroke="#5a3209" stroke-width="1.4" stroke-linejoin="round" d={arch} />
+        <path fill={`url(#g-${id})`} stroke="#5a3209" stroke-width="1.2" d="m150 25 5.4 12.6 13.6 1.2-10.3 9 3.1 13.3-11.8-7-11.8 7 3.1-13.3-10.3-9 13.6-1.2z" />
+        {!small && <g>
+          <path fill="#c9a568" d="M4 304h46v42H4l12-21zM296 304h-46v42h46l-12-21z" /><path fill="#7a5526" d="M28 338h22v8zM272 338h-22v8z" />
+          <path fill="#f7e7bd" stroke="#8a6126" stroke-width="1.5" d="M28 296q122-14 244 0v42q-122-14-244 0z" />
+        </g>}
+      </svg>
+      {!small && <><h3>{card.name}</h3><p>{card.line}</p></>}
+      <i class="foil" aria-hidden="true"></i>
+    </div>
+    {!small && <div class="face verso">
+      <svg class="gilt" viewBox="0 0 300 420" aria-hidden="true">
+        <path fill={`url(#g-${id})`} d={shape} /><path fill="#f7e7bd" stroke="#5a3209" stroke-width="1.5" d="M150 19 281 93v308H19V93z" /><path fill="none" stroke="#b07a2a" stroke-width="1.6" d="M150 28 273 98v295H27V98z" />
+        <path class="field" d="m150 48 7.4 17 18.6 1.7-14 12.3 4.1 18.2-16.1-9.6-16.1 9.6 4.1-18.2-14-12.3 18.6-1.7z" />
+      </svg>
+      <div><h4>{card.name}</h4><p>{card.text}</p><a href={card.href} target="_blank" rel="noopener">{card.go}<span class="sr"> (opens in a new tab)</span></a></div>
+    </div>}
   </div>
-  <h3>{card.name}</h3>
-  <p>{card.text}</p>
-  <a href={card.href} target="_blank" rel="noopener">{card.go}<span class="sr"> (opens in a new tab)</span></a>
+  {small && <><h3>{card.name}</h3><a href={card.href} target="_blank" rel="noopener">{card.go}<span class="sr"> (opens in a new tab)</span></a></>}
 </article>
