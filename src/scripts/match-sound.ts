@@ -24,6 +24,9 @@ export const sound = {
   hush(quiet: boolean) { if (ctx && on) void (quiet ? ctx.suspend() : ctx.resume()); },
   hoop(n: number) { const f = SCALE[Math.min(n - 1, 7)]; tone(f, 0, 0.35, 0.16); tone(f * 1.5, 0.05, 0.4, 0.08, 'sine'); },
   thud() { tone(150, 0, 0.35, 0.4, 'sine', 42); tone(90, 0.02, 0.2, 0.12, 'square', 50); },
+  /** The goal bell. */
+  bell() { for (const [f, l] of [[523, 0.2], [1046, 0.09], [1444, 0.06], [2093, 0.03]]) { tone(f, 0, 1.3, l, 'sine'); tone(f, 0.24, 1.5, l * 0.8, 'sine'); } },
+  bat() { tone(320, 0, 0.1, 0.3, 'square', 120); tone(900, 0, 0.05, 0.1, 'triangle', 300); },
   flit() { tone(1500, 0, 0.12, 0.05, 'sine', 2600); },
   whistle() { tone(2100, 0, 0.16, 0.05, 'square', 2050); tone(2100, 0.22, 0.4, 0.05, 'square', 2000); },
   fanfare() { this.music('win'); this.cheer(1); },

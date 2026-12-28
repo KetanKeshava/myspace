@@ -9,7 +9,7 @@ import '../styles/match.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const kinds = ['ketan', 'ticket', 'sleep'] as const;
 ---
-<Base title="The Seeker’s Match, a game by Ketan Keshava" description="Take the broom for two minutes. Fly through the hoops, dodge the iron balls and catch the golden one." path="match/" image="og-match.png">
+<Base title="The Seeker’s Match, a game by Ketan Keshava" description="Take the broom for two minutes. Beat the keeper, dodge the iron balls and catch the golden one." path="match/" image="og-match.png">
   <Header />
   <main id="main">
     <section id="match" aria-label="The Seeker’s Match">
@@ -17,9 +17,10 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
       <p class="sr" id="match-live" role="status"></p>
 
       <div class="hud" aria-hidden="true">
-        <p><b id="hud-score">0</b><span id="hud-streak"></span></p>
+        <p><span class="side red">Scarlet</span><b id="hud-score">0</b><b id="hud-rival">0</b><span class="side green">Emerald</span></p>
         <i><i id="hud-bar"></i></i>
       </div>
+      <p class="call" id="call" aria-hidden="true"></p>
       <div class="hud-buttons">
         <button type="button" data-sound aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z" /><path class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /><path class="cross" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16.5 9.5 5 5m0-5-5 5" /></svg></button>
         <button type="button" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg></button>
@@ -27,9 +28,10 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
 
       <div class="screen opening" data-screen="title">
         <h1>The Seeker’s Match</h1>
-        <p class="lede">Fly the hoops, dodge the iron balls, catch the golden one. It takes about two minutes, and the crowd will tell you about me.</p>
+        <p class="lede">Score through the hoops, dodge the iron balls, then race the other seeker to the golden one. The crowd will tell you about me.</p>
         <p class="dare" id="dare" hidden></p>
         <p class="actions"><button class="btn gold" id="play" type="button">Take off</button><button class="btn" id="play-loud" type="button">Take off with music</button></p>
+        <details class="rules"><summary>How the match works</summary><ul><li>Catch the red ball and put it through a hoop the keeper has left open. That’s 10 points.</li><li>Beaters hit iron balls at you. Take one while you have the red ball and Emerald score.</li><li>Catch the golden ball for 150 points. That ends the match.</li></ul></details>
         <p class="how"><span class="for-mouse">Move your mouse to fly, or use the arrow keys.</span><span class="for-touch">Drag your finger anywhere to fly.</span></p>
       </div>
 
@@ -52,7 +54,7 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
         <div class="paper finish">
           <div class="score">
             <h2 id="en-t" tabindex="-1" data-focus>You caught it in <span id="end-time">30</span> seconds</h2>
-            <dl><div><dt>points</dt><dd id="end-score">0</dd></div><div><dt>hoops</dt><dd id="end-hoops">0</dd></div><div><dt>longest streak</dt><dd id="end-streak">0</dd></div></dl>
+            <dl><div><dt>final score</dt><dd id="end-score">0</dd></div><div><dt>goals</dt><dd id="end-hoops">0</dd></div><div><dt>in a row</dt><dd id="end-streak">0</dd></div></dl>
             <p id="end-best"></p>
             <ul class="deck">{kinds.map((k) => <li><MatchCard kind={k} small /></li>)}</ul>
             <p class="actions"><button class="btn" type="button" data-again>Play again</button><button class="btn" type="button" id="challenge">Challenge a colleague</button><button class="btn" type="button" data-leave>Leave the match</button></p>

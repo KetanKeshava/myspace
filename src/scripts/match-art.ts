@@ -1,8 +1,8 @@
 /** Every drawing in the match. Units are world units: the stage is always 900 or 1150 tall. */
 export type Ctx = CanvasRenderingContext2D;
-export interface Sky { top: string; mid: string; low: string; far: string; near: string; wood: string; window: string; night: boolean }
-export const night: Sky = { top: '#0c0f26', mid: '#2b1a3f', low: '#8a3a2c', far: '#1a1430', near: '#150e22', wood: '#2c1a1c', window: '#f0bd45', night: true };
-export const day: Sky = { top: '#e79a4c', mid: '#f3c077', low: '#fbe6b4', far: '#c98d58', near: '#a5683d', wood: '#7a4a2a', window: '#fff3da', night: false };
+export interface Sky { top: string; mid: string; low: string; far: string; near: string; grass: string; wood: string; window: string; night: boolean }
+export const night: Sky = { top: '#0c0f26', mid: '#2b1a3f', low: '#8a3a2c', far: '#1a1430', near: '#150e22', grass: '#24472f', wood: '#2c1a1c', window: '#f0bd45', night: true };
+export const day: Sky = { top: '#e79a4c', mid: '#f3c077', low: '#fbe6b4', far: '#c98d58', near: '#a5683d', grass: '#7f9a4a', wood: '#7a4a2a', window: '#fff3da', night: false };
 
 const TAU = Math.PI * 2;
 export const disc = (c: Ctx, x: number, y: number, r: number, fill: string | CanvasGradient) => { c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
@@ -24,8 +24,8 @@ function spire(c: Ctx, x: number, base: number, w: number, h: number, roof: numb
   if (roof) { c.beginPath(); c.moveTo(x - w * 0.68, base - h - 2); c.lineTo(x, base - h - roof); c.lineTo(x + w * 0.68, base - h - 2); c.fill(); }
 }
 
-export interface Scene { sky: HTMLCanvasElement; castle: HTMLCanvasElement; towers: HTMLCanvasElement; rows: HTMLCanvasElement[]; rail: HTMLCanvasElement }
-export const TILE = 1680, STAND = 0.76;
+export interface Scene { sky: HTMLCanvasElement; castle: HTMLCanvasElement; towers: HTMLCanvasElement; pitch: HTMLCanvasElement; rows: HTMLCanvasElement[]; rail: HTMLCanvasElement }
+export const TILE = 1680, STAND = 0.8;
 
 export function paintScene(W: number, H: number, k: number, s: Sky): Scene {
   const sky = layer(W, H, k, (c) => {
@@ -47,21 +47,39 @@ export function paintScene(W: number, H: number, k: number, s: Sky): Scene {
     const r = dice(5); c.fillStyle = s.window; c.globalAlpha = 0.85;
     for (const [x, w, h] of list) for (let i = 0; i < 4; i++) if (r() > 0.3) { c.beginPath(); c.roundRect(x + (r() - 0.5) * w * 0.6 - 2.5, b + 10 - h * (0.2 + r() * 0.62), 5, 10, [3, 3, 0, 0]); c.fill(); }
   });
-  // Tall spectator towers in each color of the crowd.
+  // The far side of the stadium: a ring of stands, with tall cloth-wrapped towers above it in the colors of four houses.
   const towers = layer(TILE, H, k, (c) => {
-    const cloths = [['#7c1219', '#e0ac3f'], ['#2a3768', '#c9b58a'], ['#24432f', '#d8d2b0'], ['#7c1219', '#e0ac3f']], r = dice(31);
-    cloths.forEach(([a, b], i) => {
-      const x = 170 + i * 420, top = H * [0.4, 0.47, 0.37, 0.45][i], w = 126;
-      c.fillStyle = s.wood; c.fillRect(x - w / 2 - 8, top + 56, w + 16, 16);
-      for (let j = 0; j < 6; j++) { c.fillStyle = j % 2 ? b : a; c.fillRect(x - w / 2 + (j * w) / 6, top + 66, w / 6 + 0.5, H); }
-      for (let j = 0; j < 7; j++) disc(c, x - w / 2 + 10 + j * 17.5, top + 48 - r() * 8, 8.5, ['#3b2016', '#8a5530', '#c9986a'][Math.floor(r() * 3)]);
-      c.fillStyle = s.wood; c.fillRect(x - w / 2 - 2, top, 6, 60); c.fillRect(x + w / 2 - 4, top, 6, 60);
-      c.fillStyle = a; c.beginPath(); c.moveTo(x - w / 2 - 16, top + 6); c.lineTo(x, top - 74); c.lineTo(x + w / 2 + 16, top + 6); c.fill();
-      c.fillStyle = b; c.beginPath(); c.moveTo(x - w / 6, top + 6); c.lineTo(x, top - 74); c.lineTo(x + w / 6, top + 6); c.fill();
-      c.beginPath(); c.moveTo(x, top - 112); c.lineTo(x + 40, top - 100); c.lineTo(x, top - 88); c.fill(); c.fillStyle = s.wood; c.fillRect(x - 2, top - 114, 4, 44);
-    });
+    const cloths = [['#7c1219', '#e0ac3f'], ['#22492f', '#c3c8c0'], ['#26356e', '#a8743f'], ['#dba833', '#1d1712']], r = dice(31), foot = H * 0.7, skins = ['#3b2016', '#8a5530', '#c9986a'];
+    const people = (x: number, y: number, w: number, step: number, size: number) => { for (let i = 0; i < w / step; i++) disc(c, x + (i + 0.5) * step + (r() - 0.5) * 3, y - r() * 5, size, skins[Math.floor(r() * 3)]); };
+    const tower = (x: number, top: number, w: number, [a, b]: string[]) => {
+      c.fillStyle = s.wood; for (const side of [-1, 1]) c.fillRect(x + side * (w / 2 - 3) - 3, top, 6, 62);
+      people(x - w / 2 + 6, top + 48, w - 12, 15, 7.5);
+      for (let j = 0; j < 6; j++) { c.fillStyle = j % 2 ? b : a; c.fillRect(x - w / 2 + (j * w) / 6, top + 62, w / 6 + 0.5, foot - top); }
+      // Cloth hangs in shadow on one side, and a long pennant runs down the front.
+      const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0); g.addColorStop(0, 'rgb(0 0 0 / 0)'); g.addColorStop(0.5, 'rgb(0 0 0 / 0)'); g.addColorStop(1, 'rgb(0 0 0 / 0.45)'); c.fillStyle = g; c.fillRect(x - w / 2, top + 62, w, foot - top);
+      c.fillStyle = a; c.beginPath(); c.moveTo(x - w * 0.2, top + 82); c.lineTo(x + w * 0.2, top + 82); c.lineTo(x + w * 0.2, top + 168); c.lineTo(x, top + 200); c.lineTo(x - w * 0.2, top + 168); c.fill(); c.strokeStyle = b; c.lineWidth = 3.5; c.stroke(); disc(c, x, top + 126, w * 0.1, b);
+      c.fillStyle = s.wood; c.fillRect(x - w / 2 - 8, top + 54, w + 16, 12);
+      // A scalloped edge under the balcony
+      for (let j = 0; j < 8; j++) { c.fillStyle = j % 2 ? a : b; c.beginPath(); c.arc(x - w / 2 - 4 + (j + 0.5) * ((w + 8) / 8), top + 66, (w + 8) / 16, 0, Math.PI); c.fill(); }
+      c.fillStyle = a; c.beginPath(); c.moveTo(x - w / 2 - 14, top + 5); c.quadraticCurveTo(x - w * 0.16, top - 22, x, top - 84); c.quadraticCurveTo(x + w * 0.16, top - 22, x + w / 2 + 14, top + 5); c.fill();
+      c.fillStyle = b; c.beginPath(); c.moveTo(x - w / 6, top + 5); c.quadraticCurveTo(x - w * 0.05, top - 26, x, top - 84); c.quadraticCurveTo(x + w * 0.05, top - 26, x + w / 6, top + 5); c.fill();
+      c.fillStyle = b; c.beginPath(); c.moveTo(x, top - 122); c.quadraticCurveTo(x + 20, top - 126, x + 44, top - 108); c.quadraticCurveTo(x + 20, top - 104, x, top - 96); c.fill(); c.fillStyle = s.wood; c.fillRect(x - 2, top - 124, 4, 48);
+    };
+    for (let i = 0; i < 6; i++) tower(140 + i * 280, H * [0.36, 0.45, 0.39, 0.47, 0.34, 0.43][i], [132, 108, 122, 104, 130, 112][i], cloths[[0, 1, 2, 3, 0, 2][i]]);
+    // The lower stands run between them.
+    const top = foot - 74; c.fillStyle = s.wood; c.fillRect(0, top + 6, TILE, 90); people(0, top + 6, TILE, 17, 7.5); people(0, top + 22, TILE, 17, 7.5);
+    for (let i = 0; i < 24; i++) { const [a, b] = cloths[Math.floor(i / 6) % 4], x = i * 70; c.fillStyle = i % 2 ? b : a; c.fillRect(x, top + 30, 70.5, 60); c.fillStyle = i % 2 ? a : b; c.beginPath(); c.moveTo(x + 22, top + 38); c.lineTo(x + 48, top + 38); c.lineTo(x + 35, top + 66); c.fill(); }
+    c.fillStyle = s.wood; c.fillRect(0, top + 26, TILE, 6);
     // They stand in the distance, so the air takes some of their color.
-    c.globalCompositeOperation = 'source-atop'; c.globalAlpha = s.night ? 0.5 : 0.36; c.fillStyle = s.night ? '#21142f' : '#f3c077'; c.fillRect(0, 0, TILE, H);
+    c.globalCompositeOperation = 'source-atop'; c.globalAlpha = s.night ? 0.44 : 0.3; c.fillStyle = s.night ? '#21142f' : '#f3c077'; c.fillRect(0, 0, TILE, H);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    if (s.night) for (let x = 70; x < TILE; x += 140) { const g = c.createRadialGradient(x, top + 20, 1, x, top + 20, 46); g.addColorStop(0, 'rgb(255 214 130 / 0.75)'); g.addColorStop(1, 'rgb(255 170 70 / 0)'); c.fillStyle = g; c.fillRect(x - 46, top - 26, 92, 92); disc(c, x, top + 20, 4, '#fff0c4'); }
+  });
+  // Mown grass, with a ring of sand under the goals.
+  const pitch = layer(TILE, H * 0.32, k, (c) => {
+    const h = H * 0.32; c.fillStyle = s.grass; c.fillRect(0, 0, TILE, h); c.fillStyle = 'rgb(255 244 190 / 0.09)'; for (let x = 0; x < TILE; x += 168) { c.beginPath(); c.moveTo(x + 30, 0); c.lineTo(x + 114, 0); c.lineTo(x + 84, h); c.lineTo(x, h); c.fill(); }
+    c.fillStyle = 'rgb(232 205 150 / 0.4)'; c.beginPath(); c.ellipse(TILE / 2, 52, 330, 20, 0, 0, TAU); c.fill(); c.strokeStyle = 'rgb(255 248 226 / 0.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 16); c.lineTo(TILE, 16); c.stroke();
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgb(10 8 20 / 0.42)'); g.addColorStop(0.16, 'rgb(10 8 20 / 0.05)'); g.addColorStop(1, 'rgb(10 8 20 / 0.5)'); c.fillStyle = g; c.fillRect(0, 0, TILE, h);
   });
   const rowH = 90;
   const rows = [0, 1, 2].map((n) => layer(TILE, rowH, k, (c) => {
@@ -81,7 +99,7 @@ export function paintScene(W: number, H: number, k: number, s: Sky): Scene {
     for (let x = 0; x < TILE; x += 120) { c.fillStyle = '#e0ac3f'; c.beginPath(); c.moveTo(x + 6, 9); c.lineTo(x + 114, 9); c.lineTo(x + 60, 66); c.fill(); c.fillStyle = '#7c1219'; c.beginPath(); c.moveTo(x + 24, 15); c.lineTo(x + 96, 15); c.lineTo(x + 60, 53); c.fill(); }
     c.fillStyle = '#8a5530'; c.fillRect(0, 0, TILE, 9);
   });
-  return { sky, castle, towers, rows, rail };
+  return { sky, castle, towers, pitch, rows, rail };
 }
 
 /** The rider's still parts. The head is drawn larger than life and scaled down. */
@@ -114,13 +132,47 @@ const chalk = () => grain ??= layer(180, 180, 1, (c) => {
   c.lineWidth = 1; for (let i = 0; i < 260; i++) { const x = r() * 200 - 10, y = r() * 200 - 10, l = 6 + r() * 16; c.strokeStyle = r() > 0.45 ? `rgb(255 236 200 / ${0.05 + r() * 0.12})` : `rgb(30 10 30 / ${0.05 + r() * 0.12})`; c.beginPath(); c.moveTo(x, y); c.lineTo(x + l, y - l * 0.7); c.stroke(); }
 });
 
-function paintRider(c: Ctx, turn: number, reach: number) {
+/** Everyone else in the match: whose side, what they do and how they look. */
+export interface Kit { team: 'scarlet' | 'emerald'; role: 'chase' | 'beat' | 'keep' | 'seek'; skin: [string, string, string]; hair: [string, string]; cut: 'short' | 'tail' | 'braids' | 'cap' }
+const EMERALD: Record<string, string> = {'#4a0810': '#06301d', '#f3c65a': '#e4eae6', '#a8701c': '#7d8a84', '#e0353a': '#2f9a5f', '#b3161f': '#14703f', '#6b0c15': '#073a22', 'rgb(66 4 14 / 0.5)': 'rgb(2 34 20 / 0.55)', 'rgb(255 132 108 / 0.34)': 'rgb(150 236 184 / 0.32)', '#df3339': '#2f9a5f', '#a5131d': '#12663a', '#670b14': '#073a22', 'rgb(56 3 12 / 0.4)': 'rgb(2 30 18 / 0.42)', '#d9a13a': '#cdd6d1', '#d92f36': '#2b9159', '#7a0e18': '#09492b', '#e2a938': '#cdd6d1', '#750d17': '#084226', '#c9222b': '#1c8049', '#eeb845': '#dfe6e2', 'rgb(255 140 112 / 0.5)': 'rgb(160 240 190 / 0.45)'};
+const PALE: Kit['skin'] = ['#ffe2c4', '#f0c19b', '#c98a68'], TAN: Kit['skin'] = ['#e3ac7e', '#c98a5b', '#965a38'], DEEP: Kit['skin'] = ['#a86d47', '#84502f', '#57301c'];
+export const kits = {
+  ada: { team: 'scarlet', role: 'chase', skin: DEEP, hair: ['#1d1420', '#4d4058'], cut: 'braids' },
+  bo: { team: 'scarlet', role: 'chase', skin: PALE, hair: ['#7a4119', '#c07a35'], cut: 'tail' },
+  cy: { team: 'scarlet', role: 'beat', skin: TAN, hair: ['#2a1710', '#5f3b26'], cut: 'short' },
+  dex: { team: 'emerald', role: 'keep', skin: PALE, hair: ['#5a3315', '#9a6432'], cut: 'cap' },
+  ezra: { team: 'emerald', role: 'beat', skin: DEEP, hair: ['#5a3315', '#9a6432'], cut: 'cap' },
+  fay: { team: 'emerald', role: 'seek', skin: TAN, hair: ['#1a1620', '#4a4560'], cut: 'tail' },
+  gus: { team: 'emerald', role: 'chase', skin: PALE, hair: ['#a87a30', '#e0ba6a'], cut: 'short' },
+} satisfies Record<string, Kit>;
+const CAP = at('M38-20C42-44 34-68 6-71C-26-74-46-54-43-22C-42-8-38 6-29 13L-22-9C-19-22-10-31 2-35C15-39 28-36 38-20Z');
+
+function paintOther(c: Ctx, turn: number, { skin, hair, cut }: Kit) {
+  const f = (p: number, a: number) => Math.sin(turn + p) * a;
+  c.save(); c.translate(58, -89); c.rotate(-0.03 + f(0.4, 0.012)); c.scale(0.68, 0.68);
+  if (cut === 'tail') { c.fillStyle = hair[0]; c.beginPath(); c.moveTo(-34, -46); c.bezierCurveTo(-60, -58 + f(1, 4), -84, -44 + f(2, 7), -112, -34 + f(3, 11)); c.bezierCurveTo(-90, -26 + f(2.6, 8), -64, -14 + f(2, 6), -36, -26); c.fill(); line(c, [-44, -42, -70, -40 + f(2, 5), -92, -34 + f(3, 8)], 4, hair[1]); }
+  if (cut === 'braids') for (const y of [-30, -8]) for (let i = 0; i < 6; i++) { disc(c, -36 - i * 11, y + f(1 + i * 0.4, i * 1.7), 9.5 - i * 0.7, hair[0]); disc(c, -37 - i * 11, y - 2 + f(1 + i * 0.4, i * 1.7), 2.6, i === 5 ? '#e0ac3f' : hair[1]); }
+  c.fillStyle = skin[2]; c.fill(art.neck);
+  const g = c.createLinearGradient(36, -40, -26, 40); skin.forEach((s, i) => g.addColorStop(i / 2, s)); c.fillStyle = g; c.fill(art.face);
+  c.fillStyle = 'rgb(90 30 30 / 0.2)'; c.fill(art.jaw); c.fillStyle = 'rgb(90 34 26 / 0.42)'; c.fill(art.nose);
+  c.strokeStyle = 'rgb(84 26 26 / 0.85)'; c.lineWidth = 2.4; c.stroke(art.mouth);
+  for (const [x, w] of [[4, 1], [30, 0.72]]) { c.save(); c.translate(x, 0); c.scale(w, 1); c.fillStyle = '#fffdf4'; c.beginPath(); c.ellipse(0, 0, 8.6, 5.6, -0.1, 0, TAU); c.fill(); disc(c, 2.4, -0.4, 4.6, '#3a2115'); disc(c, 4, -2, 1.4, '#fff'); c.strokeStyle = '#1b1016'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-9.6, 1); c.quadraticCurveTo(0, -10, 10, -2); c.stroke(); c.restore(); }
+  line(c, [-11, -14, 0, -19, 11, -15], 3.6, hair[0]); line(c, [25, -16, 32, -19, 38, -17], 3.2, hair[0]);
+  c.fillStyle = skin[1]; c.fill(art.ear); c.strokeStyle = skin[2]; c.lineWidth = 1.7; c.stroke(art.ear);
+  if (cut === 'cap') { // A leather flying cap, strapped under the chin
+    line(c, [-27, 4, -14, 34, 6, 52], 4.4, '#4a2812'); c.fillStyle = '#6b3a1b'; c.fill(CAP); line(c, [-40, -18, -20, -40, 8, -48, 34, -36], 3.2, '#a5693a'); line(c, [-12, -70, -16, -30], 2.4, '#3c1d0c'); c.fillStyle = '#5a2f15'; c.beginPath(); c.ellipse(-29, 1, 11, 16, 0.1, 0, TAU); c.fill();
+  } else { c.fillStyle = hair[0]; c.fill(CAP); for (const [x, y, u, v] of [[-30, -10, -36, -38], [-22, -26, -16, -58], [-4, -42, 10, -62], [16, -44, 26, -56]]) line(c, [x, y, (x + u) / 2 - 4, (y + v) / 2, u, v], 3.4, hair[1]); }
+  c.restore();
+}
+
+function paintRider(c: Ctx, turn: number, reach: number, kit?: Kit) {
+  const q = (color: string) => (kit?.team === 'emerald' && EMERALD[color]) || color;
   const f = (p: number, a: number) => Math.sin(turn + p) * a;
   const ink = (d: Path2D, color: string, width: number) => { c.strokeStyle = color; c.lineWidth = width; c.stroke(d); };
   const wash = (x0: number, y0: number, x1: number, y1: number, ...stops: string[]) => { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; };
   c.lineCap = c.lineJoin = 'round';
   // Far arm and far leg
-  line(c, [26, -46, 42, -22, 62, -7], 10, '#4a0810'); disc(c, 65, -6, 6, '#3a1d10');
+  line(c, [26, -46, 42, -22, 62, -7], 10, q('#4a0810')); disc(c, 65, -6, 6, '#3a1d10');
   line(c, [-8, -4, 28, 3, 2, 19], 10, '#a3916f'); line(c, [6, 17, -20, 25, -33, 21], 10, '#26120a');
   // Scarlet robes, a size too big, with a gold lining
   const robe = (drop: number, color: string | CanvasGradient) => {
@@ -129,11 +181,11 @@ function paintRider(c: Ctx, turn: number, reach: number) {
     c.bezierCurveTo(-140, -52 + drop * 0.6 + f(3.7, 12), -144, -42 + drop + f(3.8, 12), -128, -35 + drop + f(3.7, 13)); c.bezierCurveTo(-134, -28 + drop + f(3.6, 11), -124, -20 + drop + f(3.4, 11), -110, -18 + drop + f(3.2, 12));
     c.bezierCurveTo(-86, -28 + drop + f(2.4, 9), -56, -10 + drop * 0.6 + f(1.4, 5), -18, -3); c.fill();
   };
-  robe(15, wash(-140, 0, -20, 0, '#f3c65a', '#a8701c')); robe(9, '#4a0810'); robe(0, wash(-60, -72, -70, -8, '#e0353a', '#b3161f', '#6b0c15'));
+  robe(15, wash(-140, 0, -20, 0, q('#f3c65a'), q('#a8701c'))); robe(9, q('#4a0810')); robe(0, wash(-60, -72, -70, -8, q('#e0353a'), q('#b3161f'), q('#6b0c15')));
   // Folds: a shadow with a lit ridge above it
   for (const [y, p, w, reachBack] of [[-54, 0, 5, 118], [-40, 0.7, 7, 126], [-25, 1.3, 5, 104]]) {
     const fold = (dy: number) => { c.beginPath(); c.moveTo(-6, y + dy); c.bezierCurveTo(-40, y - 6 + dy + f(1 + p, 4), -68, y + 3 + dy + f(2 + p, 8), -reachBack, y - 2 + dy + f(3 + p, 12)); };
-    fold(0); c.strokeStyle = 'rgb(66 4 14 / 0.5)'; c.lineWidth = w; c.stroke(); fold(-w * 0.8); c.strokeStyle = 'rgb(255 132 108 / 0.34)'; c.lineWidth = w * 0.42; c.stroke();
+    fold(0); c.strokeStyle = q('rgb(66 4 14 / 0.5)'); c.lineWidth = w; c.stroke(); fold(-w * 0.8); c.strokeStyle = q('rgb(255 132 108 / 0.34)'); c.lineWidth = w * 0.42; c.stroke();
   }
   // The broom: polished mahogany and neat, straight twigs
   c.fillStyle = wash(0, -8, 0, 32, '#d9a75c', '#a56f33', '#5f3a16'); c.beginPath(); c.moveTo(-58, 5); c.bezierCurveTo(-82, -9, -116, -7, -168, 9 + f(0, 2)); c.lineTo(-154, 12); c.lineTo(-172, 17 + f(1, 2)); c.lineTo(-154, 20); c.lineTo(-164, 27 + f(2, 2)); c.bezierCurveTo(-116, 33, -82, 29, -58, 15); c.fill();
@@ -144,8 +196,9 @@ function paintRider(c: Ctx, turn: number, reach: number) {
   line(c, [-15, -5, 25, 8], 14, '#e8d9b6'); line(c, [25, 9, -8, 27], 10.5, '#e8d9b6'); line(c, [-13, 0, 16, 9], 3, '#b7a27a'); disc(c, 27, 9, 9, '#6b3a1b'); disc(c, 29, 6.5, 5, '#a5693a'); line(c, [20, 3, 21, 17], 2.4, '#3c1d0c');
   line(c, [6, 20, -20, 31], 12.5, '#3f1e0e'); line(c, [-20, 31, -39, 23], 10.5, '#3f1e0e'); line(c, [4, 17, -18, 27], 2.6, '#8b5530'); line(c, [-22, 27, -36, 21], 2.2, '#8b5530'); line(c, [6, 13, 10, 25], 3.4, '#6b3a1b');
   // Body
-  c.fillStyle = wash(10, -60, -6, 4, '#df3339', '#a5131d', '#670b14'); c.fill(art.torso); c.fillStyle = 'rgb(56 3 12 / 0.4)'; c.fill(art.shade); ink(art.sash, '#3f1e0e', 6); ink(art.sash, '#d9a13a', 1.8);
+  c.fillStyle = wash(10, -60, -6, 4, q('#df3339'), q('#a5131d'), q('#670b14')); c.fill(art.torso); c.fillStyle = q('rgb(56 3 12 / 0.4)'); c.fill(art.shade); ink(art.sash, '#3f1e0e', 6); ink(art.sash, q('#d9a13a'), 1.8);
 
+  if (kit) paintOther(c, turn, kit); else {
   // The head: a thin face, turned a little toward us
   c.save(); c.translate(58, -89); c.rotate(-0.03 + f(0.4, 0.012)); c.scale(0.72, 0.72);
   const blown = (x: number, y: number) => { const w = Math.max(0, (-x - 18) / 34); return [x - w * 2, y + Math.sin(turn + x * 0.08 + y * 0.05) * 3.2 * w]; };
@@ -183,16 +236,19 @@ function paintRider(c: Ctx, turn: number, reach: number) {
     sliver(0.05, 0.26, 0.02, 0.96, '#26263a'); sliver(0.2, 0.25, 0.14, 0.94, i < 5 || i > 10 ? '#5b618e' : '#393b58'); sliver(0.1, -0.08, 0.0, 0.92, '#07060b');
   }
   c.restore();
+  }
 
   // Hood, then the near arm: a loose sleeve, a thin wrist, a leather guard and a glove
-  c.fillStyle = wash(20, -70, 40, -42, '#d92f36', '#7a0e18'); c.fill(art.hood); c.fillStyle = '#e2a938'; c.fill(art.hoodIn);
+  c.fillStyle = wash(20, -70, 40, -42, q('#d92f36'), q('#7a0e18')); c.fill(art.hood); c.fillStyle = q('#e2a938'); c.fill(art.hoodIn);
   const ex = 45 + reach * 22, ey = -18 - reach * 26, hx = 78 + reach * 42, hy = -8 - reach * 42, gx = (n: number) => ex + (hx - ex) * n, gy = (n: number) => ey + (hy - ey) * n;
   line(c, [gx(0.3), gy(0.3), gx(0.9), gy(0.9)], 8.5, '#6b3a1b'); line(c, [gx(0.45), gy(0.45) - 2, gx(0.85), gy(0.85) - 2], 2, '#b27a45');
-  line(c, [19, -45, ex, ey], 16, '#750d17'); line(c, [20, -47, ex, ey - 2], 13, '#c9222b');
-  const nx = -(hy - ey) * 0.26, ny = (hx - ex) * 0.26; c.fillStyle = wash(ex, ey - 10, ex, ey + 14, '#d92f36', '#7a0e18'); c.beginPath(); c.moveTo(ex - 4 - nx * 0.7, ey - 1 - ny * 0.7); c.lineTo(gx(0.52) - nx, gy(0.52) - ny); c.lineTo(gx(0.42) + nx * 1.5, gy(0.42) + ny * 1.5 + f(1, 1.5)); c.lineTo(ex - 5 + nx * 0.6, ey + ny * 0.9); c.fill();
-  line(c, [gx(0.52) - nx, gy(0.52) - ny, gx(0.42) + nx * 1.5, gy(0.42) + ny * 1.5 + f(1, 1.5)], 3, '#eeb845'); line(c, [22, -51, ex - 2, ey - 6], 2.4, 'rgb(255 140 112 / 0.5)');
+  line(c, [19, -45, ex, ey], 16, q('#750d17')); line(c, [20, -47, ex, ey - 2], 13, q('#c9222b'));
+  const nx = -(hy - ey) * 0.26, ny = (hx - ex) * 0.26; c.fillStyle = wash(ex, ey - 10, ex, ey + 14, q('#d92f36'), q('#7a0e18')); c.beginPath(); c.moveTo(ex - 4 - nx * 0.7, ey - 1 - ny * 0.7); c.lineTo(gx(0.52) - nx, gy(0.52) - ny); c.lineTo(gx(0.42) + nx * 1.5, gy(0.42) + ny * 1.5 + f(1, 1.5)); c.lineTo(ex - 5 + nx * 0.6, ey + ny * 0.9); c.fill();
+  line(c, [gx(0.52) - nx, gy(0.52) - ny, gx(0.42) + nx * 1.5, gy(0.42) + ny * 1.5 + f(1, 1.5)], 3, q('#eeb845')); line(c, [22, -51, ex - 2, ey - 6], 2.4, q('rgb(255 140 112 / 0.5)'));
   disc(c, hx, hy, 6.8, '#4b2512');
   if (reach > 0.3) for (const a of [-0.95, -0.45, 0.05, 0.6]) line(c, [hx + 2, hy, hx + Math.cos(a) * 14, hy + Math.sin(a) * 14], 3.8, '#4b2512'); else { line(c, [hx - 3, hy + 4, hx + 5, hy + 4], 5, '#4b2512'); line(c, [hx - 3, hy - 3, hx + 3, hy - 4], 1.8, '#9a6236'); }
+  if (kit?.role === 'beat') { line(c, [hx - 6, hy + 8, hx + 20, hy - 46], 9, '#4a2510'); line(c, [hx + 6, hy - 18, hx + 21, hy - 50], 15, '#7a4522'); line(c, [hx + 4, hy - 20, hx + 17, hy - 48], 3, '#c08a55'); disc(c, hx, hy, 7.5, '#4b2512'); }
+  if (kit?.role === 'keep') disc(c, hx + 5, hy, 11, '#5d3218');
 }
 
 /**
@@ -200,14 +256,12 @@ function paintRider(c: Ctx, turn: number, reach: number) {
  * Each pose is painted once like a pastel drawing, with light, shadow and grain, and then reused.
  */
 const POSES = 12, L = -180, T = -178, WIDE = 340, HIGH = 226;
-let painted = new Map<number, HTMLCanvasElement>(), paintedAt = 0;
-export function rider(c: Ctx, t: number, reach: number, size: number) {
-  const px = Math.min(Math.ceil(size * 4) / 4, 3); if (px !== paintedAt) { painted = new Map(); paintedAt = px; }
-  const pose = Math.floor((((t * 9) / TAU) % 1) * POSES), arm = Math.round(Math.min(Math.max(reach, 0), 1) * 4), key = arm * POSES + pose;
-  let sheet = painted.get(key);
+let painted = new Map<string, HTMLCanvasElement>(), paintedAt = 0;
+function sprite(name: string, px: number, pose: number, poses: number, reach: number, kit?: Kit) {
+  const key = `${name}${pose}`; let sheet = painted.get(key);
   if (!sheet) {
     sheet = layer(WIDE, HIGH, px, (s) => {
-      s.translate(-L, -T); paintRider(s, (pose / POSES) * TAU, arm / 4);
+      s.translate(-L, -T); paintRider(s, (pose / poses) * TAU, reach, kit);
       s.globalCompositeOperation = 'source-atop';
       const lit = s.createLinearGradient(110, -170, -90, 40); lit.addColorStop(0, 'rgb(255 226 150 / 0.24)'); lit.addColorStop(0.42, 'rgb(255 226 150 / 0)'); lit.addColorStop(1, 'rgb(22 10 52 / 0.34)'); s.fillStyle = lit; s.fillRect(L, T, WIDE, HIGH);
       // Grain, kept faint on the face
@@ -216,7 +270,32 @@ export function rider(c: Ctx, t: number, reach: number, size: number) {
     });
     painted.set(key, sheet);
   }
-  c.drawImage(sheet, L, T, WIDE, HIGH);
+  return sheet;
+}
+const beat = (t: number, n: number) => Math.floor((((t * 9) / TAU) % 1) * n);
+export function rider(c: Ctx, t: number, reach: number, size: number) {
+  const px = Math.min(Math.ceil(size * 4) / 4, 3); if (px > paintedAt) { painted = new Map(); paintedAt = px; }
+  const arm = Math.round(Math.min(Math.max(reach, 0), 1) * 4);
+  c.drawImage(sprite(`me${arm}-`, paintedAt, beat(t, POSES), POSES, arm / 4), L, T, WIDE, HIGH);
+}
+const ARM = { chase: 0.55, beat: 0.75, keep: 1, seek: 0.8 };
+/** Paints one more pose ahead of time, so nothing has to be painted in the middle of a match. */
+let ahead = 0;
+export function warm() {
+  if (!paintedAt) return; const names = Object.keys(kits) as (keyof typeof kits)[], n = ahead++ % (names.length * 6 + POSES * 5), i = n - names.length * 6;
+  if (i < 0) { const who = names[Math.floor(n / 6)], kit: Kit = kits[who]; sprite(who, Math.min(Math.max(paintedAt, 1), 2), n % 6, 6, ARM[kit.role], kit); } else sprite(`me${Math.floor(i / POSES)}-`, paintedAt, i % POSES, POSES, Math.floor(i / POSES) / 4);
+}
+/** Anyone else, facing right (1) or left (-1). */
+export function flyer(c: Ctx, who: keyof typeof kits, x: number, y: number, scale: number, facing: 1 | -1, t: number, tilt = 0) {
+  const kit: Kit = kits[who], px = Math.min(Math.max(paintedAt, 1), 2);
+  c.save(); c.translate(x, y); c.scale(scale * facing, scale); c.rotate(tilt);
+  c.drawImage(sprite(who, px, beat(t + who.length, 6), 6, ARM[kit.role], kit), L, T, WIDE, HIGH); c.restore();
+}
+/** The scarlet leather ball. */
+export function redBall(c: Ctx, x: number, y: number, r: number, spin: number) {
+  c.save(); c.translate(x, y); const g = c.createRadialGradient(-r * 0.4, -r * 0.45, 1, 0, 0, r); g.addColorStop(0, '#ff8f78'); g.addColorStop(0.4, '#c9222b'); g.addColorStop(1, '#5c0912');
+  disc(c, 0, 0, r + 2.2, '#2a0608'); disc(c, 0, 0, r, g); c.rotate(spin); c.strokeStyle = 'rgb(58 6 12 / 0.75)'; c.lineWidth = 2.2;
+  for (const a of [0.3, 2.4, 4.5]) { c.beginPath(); c.arc(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15, r * 0.8, a + Math.PI - 0.95, a + Math.PI + 0.95); c.stroke(); } c.restore();
 }
 export function hoop(c: Ctx, x: number, y: number, r: number, H: number, near: boolean, lit: number) {
   if (!near) { c.fillStyle = '#8f641a'; c.fillRect(x - 5, y + r, 10, H - y); c.fillStyle = '#e0ac3f'; c.fillRect(x - 5, y + r, 4, H - y); }
