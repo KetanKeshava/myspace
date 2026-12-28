@@ -6,6 +6,7 @@ import display from '@fontsource/im-fell-double-pica/files/im-fell-double-pica-l
 import font from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
 import '../styles/site.css';
 import Map from '../components/Map.astro';
+import Flutter from '../components/Flutter.astro';
 import { links } from '../data/site';
 interface Props { title: string; description: string; path?: string; image?: string }
 const { title, description, path = '', image = 'og.png' } = Astro.props;
@@ -45,6 +46,7 @@ const person = {
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <Map />
+    {path !== 'match/' && <Flutter />}
     <script>import '../scripts/main';</script>
   </body>
 </html>

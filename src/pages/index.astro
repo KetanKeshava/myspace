@@ -7,7 +7,6 @@ import Art from '../components/Art.astro';
 import Career from '../components/Career.astro';
 import Candles from '../components/Candles.astro';
 import Emblem from '../components/Emblem.astro';
-import Flutter from '../components/Flutter.astro';
 import Hourglass from '../components/Hourglass.astro';
 import Letters from '../components/Letters.astro';
 import Seal from '../components/Seal.astro';
@@ -59,7 +58,6 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
         <p class="actions"><button id="start" class="btn solid" type="button">Start reading</button><a class="btn" href={resume}>Résumé (PDF)</a><a class="btn" href={`${base}/match/`}>Play my game</a></p>
       </div>
     </section>
-    <Flutter />
 
     <section class="summary" id="summary" tabindex="-1" aria-labelledby="su-t">
       <div id="summary-text">
@@ -153,7 +151,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       </div>
     </section>
 
-    <section class="pitch" aria-labelledby="pi-t">
+    <section class="pitch" data-secret="pitch" aria-labelledby="pi-t">
       <img class="by-night" src={`${base}/img/match-night.webp`} width="1800" height="800" alt="" loading="lazy" /><img class="by-day" src={`${base}/img/match-day.webp`} width="1800" height="800" alt="" loading="lazy" />
       <div>
         <h2 id="pi-t">Fancy a match?</h2>
@@ -237,7 +235,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       <Letters />
     </section>
 
-    <section class="background" aria-labelledby="ce-t">
+    <section class="background" data-secret="certifications" aria-labelledby="ce-t">
       <div class="opener">
         <h2 id="ce-t">Five Databricks certifications</h2>
         <p class="links"><a href={links.credentials}>All verified credentials, including IEEE</a></p>

@@ -361,11 +361,22 @@ main > .pitch.pitch.pitch.pitch.pitch { position: relative; display: grid; align
 .pitch h2 { font-size: clamp(3rem, 7vw, 6.4rem); color: #f0bd45; }
 .pitch .btn { background: #f0bd45; border-color: #f0bd45; color: #35160f; } .pitch .btn:hover { background: #fff3da; border-color: #fff3da; }
 .pitch .actions { gap: 1rem; font-weight: 600; }
-.flutter { position: fixed; z-index: 15; left: 0; top: 0; width: 5.5rem; padding: 0.8rem; cursor: pointer; }
-.flutter[hidden] { display: none; }
-.flutter svg { overflow: visible; filter: drop-shadow(0 0 0.7rem rgb(240 189 69 / 0.8)); }
-.flutter path { transform-origin: 40px 20px; animation: flap 0.09s linear infinite alternate; } .flutter path + path { animation-name: flap-back; }
-@keyframes flap { from { rotate: 22deg; } to { rotate: -26deg; } } @keyframes flap-back { from { rotate: -22deg; } to { rotate: 26deg; } }
+.flutter { position: fixed; z-index: 15; left: -2.6rem; top: -1.6rem; width: 5.2rem; padding: 0.5rem 0.7rem; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+@media (min-width: 1121px) { .flutter { left: -3.1rem; top: -1.85rem; width: 6.2rem; } }
+.flutter[hidden], .flutter span[hidden], .secret[hidden] { display: none; }
+.flutter svg { overflow: visible; filter: drop-shadow(0 0 0.5rem rgb(240 189 69 / 0.75)); }
+.vane path:first-child { fill: #fff3cf; stroke: #a8761f; stroke-width: 1.1; stroke-linejoin: round; } .vane path + path { fill: none; stroke: #c9962f; stroke-width: 0.9; }
+.vane { transform-origin: 44px 23px; animation: flap 0.08s linear infinite alternate; } .vane.right { transform-origin: 52px 23px; animation-name: flap-back; }
+.still .vane, .still .vane.right { animation: none; transition: rotate 0.35s; rotate: -38deg; } .still .vane.right { rotate: 38deg; } .tired .vane { animation-duration: 0.26s; }
+@keyframes flap { from { rotate: 26deg; } to { rotate: -20deg; } } @keyframes flap-back { from { rotate: -26deg; } to { rotate: 20deg; } }
+.flutter span { position: absolute; top: 100%; left: 50%; translate: -50% 0; padding: 0.1rem 0.6rem 0.2rem; border-radius: 0.25rem; background: #35160f; color: #f0bd45; font-size: 1rem; font-weight: 640; white-space: nowrap; }
+.mote { position: fixed; z-index: 15; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #f0bd45; pointer-events: none; }
+.secret { position: fixed; z-index: 18; display: grid; gap: 0.6rem; width: min(21rem, calc(100vw - 1.75rem)); padding: 1.15rem 1.25rem 1.1rem; border: 1px solid #b98a3c; border-radius: 0.25rem; background: #fbf1d6; color: #35160f; --ink: #35160f; --bg: #fbf1d6; --mark: #8a1119; box-shadow: 0 1rem 2.4rem rgb(0 0 0 / 0.42); }
+.secret .told { padding-right: 1.8rem; font-size: 1.3rem; line-height: 1.22; font-weight: 620; letter-spacing: -0.015em; text-wrap: balance; } .secret .more { font-size: 1.0625rem; line-height: 1.4; } .secret .more:empty { display: none; }
+.secret .haul { display: flex; align-items: center; gap: 0.7rem; font-size: 1rem; } .secret .haul span { display: flex; gap: 0.25rem; } .haul i { width: 0.72rem; height: 0.72rem; border: 1.5px solid #97610f; border-radius: 50%; } .haul i.on { background: radial-gradient(circle at 35% 30%, #fff3c4, #f0bd45 40%, #a86f16); }
+.secret .shut { position: absolute; top: 0.35rem; right: 0.35rem; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 0.25rem; background: none; cursor: pointer; } .secret .shut:hover { background: #f0ddb0; }
+.oath.hush { margin-top: calc(-1 * clamp(1.5rem, 4vw, 3.4rem)); font: 540 1.0625rem/1.3 'Familjen Grotesk Variable', Arial, sans-serif; text-decoration: underline; text-underline-offset: 0.22em; }
+.secret .actions[hidden], .hush[hidden] { display: none; } .secret .btn { min-height: 2.75rem; padding: 0 1rem; }
 
 /* Contact closes every page */
 .contact { margin-top: var(--gap); padding: clamp(2.5rem, 6vw, 5.5rem) var(--pad) 1.6rem; background: #f0bd45; color: #35160f; --ink: #35160f; --bg: #f0bd45; --mark: #35160f; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 6vw, 6rem); align-items: end; }
@@ -588,6 +599,7 @@ main > .pitch.pitch.pitch.pitch.pitch { position: relative; display: grid; align
 [data-theme='light'] { --page: #f5ead0; --page-ink: #35160f; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .secret { animation: unroll 0.32s cubic-bezier(0.2, 0.8, 0.3, 1); } @keyframes unroll { from { opacity: 0; scale: 0.86; } }
   html { scroll-behavior: smooth; }
   @view-transition { navigation: auto; }
   ::view-transition-group(*) { animation-duration: 0.38s; }

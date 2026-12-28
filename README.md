@@ -27,6 +27,8 @@ npm run dev
 - `src/components/Candles.astro` hangs the candles in the opening.
 - `src/components/Map.astro` is the map of the site. Open it from the footer, or type "I solemnly swear" on any page.
 - `src/pages/match.astro` is The Seeker's Match, a game drawn on a canvas. `src/scripts/match.ts` holds the rules, `match-art.ts` the drawings, `match-sound.ts` the sounds and `match-owl.ts` the scorecard and message. The facts on the banners are in `src/data/match.ts`.
+- A golden ball lives on every page (`src/scripts/flutter.ts`). What it says when caught is in `src/data/secrets.ts`.
+- The music is played live by the browser (`src/scripts/match-music.ts`): an original waltz, and Grieg's "In the Hall of the Mountain King" for the chase.
 - `src/scripts/main.ts` runs the theme switch, the reading-time picker and the live pull request status.
 - `src/styles/site.css` has both color themes and the project colors at the top.
 

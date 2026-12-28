@@ -29,7 +29,7 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
         <h1>The Seeker’s Match</h1>
         <p class="lede">Fly the hoops, dodge the iron balls, catch the golden one. It takes about two minutes, and the crowd will tell you about me.</p>
         <p class="dare" id="dare" hidden></p>
-        <p class="actions"><button class="btn gold" id="play" type="button">Take off</button><button class="btn" type="button" data-sound aria-pressed="false">Sound <span data-word>off</span></button></p>
+        <p class="actions"><button class="btn gold" id="play" type="button">Take off</button><button class="btn" id="play-loud" type="button">Take off with music</button></p>
         <p class="how"><span class="for-mouse">Move your mouse to fly, or use the arrow keys.</span><span class="for-touch">Drag your finger anywhere to fly.</span></p>
       </div>
 
@@ -81,7 +81,7 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
       <h2 id="sp-t">Rather not fly?</h2>
       <p class="lede">Here’s some of what the crowd is holding up.</p>
       <ul>{facts.map(([n, t, href]) => <li><a href={`${base}/${href}`}><strong>{n}</strong><span>{t}</span></a></li>)}</ul>
-      <p class="note">I made this game from scratch for this site. It’s a fan’s tribute, not affiliated with J.K. Rowling or Warner Bros.</p>
+      <p class="note">I made this game from scratch for this site. The waltz is my own; the chase is Grieg’s “In the Hall of the Mountain King”, played by your browser. It’s a fan’s tribute, not affiliated with J.K. Rowling or Warner Bros.</p>
     </section>
     <Footer />
   </main>

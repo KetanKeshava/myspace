@@ -68,7 +68,7 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => keys.delete(MOVES[e.code]));
 addEventListener('blur', () => { keys.clear(); if (g.state === 'play') pause(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && g.state === 'play') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && g.state === 'play') pause(); else if (g.state !== 'pause') sound.hush(document.hidden); });
 
 /* Screens */
 const screens = [...stage.querySelectorAll<HTMLElement>('[data-screen]')], live = $('#match-live');
@@ -83,12 +83,13 @@ function begin(round: number) {
   g.deck = [...banners[round]]; g.gold.on = false; keys.clear(); drag = null;
   if (!round) Object.assign(g, { score: 0, streak: 0, best: 0, hoops: 0, hits: 0, caught: 0 });
   g.p.spin = 0; g.aim = { x: W * (W < 900 ? 0.26 : 0.24), y: H * 0.4 };
-  stage.classList.add('full'); root.classList.add('in-match'); show(null); resize(); hud(true); sound.whistle();
+  stage.classList.add('full'); root.classList.add('in-match'); show(null); resize(); hud(true); sound.hush(false); sound.whistle(); sound.music((['hoops', 'iron', 'chase'] as const)[round]);
   say(TITLES[round].join('. '));
 }
-function pause() { g.state = 'pause'; show('pause'); }
-function resume() { g.state = 'play'; keys.clear(); last = performance.now(); show(null); }
+function pause() { g.state = 'pause'; show('pause'); sound.hush(true); }
+function resume() { sound.hush(false); g.state = 'play'; keys.clear(); last = performance.now(); show(null); }
 function leave() {
+  sound.hush(false); sound.music('waltz');
   g.state = 'title'; g.rings = []; g.irons = []; g.cloth = null; g.gold.on = false; g.notes = [];
   stage.classList.remove('full'); root.classList.remove('in-match'); show('title'); resize(); scrollTo(0, 0);
 }
@@ -114,7 +115,7 @@ function finishRound() {
     for (const card of stage.querySelectorAll<HTMLElement>('[data-card]')) card.hidden = card.dataset.card !== String(g.round);
     $('#next-round').textContent = ['Round two: mind the iron balls', 'Round three: catch the golden ball'][g.round];
     $('#card-score').textContent = `${g.score} points so far. Longest streak: ${g.best} ${g.best === 1 ? 'hoop' : 'hoops'}.`;
-    turn(false); show('card');
+    turn(false); show('card'); sound.music('waltz');
   } else {
     g.state = 'end';
     stage.dispatchEvent(new CustomEvent('match-end', { detail: { score: g.score, time: g.caught, streak: g.best, hoops: g.hoops } }));
@@ -122,6 +123,8 @@ function finishRound() {
   }
 }
 $('#play').addEventListener('click', () => begin(0));
+$('#play-loud').addEventListener('click', () => { if (!sound.on) document.querySelector<HTMLElement>('.hud-buttons [data-sound]')!.click(); begin(0); });
+sound.wait('waltz');
 $('#next-round').addEventListener('click', () => begin(g.round + 1));
 $('#resume').addEventListener('click', resume);
 $('#pause').addEventListener('click', pause);
