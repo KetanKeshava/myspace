@@ -40,10 +40,10 @@ function resize() {
   g.p.x *= W / old; g.aim.x *= W / old; if (g.state !== 'play') draw();
 }
 /** Where the rider flies behind the title: clear of the words when the screen is short. */
-const demo = () => (stage.clientHeight < 540 && W > 1000 ? 0.72 : 0.3);
+const demo = () => (W > 1000 ? 0.72 : 0.3);
 const floor = () => H * STAND - 80;
 /** On a phone the score sits above the action instead of beside it. */
-const ceiling = () => (W < 900 ? 190 : 110);
+const ceiling = () => (W < 900 ? 190 : 172);
 /** Narrow screens show less of what is coming, so everything flies slower there. */
 const pace = () => (W < 900 ? 0.7 : 1);
 const bounds = (a: { x: number; y: number }) => { a.x = clamp(a.x, W < 900 ? 138 : 160, W * 0.86); a.y = clamp(a.y, ceiling(), floor()); };
@@ -159,7 +159,7 @@ function step(dt: number) {
   g.time += dt; g.world += speed * dt; g.cheer = Math.max(g.cheer - dt * 0.6, 0); g.shake = Math.max(g.shake - dt * 2.5, 0);
   if (g.intro > 0) g.intro -= dt; else if (playing) g.clock += dt;
   // Flying
-  if (!playing) { const r = g.rings.find((o) => o.x > p.x - 10); aim.x = W * demo(); aim.y = r ? r.y + 24 : H * (W < 900 ? 0.25 : 0.36) + Math.sin(g.time) * (W < 900 ? 40 : 70); }
+  if (!playing) { const r = g.rings.find((o) => o.x > p.x - 10); aim.x = W * demo(); aim.y = r ? r.y + 24 : H * 0.24 + Math.sin(g.time) * 30; }
   if (keys.size) {
     const s = 900 * dt; aim.x += ((keys.has('r') ? 1 : 0) - (keys.has('l') ? 1 : 0)) * s; aim.y += ((keys.has('d') ? 1 : 0) - (keys.has('u') ? 1 : 0)) * s;
     // Keys steer from where the broom is, so letting go stops it soon after.
@@ -178,7 +178,7 @@ function step(dt: number) {
     g.nextRing -= dt;
     if (g.nextRing <= 0) {
       const r = [104, 90, 90][g.round], swing = [250, 300, 300][g.round];
-      g.lastY = clamp(g.lastY + rand(-swing, swing), ceiling() + (playing ? 80 : 40), playing || W > 900 ? H * STAND - 105 - r : H * 0.29);
+      g.lastY = clamp(g.lastY + rand(-swing, swing), ceiling() + (playing ? 80 : 40), playing ? H * STAND - 105 - r : H * (stage.clientHeight < 560 && W < 900 ? 0.24 : 0.29));
       g.rings.push({ x: W + 60, y: g.lastY, r, done: false, lit: 0 }); g.nextRing = [1.15, 1.25, 1.2][g.round] * rand(0.9, 1.2);
     }
   }
@@ -276,7 +276,7 @@ function draw() {
   row(1); row(2); if (H > 1000) row(3); strip(scene.rail, 0.32, H - 66, 80);
   for (const s of g.sparks) { c.globalAlpha = Math.min(s.life * 2, 1); disc(c, s.x, s.y, s.size, s.color); } c.globalAlpha = 1;
   if (g.gold.on) goldBall(c, g.gold.x, g.gold.y, t);
-  c.save(); c.translate(p.x, p.y + Math.sin(t * 3.4) * 5); c.rotate(p.tilt + (p.spin > 0 ? (p.spin / 0.9) ** 2 * -Math.PI * 2 : 0)); c.scale(W < 900 ? 0.88 : 1, W < 900 ? 0.88 : 1); rider(c, t, g.ending && g.round === 2 ? 1 : p.reach);
+  c.save(); c.translate(p.x, p.y + Math.sin(t * 3.4) * 5); c.rotate(p.tilt + (p.spin > 0 ? (p.spin / 0.9) ** 2 * -Math.PI * 2 : 0)); { const big = (W < 900 ? 1 : 1.14) * (g.state === 'title' && stage.clientHeight > 560 ? 1.22 : 1); c.scale(big, big); } rider(c, t, g.ending && g.round === 2 ? 1 : p.reach);
   if (g.ending && g.round === 2) goldBall(c, 122, -46, t, 0.8);
   c.restore();
   for (const o of g.rings) hoop(c, o.x, o.y, o.r, H, true, o.lit);

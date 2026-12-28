@@ -93,14 +93,23 @@ const art = {
   collar: at('M29-61C36-52 47-49 57-53'),
   handle: at('M-62 9C-20 13 20 9 58 0C82-6 98-13 124-14'),
   shine: at('M-54 7C-18 10 20 6 58-3C82-9 98-16 122-17'),
-  neck: at('M-27 12L-34 48C-18 60 0 58 12 48L14 36Z'),
-  face: at('M-31-34C-35-4-29 22-9 38C2 47 15 50 23 45C34 37 40 20 42 2C45-14 43-32 32-46L-20-48Z'),
-  cheek: at('M-31-14C-31 10-24 27-9 38C2 47 15 50 23 45C10 44-6 34-14 18C-19 8-21-4-20-16Z'),
-  ear: at('M-27-9C-37-14-43-4-38 7C-35 14-28 15-25 11Z'),
-  nose: at('M24 4C27 9 31 13 30 17C28 20 24 20 21 18'),
-  mouth: at('M6 30C13 35 23 34 29 28'),
-  scar: at('M19-41L13-32L19-32L14-23'),
+  neck: at('M-26 14L-32 50C-16 61 2 60 16 48L18 38Z'),
+  face: at('M-32-32C-35-8-32 15-21 31C-13 42-2 50 11 51C23 51 32 43 37 30C41 18 42 4 41-10C41-28 37-42 26-50L-20-50Z'),
+  cheek: at('M-32-20C-33 4-29 20-21 31C-13 42-2 50 11 51C17 51 22 49 26 46C12 47-2 40-11 28C-19 17-23 0-22-20Z'),
+  ear: at('M-25-5C-31-13-40-9-39 1C-38 10-34 18-28 17C-24 16-23 8-23 2Z'),
+  brow: at('M-15-14C-9-20 3-22.5 15-17.5C17-16 16-12.5 14-12.5C5-16-5-15.5-13-11.5C-15-11-16-12.5-15-14Z'),
+  browFar: at('M25-17C31-22 38-21 42-16C43-14 41-12.5 39.5-13.5C36-16 31-15.5 27-12.5C24-12 23.5-15 25-17Z'),
+  nose: at('M27 2C29 8 33 13 32 17C31 20 26 21 23 18'),
+  bridge: at('M23-8C21 2 20 10 21 17C24 21 30 21 32 17C33 13 29 8 27 2C25-2 25-6 26-9Z'),
+  mouth: at('M7 30C12 33 17 32.5 20 32C24 32.5 28 31 30 28'),
+  lip: at('M12 34.5C16 38 23 37.5 27 33.5C22 35 17 35.5 12 34.5Z'),
+  scar: at('M20-38L16.5-31.5L20.5-31L17-24.5'),
 };
+
+/** The hair: a start point, then curves. The further back a point is, the more the wind moves it. */
+const mop = [41, -22, 42, -32, 44, -46, 39, -57, 33, -71, 17, -79, 0, -79, -12, -81, -23, -78, -31, -72, -38, -74, -46, -71, -52, -65, -48, -64, -46, -62, -45, -59, -53, -57, -60, -51, -64, -42, -59, -43, -55, -42, -53, -39, -59, -32, -63, -23, -63, -13, -59, -16, -55, -17, -52, -16, -54, -6, -54, 5, -50, 15, -47, 11, -44, 9, -41, 9, -42, 17, -40, 25, -35, 31, -34, 22, -33, 12, -33, 2, -30, -4, -27, -2, -25, 11, -22, 2, -23, -8, -22, -16, -21, -21, -19, -19, -18, -12, -17, -20, -14, -28, -10, -33, -10, -27, -8, -21, -4, -16, -3, -25, 1, -33, 6, -38, 7, -31, 9, -26, 12, -22, 13, -30, 16, -38, 20, -43, 22, -40, 24, -36, 27, -30, 28, -35, 28, -39, 29, -43, 34, -39, 38, -32, 41, -22];
+/** Single locks, lighter where the light catches them. */
+const locks = [[24, -72, 6, -70, -6, -56, -12, -36], [8, -76, -14, -72, -28, -56, -30, -30], [-10, -76, -32, -68, -44, -50, -52, -34], [-30, -66, -44, -50, -46, -30, -54, -14], [24, -73, 16, -70, 2, -60, -6, -38], [28, -69, 22, -63, 16, -56, 13, -40], [31, -66, 36, -58, 38, -46, 38, -34], [-32, -42, -42, -26, -42, -8, -44, 6]];
 
 /** Someone on a broom, flying right. The middle of the body is 0,0. */
 export function rider(c: Ctx, t: number, reach: number) {
@@ -133,25 +142,28 @@ export function rider(c: Ctx, t: number, reach: number) {
   // Body
   c.fillStyle = red; c.fill(art.torso); c.fillStyle = 'rgb(60 5 10 / 0.36)'; c.fill(art.shade); ink(art.sash, '#54290f', 7); ink(art.sash, '#f0bd45', 2);
   // Head, turned a little toward us
-  c.save(); c.translate(60, -82); c.rotate(-0.06 + f(0.4, 0.015)); c.scale(0.6, 0.6);
-  c.fillStyle = '#d49a78'; c.fill(art.neck);
-  c.fillStyle = '#f2c6a4'; c.fill(art.face); c.fillStyle = '#dfa684'; c.fill(art.cheek); c.fillStyle = '#eebb98'; c.fill(art.ear); ink(at('M-34-3C-35 3-32 8-29 8'), '#c4835f', 2.2);
-  ink(art.nose, '#b8734f', 3); ink(art.mouth, '#8e3f35', 3.4);
-  for (const [x, w] of [[5, 1], [32, 0.8]]) {
-    c.save(); c.translate(x, -3); c.scale(w, 1);
-    disc(c, 0, 0, 13.5, 'rgb(255 255 255 / 0.4)'); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(1, 1, 8.6, 6.4, 0, 0, TAU); c.fill();
-    disc(c, 3.6, 0.6, 4.8, '#2f8f5b'); disc(c, 4.2, 0.6, 2.5, '#120b0a'); disc(c, 5.4, -1.2, 1.4, '#fff');
-    c.fillStyle = '#e6b08d'; c.beginPath(); c.moveTo(-9, -3); c.quadraticCurveTo(0, -13, 11, -4); c.lineTo(10, -8); c.lineTo(-8, -8); c.fill();
-    c.strokeStyle = '#1c1210'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-8.8, -2); c.quadraticCurveTo(1, -10.4, 10.6, -2.8); c.stroke();
-    c.lineWidth = 3.6; c.beginPath(); c.arc(0, 0, 14, 0, TAU); c.stroke(); c.restore();
+  c.save(); c.translate(62, -90); c.rotate(-0.04 + f(0.4, 0.012)); c.scale(0.7, 0.7);
+  const bend = (n: number[]) => { const out: number[] = []; for (let i = 0; i < n.length; i += 2) { const w = Math.max(0, (-n[i] - 24) / 30); out.push(n[i] - w * 2, n[i + 1] + Math.sin(t * 9 + n[i] * 0.09 + n[i + 1] * 0.05) * 3.4 * w); } return out; };
+  const curve = (n: number[]) => { const q = bend(n); c.beginPath(); c.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 6) c.bezierCurveTo(q[i], q[i + 1], q[i + 2], q[i + 3], q[i + 4], q[i + 5]); };
+  c.fillStyle = '#d9a688'; c.fill(art.neck);
+  c.fillStyle = '#f6d3ba'; c.fill(art.face); c.fillStyle = '#e6b597'; c.fill(art.cheek); c.fillStyle = 'rgb(226 128 104 / 0.13)'; c.beginPath(); c.ellipse(-2, 20, 11, 7, 0, 0, TAU); c.ellipse(35, 18, 5, 6, 0, 0, TAU); c.fill();
+  c.fillStyle = 'rgb(214 150 118 / 0.42)'; c.fill(art.bridge); ink(art.nose, '#b9775a', 2.2);
+  c.fillStyle = '#d98c7c'; c.fill(art.lip); ink(art.mouth, '#93493f', 2.4);
+  ink(art.scar, '#b5433a', 2.6);
+  // Blue eyes behind thin wire glasses
+  for (const [x, w] of [[3, 1], [33.5, 0.74]]) {
+    c.save(); c.translate(x, 0); c.scale(w, 1);
+    c.beginPath(); c.moveTo(-9, 1.5); c.bezierCurveTo(-5, -8, 6, -9.5, 10, 0.5); c.quadraticCurveTo(1, 8.6, -9, 1.5); c.fillStyle = '#fffdf8'; c.fill(); c.save(); c.clip();
+    disc(c, 2.4, -0.6, 5.7, '#2b5d8b'); disc(c, 2.4, 0.2, 4.4, '#5ea6d6'); disc(c, 2.6, -0.4, 2.6, '#0e0b0c'); disc(c, 4.4, -2.6, 1.5, '#fff'); c.restore();
+    c.strokeStyle = '#2a1a15'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-9.8, 1.4); c.bezierCurveTo(-5, -8.4, 6, -9.9, 10.8, 0.4); c.stroke(); c.strokeStyle = 'rgb(150 90 66 / 0.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-6, -7); c.quadraticCurveTo(1, -11.6, 8.6, -6.6); c.stroke();
+    c.fillStyle = 'rgb(255 255 255 / 0.13)'; c.beginPath(); c.arc(0, 0.5, 14.2, 0, TAU); c.fill(); c.strokeStyle = '#2b2422'; c.lineWidth = 2; c.stroke(); c.restore();
   }
-  line(c, [18, -6, 22, -6], 3.4, '#1c1210'); line(c, [-9, -5, -30, -7], 3.4, '#1c1210');
-  line(c, [-9, -21, 2, -23, 15, -18], 4.8, '#17100f'); line(c, [25, -18, 33, -23, 40, -22], 4.4, '#17100f');
-  ink(art.scar, '#b3392f', 3);
-  // Hair: never brushed, and now in the wind
-  const tuft = (pts: number[][], color: string) => { c.fillStyle = color; c.beginPath(); pts.forEach(([x, y, a = 0], i) => { const px = x - a * 6 + f(i * 0.8, a * 3), py = y + f(i * 0.8 + 1, a * 3); if (i) { const q = pts[i - 1]; c.quadraticCurveTo((px + q[0]) / 2 + (a ? 2 : -2), (py + q[1]) / 2 - 4, px, py); } else c.moveTo(px, py); }); c.fill(); };
-  tuft([[37, -34], [43, -45, 0.2], [39, -50], [38, -62, 0.4], [27, -63], [14, -73, 0.4], [6, -69], [-10, -76, 0.6], [-17, -69], [-36, -71, 0.8], [-37, -61], [-54, -57, 0.9], [-49, -47], [-64, -37, 1], [-53, -31], [-65, -17, 1], [-52, -13], [-62, 4, 1], [-48, 5], [-54, 20, 1], [-41, 19], [-42, 32, 0.7], [-30, 20], [-27, 6], [-22, 4], [-21, -12], [-18, -20], [-12, -16], [-10, -28], [1, -21], [3, -34], [11, -29], [15, -43], [26, -37], [28, -45]], '#17110f');
-  for (const [x, y, u, v] of [[18, -60, -4, -46], [4, -64, -26, -50], [-14, -63, -44, -42], [-22, -46, -50, -24], [-28, -28, -50, -4], [30, -56, 14, -44]]) { c.strokeStyle = '#43332f'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + u) / 2 - 2, (y + v) / 2 - 7, u + f(x, 1.5), v); c.stroke(); }
+  c.strokeStyle = '#26201f'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(17, -2); c.quadraticCurveTo(20, -5, 23.2, -2); c.moveTo(-11, -2); c.lineTo(-30, -4); c.stroke();
+  c.fillStyle = '#1f1512'; c.fill(art.brow); c.fill(art.browFar);
+  curve(mop); c.fillStyle = '#1d1412'; c.fill();
+  c.lineWidth = 2; for (const [i, n] of locks.entries()) { c.strokeStyle = i % 3 ? '#3d2c25' : '#33241f'; curve(n); c.stroke(); }
+  c.fillStyle = '#efc3a5'; c.fill(art.ear); c.strokeStyle = '#c58c6d'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-34, -3); c.quadraticCurveTo(-36, 5, -29, 11); c.stroke();
+  c.fillStyle = '#1d1412'; c.beginPath(); c.moveTo(-22, -22); c.quadraticCurveTo(-42, -20, -44, -4); c.quadraticCurveTo(-34, -9, -28, -3); c.quadraticCurveTo(-25, 2, -23, 9); c.quadraticCurveTo(-19, -6, -22, -22); c.fill();
   c.restore();
   // Collar, then the near arm: wide sleeve, gold cuff, leather guard and glove
   ink(art.collar, '#8a141c', 12); ink(at('M30-56C37-47 47-44 57-48'), '#f0bd45', 3.4);
