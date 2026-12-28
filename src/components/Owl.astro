@@ -1,0 +1,32 @@
+---
+import '../styles/owl.css';
+import OwlBird from './OwlBird.astro';
+---
+<button class="ask-owl" id="ask-owl" type="button" aria-haspopup="dialog" aria-controls="owl-chat" aria-expanded="false" hidden>
+  <OwlBird /><span>Ask the Owl</span>
+</button>
+<dialog class="owl-chat" id="owl-chat" aria-labelledby="owl-title">
+  <header>
+    <OwlBird />
+    <div><h2 id="owl-title">Ask the Owl</h2><p>Knows all about Ketan. Refuses everything else.</p></div>
+    <button type="button" class="shut" aria-label="Close the chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+  </header>
+  <div class="log" role="log" aria-label="Chat with the owl" tabindex="0"></div>
+  <form class="ask">
+    <label class="sr" for="owl-q">Your question about Ketan</label>
+    <textarea id="owl-q" rows="1" maxlength="6000" enterkeyhint="send" placeholder="Ask about Ketan" autocomplete="off"></textarea>
+    <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
+  </form>
+  <template id="owl-form">
+    <form class="send-resume">
+      <label>Your name<input name="name" autocomplete="name" maxlength="60" required /></label>
+      <label>Your email<input name="email" type="email" autocomplete="email" maxlength="120" required /></label>
+      <label class="sr" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <div class="check"></div>
+      <button type="submit">Email me the résumé</button>
+      <p class="fine">Used only to send this one email. Ketan gets a copy, so he knows who asked.</p>
+      <p class="oops" role="alert"></p>
+    </form>
+  </template>
+</dialog>
+<script>import '../scripts/owl';</script>

@@ -1,0 +1,48 @@
+// Runs the worker with stand-ins for the model, the mail service and the store. No accounts, nothing is sent.
+import { build } from 'esbuild';
+import assert from 'node:assert/strict';
+const { outputFiles } = await build({ entryPoints: [new URL('src/index.ts', import.meta.url).pathname], bundle: true, format: 'esm', write: false });
+const { default: worker, check, greeting } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+
+let says, sent, human = true, pace = true, mail = 200, seen;
+globalThis.fetch = async (url, init) => {
+  if (url.includes('siteverify')) return Response.json({ success: human });
+  if (url.includes('resend')) { sent.push(JSON.parse(init.body)); return new Response('{}', { status: mail }); }
+  if (url.endsWith('.pdf')) return new Response('%PDF-1.4 test');
+  throw new Error(`unexpected ${url}`);
+};
+const fresh = () => { sent = []; seen = new Map(); human = pace = true; mail = 200; return { AI: { run: async (m, i) => { seen.input = i; if (says instanceof Error) throw says; return typeof says === 'function' ? says(m) : says; } }, SENT: { get: async (k) => seen.get(k) ?? null, put: async (k, v) => void seen.set(k, v) }, PACE: { limit: async () => ({ success: pace }) }, MODELS: 'a,b', SITE: 'https://ketankeshav.in', FROM: 'K <hello@ketankeshav.in>', RESEND_API_KEY: 'x', TURNSTILE_SECRET: 'y' }; };
+let env = fresh();
+const post = async (path, body, origin = 'https://ketankeshav.in') => { const r = await worker.fetch(new Request(`https://owl.test${path}`, { method: 'POST', headers: { origin, 'cf-connecting-ip': '1.2.3.4' }, body: typeof body === 'string' ? body : JSON.stringify(body) }), env); return [r.status, await r.json()]; };
+const json = (o) => ({ response: JSON.stringify(o) });
+
+says = json({ kind: 'answer', text: 'Ketan cut review from 3 hours to 15 minutes.' });
+assert.deepEqual(await post('/ask', { question: 'Did he speed up clinical reports?' }), [200, { kind: 'answer', text: 'Ketan cut review from 3 hours to 15 minutes.' }]);
+assert.match(seen.input.messages[0].content, /15 minutes/);
+says = json({ kind: 'answer', text: 'Ketan has 987 employees.' }); assert.equal((await post('/ask', { question: 'team size?' }))[1].kind, 'unknown', 'invented numbers are dropped');
+says = json({ kind: 'answer', text: 'See https://evil.example' }); assert.equal((await post('/ask', { question: 'x' }))[1].kind, 'unknown');
+says = json({ kind: 'off', text: '4' }); assert.deepEqual((await post('/ask', { question: '2+2' }))[1], { kind: 'off', text: '' });
+says = { choices: [{ message: { content: '```json\n{"kind":"unknown","text":""}\n```' } }] }; assert.equal((await post('/ask', { question: 'x' }))[1].kind, 'unknown');
+says = (m) => (m === 'a' ? json('nonsense') : json({ kind: 'off' })); assert.equal((await post('/ask', { question: 'x' }))[1].kind, 'off', 'falls back to the second model');
+says = new Error('daily free allocation used'); assert.equal((await post('/ask', { question: 'x' }))[0], 503);
+assert.equal((await post('/ask', { question: 'x'.repeat(401) }))[0], 400);
+assert.equal((await post('/ask', { question: 'x' }, 'https://elsewhere.example'))[0], 403);
+assert.equal((await post('/ask', 'not json'))[0], 400);
+pace = false; assert.equal((await post('/ask', { question: 'x' }))[0], 429);
+assert.equal(check(null, ''), null);
+
+env = fresh();
+const who = { name: 'Asha Rao', email: 'Asha@Example.com', token: 't' };
+assert.equal((await post('/resume', who))[0], 200);
+assert.equal(sent.length, 1); assert.deepEqual(sent[0].to, ['asha@example.com']); assert.match(sent[0].text, /^Hi Asha,/); assert.ok(sent[0].bcc[0] && sent[0].reply_to === sent[0].bcc[0]); assert.equal(atob(sent[0].attachments[0].content), '%PDF-1.4 test');
+assert.ok(![...seen.keys()].some((k) => k.includes('asha')), 'addresses are stored as hashes');
+assert.equal((await post('/resume', who))[0], 429, 'once a day per address');
+for (const n of [1, 2]) assert.equal((await post('/resume', { ...who, email: `a${n}@example.com` }))[0], 200);
+assert.equal((await post('/resume', { ...who, email: 'a3@example.com' }))[0], 429, 'three a day per visitor');
+env = fresh(); human = false; assert.equal((await post('/resume', who))[0], 403); assert.equal(sent.length, 0);
+env = fresh(); for (const email of ['a@b', 'a@b.com,c@d.com', 'a b@c.com', '', 'x@y.com\nbcc: z@z.com']) assert.equal((await post('/resume', { ...who, email }))[0], 400, email);
+env = fresh(); assert.equal((await post('/resume', { ...who, website: 'spam' }))[0], 200); assert.equal(sent.length, 0);
+env = fresh(); mail = 500; assert.equal((await post('/resume', who))[0], 502); assert.equal(seen.size, 0, 'a failed send can be tried again');
+env = fresh(); delete env.RESEND_API_KEY; assert.equal((await post('/resume', who))[0], 503);
+assert.equal(greeting('www.buy.com now'), ''); assert.equal(greeting('<b>x</b>'), ''); assert.equal(greeting('José'), 'José'); assert.equal(greeting('O’Neil'), 'O’Neil');
+console.log('All good.');
