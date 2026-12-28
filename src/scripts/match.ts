@@ -7,7 +7,7 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const root = document.documentElement, stage = $('#match'), canvas = $<HTMLCanvasElement>('#pitch'), c = canvas.getContext('2d')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const DISPLAY = "'IM Fell Double Pica', Georgia, serif", BODY = "'Familjen Grotesk Variable', Arial, sans-serif";
-const TITLES = [['Round one', 'Fly through the hoops'], ['Round two', 'Mind the iron balls'], ['Round three', 'Catch the golden ball']];
+const TITLES = [['Round one', matchMedia('(pointer: coarse)').matches ? 'Drag your finger to fly' : 'Fly through the hoops'], ['Round two', 'Mind the iron balls'], ['Round three', 'Catch the golden ball']];
 const LENGTH = [24, 28, Infinity];
 const rand = (a: number, b: number) => a + Math.random() * (b - a), clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
 
@@ -31,13 +31,18 @@ const g = {
 (stage as unknown as { match: typeof g }).match = g;
 
 /* Stage */
+let sharp = 2; // Drawing resolution. Slower phones step down until it runs smoothly.
 function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = stage.clientWidth, h = stage.clientHeight, dpr = Math.min(devicePixelRatio || 1, sharp), tall = H;
   if (!w || !h) return;
   H = w / h > 1.05 ? 900 : 1150; k = h / H; const old = W; W = w / k;
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); k *= dpr;
   scene = paintScene(W, H, Math.min(k, 1.5), root.dataset.theme === 'light' ? day : night);
-  g.p.x *= W / old; g.aim.x *= W / old; if (g.state !== 'play') draw();
+  // Turning the phone reshapes the pitch, so everything keeps its place and the match waits for you.
+  const sx = W / old, sy = H / tall; for (const o of [g.p, g.aim, g.gold, ...g.rings, ...g.irons]) { o.x *= sx; o.y *= sy; } g.lastY *= sy;
+  if (g.cloth) g.cloth.x = W > 1000 ? W * 0.52 : (W - g.cloth.w) / 2;
+  if (sy !== 1 && g.state === 'play' && g.intro < 2.1) { bounds(g.p); bounds(g.aim); g.p.vx = g.p.vy = 0; drag = null; pause(); }
+  if (g.state !== 'play') draw();
 }
 /** Where the rider flies behind the title: clear of the words when the screen is short. */
 const demo = () => (W > 1000 ? 0.72 : 0.3);
@@ -55,11 +60,14 @@ stage.addEventListener('pointerdown', (e) => { if (g.state !== 'play' || e.point
 stage.addEventListener('pointermove', (e) => {
   if (g.state !== 'play') return;
   const p = at(e);
+  if (e.pointerType !== 'mouse' && !drag && e.buttons) drag = { id: e.pointerId, ...p }; // a finger already down when the round began
   if (e.pointerType === 'mouse') { g.aim.x = p.x - 20; g.aim.y = p.y + 24; }
   else if (drag?.id === e.pointerId) { g.aim.x += (p.x - drag.x) * 1.5; g.aim.y += (p.y - drag.y) * 1.5; drag = { id: drag.id, ...p }; }
   bounds(g.aim);
 });
-for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, () => { drag = null; });
+for (const type of ['pointerup', 'pointercancel']) stage.addEventListener(type, (e) => { if (drag?.id === (e as PointerEvent).pointerId) drag = null; });
+// Older iPhones scroll and zoom the page under a finger unless told not to.
+stage.addEventListener('touchmove', (e) => { if (g.state === 'play' && e.cancelable) e.preventDefault(); }, { passive: false });
 const MOVES: Record<string, string> = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -79,7 +87,7 @@ function show(name: string | null) {
 }
 const say = (s: string) => { live.textContent = s; };
 function begin(round: number) {
-  Object.assign(g, { state: 'play', round, clock: 0, intro: 2.1, ending: 0, rings: [], irons: [], notes: [], sparks: [], cloth: null, quiet: 0, nextRing: 0, nextIron: 1.5, lastY: H * 0.4, shake: 0 });
+  paced = 0; Object.assign(g, { state: 'play', round, clock: 0, intro: 2.1, ending: 0, rings: [], irons: [], notes: [], sparks: [], cloth: null, quiet: 0, nextRing: 0, nextIron: 1.5, lastY: H * 0.4, shake: 0 });
   g.deck = [...banners[round]]; g.gold.on = false; keys.clear(); drag = null;
   if (!round) Object.assign(g, { score: 0, streak: 0, best: 0, hoops: 0, hits: 0, caught: 0 });
   g.p.spin = 0; g.aim = { x: W * (W < 900 ? 0.26 : 0.24), y: H * 0.4 };
@@ -87,7 +95,7 @@ function begin(round: number) {
   say(TITLES[round].join('. '));
 }
 function pause() { g.state = 'pause'; show('pause'); sound.hush(true); }
-function resume() { sound.hush(false); g.state = 'play'; keys.clear(); last = performance.now(); show(null); }
+function resume() { paced = 0; sound.hush(false); g.state = 'play'; keys.clear(); last = performance.now(); show(null); }
 function leave() {
   sound.hush(false); sound.music('waltz');
   g.state = 'title'; g.rings = []; g.irons = []; g.cloth = null; g.gold.on = false; g.notes = [];
@@ -109,7 +117,7 @@ for (const card of stage.querySelectorAll<HTMLElement>('[data-card] .won')) {
   card.addEventListener('pointerleave', () => { card.style.cssText = ''; });
 }
 function finishRound() {
-  sound.cheer();
+  sound.cheer(); g.cloth = null; g.notes = []; draw();
   if (g.round < 2) {
     g.state = 'card';
     for (const card of stage.querySelectorAll<HTMLElement>('[data-card]')) card.hidden = card.dataset.card !== String(g.round);
@@ -276,7 +284,7 @@ function draw() {
   row(1); row(2); if (H > 1000) row(3); strip(scene.rail, 0.32, H - 66, 80);
   for (const s of g.sparks) { c.globalAlpha = Math.min(s.life * 2, 1); disc(c, s.x, s.y, s.size, s.color); } c.globalAlpha = 1;
   if (g.gold.on) goldBall(c, g.gold.x, g.gold.y, t);
-  c.save(); c.translate(p.x, p.y + Math.sin(t * 3.4) * 5); c.rotate(p.tilt + (p.spin > 0 ? (p.spin / 0.9) ** 2 * -Math.PI * 2 : 0)); { const big = (W < 900 ? 1 : 1.14) * (g.state === 'title' && stage.clientHeight > 560 ? 1.22 : 1); c.scale(big, big); } rider(c, t, g.ending && g.round === 2 ? 1 : p.reach);
+  c.save(); c.translate(p.x, p.y + Math.sin(t * 3.4) * 5); c.rotate(p.tilt + (p.spin > 0 ? (p.spin / 0.9) ** 2 * -Math.PI * 2 : 0)); const big = (W < 900 ? 1 : 1.14) * (g.state === 'title' && stage.clientHeight > 560 ? 1.22 : 1); c.scale(big, big); rider(c, t, g.ending && g.round === 2 ? 1 : p.reach, k * big);
   if (g.ending && g.round === 2) goldBall(c, 122, -46, t, 0.8);
   c.restore();
   for (const o of g.rings) hoop(c, o.x, o.y, o.r, H, true, o.lit);
@@ -293,6 +301,7 @@ function draw() {
 }
 
 let last = performance.now(), slow = 1, seen = true;
+let paced = 0, frames = 0;
 function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = Math.min((now - last) / 1000, 1 / 24); last = now;
@@ -301,6 +310,7 @@ function frame(now: number) {
   const s = g.gold, close = g.state === 'play' && s.on && Math.hypot(s.x - g.p.x - 40, s.y - g.p.y + 34) < 125;
   slow += ((close || (g.ending > 1.7 && g.round === 2) ? 0.5 : 1) - slow) * Math.min(dt * 14, 1);
   step(dt * slow); draw();
+  if (g.state === 'play' && now - paced > 1500) { if (paced && frames / (now - paced) * 1000 < 42 && sharp > 1) { sharp -= 0.5; resize(); } paced = now; frames = 0; } frames++;
 }
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(stage);
 new ResizeObserver(resize).observe(stage);

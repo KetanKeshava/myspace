@@ -4,7 +4,7 @@ import { player, type Tune } from './match-music';
 let on = false, ctx: AudioContext | null = null;
 try { on = localStorage.getItem('match-sound') === 'on'; } catch { /* private mode */ }
 let score: ReturnType<typeof player> | null = null, wanted: Tune | null = null;
-const audio = () => { if (!on) return null; ctx ??= new AudioContext(); if (ctx.state === 'suspended') void ctx.resume(); return ctx; };
+const audio = () => { if (!on) return null; ctx ??= new AudioContext(); if (ctx.state !== 'running') void ctx.resume(); return ctx; };
 function tone(freq: number, at: number, length: number, level: number, type: OscillatorType = 'triangle', to = freq) {
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), v = a.createGain(), t = a.currentTime + at;
@@ -15,7 +15,8 @@ function tone(freq: number, at: number, length: number, level: number, type: Osc
 const SCALE = [587, 698, 784, 880, 1047, 1175, 1397, 1568]; // in key with the music
 export const sound = {
   get on() { return on; },
-  toggle() { on = !on; try { localStorage.setItem('match-sound', on ? 'on' : 'off'); } catch { /* private mode */ } if (on) { this.hoop(3); if (wanted) this.music(wanted); } else score?.stop(0.1); return on; },
+  toggle() { on = !on; try { localStorage.setItem('match-sound', on ? 'on' : 'off'); } catch { /* private mode */ } if (on) { // Asking for sound means sound, even with an iPhone's silent switch on.
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (session) session.type = 'playback'; this.hoop(3); if (wanted) this.music(wanted); } else score?.stop(0.1); return on; },
   /** What should be playing now. It's remembered, so turning the sound on later picks it up. */
   music(tune: Tune | null) { wanted = tune === 'win' ? 'waltz' : tune; const a = audio(); if (!a) return; score ??= player(a); if (tune) score.play(tune); else score.stop(); },
   /** Nothing may play before the first click, so the title only names its tune. */
