@@ -133,16 +133,14 @@ const chalk = () => grain ??= layer(180, 180, 1, (c) => {
 });
 
 /** Everyone else in the match: whose side, what they do and how they look. */
-export interface Kit { team: 'scarlet' | 'emerald'; role: 'chase' | 'beat' | 'keep' | 'seek'; skin: [string, string, string]; hair: [string, string]; cut: 'short' | 'tail' | 'braids' | 'cap' }
+export interface Kit { team: 'scarlet' | 'emerald'; role: 'chase' | 'beat'; skin: [string, string, string]; hair: [string, string]; cut: 'short' | 'tail' | 'braids' | 'cap' }
 const EMERALD: Record<string, string> = {'#4a0810': '#06301d', '#f3c65a': '#e4eae6', '#a8701c': '#7d8a84', '#e0353a': '#2f9a5f', '#b3161f': '#14703f', '#6b0c15': '#073a22', 'rgb(66 4 14 / 0.5)': 'rgb(2 34 20 / 0.55)', 'rgb(255 132 108 / 0.34)': 'rgb(150 236 184 / 0.32)', '#df3339': '#2f9a5f', '#a5131d': '#12663a', '#670b14': '#073a22', 'rgb(56 3 12 / 0.4)': 'rgb(2 30 18 / 0.42)', '#d9a13a': '#cdd6d1', '#d92f36': '#2b9159', '#7a0e18': '#09492b', '#e2a938': '#cdd6d1', '#750d17': '#084226', '#c9222b': '#1c8049', '#eeb845': '#dfe6e2', 'rgb(255 140 112 / 0.5)': 'rgb(160 240 190 / 0.45)'};
 const PALE: Kit['skin'] = ['#ffe2c4', '#f0c19b', '#c98a68'], TAN: Kit['skin'] = ['#e3ac7e', '#c98a5b', '#965a38'], DEEP: Kit['skin'] = ['#a86d47', '#84502f', '#57301c'];
 export const kits = {
   ada: { team: 'scarlet', role: 'chase', skin: DEEP, hair: ['#1d1420', '#4d4058'], cut: 'braids' },
   bo: { team: 'scarlet', role: 'chase', skin: PALE, hair: ['#7a4119', '#c07a35'], cut: 'tail' },
   cy: { team: 'scarlet', role: 'beat', skin: TAN, hair: ['#2a1710', '#5f3b26'], cut: 'short' },
-  dex: { team: 'emerald', role: 'keep', skin: PALE, hair: ['#5a3315', '#9a6432'], cut: 'cap' },
   ezra: { team: 'emerald', role: 'beat', skin: DEEP, hair: ['#5a3315', '#9a6432'], cut: 'cap' },
-  fay: { team: 'emerald', role: 'seek', skin: TAN, hair: ['#1a1620', '#4a4560'], cut: 'tail' },
   gus: { team: 'emerald', role: 'chase', skin: PALE, hair: ['#a87a30', '#e0ba6a'], cut: 'short' },
 } satisfies Record<string, Kit>;
 const CAP = at('M38-20C42-44 34-68 6-71C-26-74-46-54-43-22C-42-8-38 6-29 13L-22-9C-19-22-10-31 2-35C15-39 28-36 38-20Z');
@@ -248,7 +246,6 @@ function paintRider(c: Ctx, turn: number, reach: number, kit?: Kit) {
   disc(c, hx, hy, 6.8, '#4b2512');
   if (reach > 0.3) for (const a of [-0.95, -0.45, 0.05, 0.6]) line(c, [hx + 2, hy, hx + Math.cos(a) * 14, hy + Math.sin(a) * 14], 3.8, '#4b2512'); else { line(c, [hx - 3, hy + 4, hx + 5, hy + 4], 5, '#4b2512'); line(c, [hx - 3, hy - 3, hx + 3, hy - 4], 1.8, '#9a6236'); }
   if (kit?.role === 'beat') { line(c, [hx - 6, hy + 8, hx + 20, hy - 46], 9, '#4a2510'); line(c, [hx + 6, hy - 18, hx + 21, hy - 50], 15, '#7a4522'); line(c, [hx + 4, hy - 20, hx + 17, hy - 48], 3, '#c08a55'); disc(c, hx, hy, 7.5, '#4b2512'); }
-  if (kit?.role === 'keep') disc(c, hx + 5, hy, 11, '#5d3218');
 }
 
 /**
@@ -278,7 +275,7 @@ export function rider(c: Ctx, t: number, reach: number, size: number) {
   const arm = Math.round(Math.min(Math.max(reach, 0), 1) * 4);
   c.drawImage(sprite(`me${arm}-`, paintedAt, beat(t, POSES), POSES, arm / 4), L, T, WIDE, HIGH);
 }
-const ARM = { chase: 0.55, beat: 0.75, keep: 1, seek: 0.8 };
+const ARM = { chase: 0.55, beat: 0.75 };
 /** Paints one more pose ahead of time, so nothing has to be painted in the middle of a match. */
 let ahead = 0;
 export function warm() {
@@ -290,12 +287,6 @@ export function flyer(c: Ctx, who: keyof typeof kits, x: number, y: number, scal
   const kit: Kit = kits[who], px = Math.min(Math.max(paintedAt, 1), 2);
   c.save(); c.translate(x, y); c.scale(scale * facing, scale); c.rotate(tilt);
   c.drawImage(sprite(who, px, beat(t + who.length, 6), 6, ARM[kit.role], kit), L, T, WIDE, HIGH); c.restore();
-}
-/** The scarlet leather ball. */
-export function redBall(c: Ctx, x: number, y: number, r: number, spin: number) {
-  c.save(); c.translate(x, y); const g = c.createRadialGradient(-r * 0.4, -r * 0.45, 1, 0, 0, r); g.addColorStop(0, '#ff8f78'); g.addColorStop(0.4, '#c9222b'); g.addColorStop(1, '#5c0912');
-  disc(c, 0, 0, r + 2.2, '#2a0608'); disc(c, 0, 0, r, g); c.rotate(spin); c.strokeStyle = 'rgb(58 6 12 / 0.75)'; c.lineWidth = 2.2;
-  for (const a of [0.3, 2.4, 4.5]) { c.beginPath(); c.arc(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15, r * 0.8, a + Math.PI - 0.95, a + Math.PI + 0.95); c.stroke(); } c.restore();
 }
 export function hoop(c: Ctx, x: number, y: number, r: number, H: number, near: boolean, lit: number) {
   if (!near) { c.fillStyle = '#8f641a'; c.fillRect(x - 5, y + r, 10, H - y); c.fillStyle = '#e0ac3f'; c.fillRect(x - 5, y + r, 4, H - y); }

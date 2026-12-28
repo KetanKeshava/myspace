@@ -2,12 +2,12 @@
 import { sound } from './match-sound';
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const stage = $('#match'), form = $<HTMLFormElement>('#owl'), text = $<HTMLTextAreaElement>('#owl-text'), state = $('#owl-state');
-let result = { score: 0, rival: 0, time: 0, streak: 0, goals: 0 }, edited = false;
+let result = { score: 0, time: 0, streak: 0, hoops: 0 }, edited = false;
 
 const topic = () => new FormData(form).get('topic') as string;
 const SUBJECT: Record<string, string> = { role: 'An owl from your portfolio, about a role', project: 'An owl from your portfolio, about a project', hello: 'An owl from your portfolio' };
 const ENDING: Record<string, string> = { role: 'I’m hiring for a role you might like: ', project: 'I have a project I’d like to talk about: ', hello: 'I just wanted to say hi. ' };
-const write = () => { if (!edited) text.value = `Hi Ketan,\n\nI caught the golden ball in ${result.time.toFixed(1)} seconds, and Scarlet won ${result.score} to ${result.rival}. ${ENDING[topic()]}`; };
+const write = () => { if (!edited) text.value = `Hi Ketan,\n\nI caught the golden ball in ${result.time.toFixed(1)} seconds and scored ${result.score} points. ${ENDING[topic()]}`; };
 text.addEventListener('input', () => { edited = true; });
 form.addEventListener('change', (e) => { if ((e.target as HTMLElement).matches('[name=topic]')) write(); });
 
@@ -23,19 +23,18 @@ $('#owl-copy').addEventListener('click', async () => { state.textContent = (awai
 
 stage.addEventListener('match-end', (e) => {
   result = (e as CustomEvent<typeof result>).detail;
-  $('#end-time').textContent = result.time.toFixed(1); $('#end-score').textContent = `${result.score}–${result.rival}`; $('#end-hoops').textContent = String(result.goals); $('#end-streak').textContent = String(result.streak);
-  let best = 0; try { best = Number(localStorage.getItem('match-best-2')) || 0; if (result.score > best) localStorage.setItem('match-best-2', String(result.score)); } catch { /* private mode */ }
-  const beaten = dare && (result.score > dare || (result.score === dare && within > 0 && result.time < within));
-  $('#end-best').textContent = dare ? (beaten ? `You beat the ${dare} you were sent. Send it back.` : result.score < dare ? `The challenge was ${dare} points. ${dare - result.score} to go.` : 'Level on points, but they caught it faster.') : !best ? '' : result.score > best ? `A new personal best. The last one was ${best}.` : `Your best so far is ${best}.`;
+  $('#end-time').textContent = result.time.toFixed(1); $('#end-score').textContent = String(result.score); $('#end-hoops').textContent = String(result.hoops); $('#end-streak').textContent = String(result.streak);
+  let best = 0; try { best = Number(localStorage.getItem('match-best')) || 0; if (result.score > best) localStorage.setItem('match-best', String(result.score)); } catch { /* private mode */ }
+  const beaten = dare && result.score > dare;
+  $('#end-best').textContent = dare ? (beaten ? `You beat the ${dare} you were sent. Send it back.` : `${dare - result.score + 1} more points and you’d have beaten the challenge.`) : !best ? '' : result.score > best ? `A new personal best. The last one was ${best}.` : `Your best so far is ${best}.`;
   form.classList.remove('sent'); state.textContent = 'Opens your email app with this message ready to send.'; write();
 });
 
 /* A challenge is just a link with the score to beat. */
 const dare = Math.min(Math.max(Math.floor(Number(new URLSearchParams(location.search).get('beat'))) || 0, 0), 99999);
-const within = Number(new URLSearchParams(location.search).get('in')) || 0;
 if (dare) { const p = $('#dare'); p.hidden = false; p.textContent = `Someone scored ${dare} points and thinks you can’t beat it.`; }
 $('#challenge').addEventListener('click', async (e) => {
-  const button = e.currentTarget as HTMLElement, url = `${location.origin}${location.pathname}?beat=${result.score}&in=${result.time.toFixed(1)}`, line = `I scored ${result.score} in The Seeker’s Match. Beat that:`;
+  const button = e.currentTarget as HTMLElement, url = `${location.origin}${location.pathname}?beat=${result.score}`, line = `I scored ${result.score} in The Seeker’s Match. Beat that:`;
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text: line, url }); } catch { /* closed */ } return; }
   button.textContent = (await copy(`${line} ${url}`)) ? 'Link copied' : 'Couldn’t copy the link';
   setTimeout(() => { button.textContent = 'Challenge a colleague'; }, 2200);
