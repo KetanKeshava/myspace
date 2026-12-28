@@ -1,6 +1,6 @@
 # myspace
 
-My portfolio: https://ketankeshava.github.io/myspace/
+My portfolio: https://ketankeshav.in/
 
 Scarlet, gold and candlelight, with large type and real evidence. Dark mode is a castle at night and light mode is parchment. Every project keeps its own color wherever it appears, in both themes. "How long do you have?" folds the home page to fit the answer, and `?time=1` or `?time=5` links straight to a shorter version.
 
