@@ -7,6 +7,7 @@ interface State { storage: { sql: Sql } }
 export interface Visit { id: string; at: number; seen: number; who: string; country: string; region: string; city: string; org: string; net: Net; device: string; browser: string; os: string; lang: string; tz: string; width: number; ref: string; tag: string; utm: string; back: number; real: number }
 export interface View { id: string; visit: string; at: number; path: string; secs: number; depth: number; lcp: number; theme: string; sections: Record<string, number> }
 export type Event = [view: string, sec: number, kind: string, label: string];
+export interface Made { code: string; at: number; company: string; role: string; note: string; picks: string[]; tools: string[]; quote: number }
 type Net = 'company' | 'school' | 'home' | 'cloud' | '';
 const DAY = 86400e3, KEEP = 365 * DAY, MOST_A_DAY = 3000;
 
@@ -30,6 +31,14 @@ const key = (v: unknown) => (typeof v === 'string' && /^[a-z0-9]{8,24}$/.test(v)
 /** An address or a phone number typed into the chat isn't ours to keep. */
 export const scrub = (s: string) => s.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]').replace(/\+?\d[\d\s().-]{7,}\d/g, '[number]');
 export const slug = (v: unknown) => text(v, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+/** What the form on the stats page sends. Only known reasons get through, so a page can't say anything the site doesn't. */
+export function made(b: Record<string, unknown> | null, known: string[], quotes: number): Omit<Made, 'at'> | null {
+  if (!b || typeof b !== 'object') return null;
+  const strings = (v: unknown, n: number, most: number) => (Array.isArray(v) ? [...new Set(v.map((x) => text(x, n)).filter(Boolean))].slice(0, most) : []);
+  const company = text(b.company, 60), picks = strings(b.picks, 20, 3).filter((k) => known.includes(k)), note = typeof b.note === 'string' ? b.note.split('\n').map((l) => text(l, 900)).filter(Boolean).join('\n').slice(0, 900) : '';
+  if (!company || picks.length !== 3) return null;
+  return { code: text(b.code, 40), company, role: text(b.role, 80), note, picks, tools: strings(b.tools, 40, 12), quote: Math.min(quotes - 1, whole(b.quote, 99)) };
+}
 export function read(raw: string) {
   let b: Record<string, unknown>;
   try { b = JSON.parse(raw); } catch { return null; }
@@ -44,10 +53,10 @@ export function read(raw: string) {
 
 /* Why a visit might be worth a message, best reason first. */
 const clean = (org: string) => org.replace(/,?\s+(inc|llc|ltd|limited|corp|corporation|company|co|plc|gmbh|llp|lp|pbc|pvt)\b\.?/gi, '').replace(/[,.\s]+$/, '').trim();
-export function reasons(v: Visit, views: View[], events: Event[]): { points: number; why: string[]; org: string } {
+export function reasons(v: Visit, views: View[], events: Event[], made = ''): { points: number; why: string[]; org: string } {
   const has = (...kinds: string[]) => events.some((e) => kinds.includes(e[2])), secs = views.reduce((n, x) => n + x.secs, 0), org = clean(v.org), out: [number, string][] = [];
   if (!v.real) return { points: 0, why: [], org };
-  if (v.tag) out.push([4, `Opened your “${v.tag}” link`]);
+  if (v.tag) out.push([4, made ? `Opened the page you made for ${made}` : `Opened your “${v.tag}” link`]);
   if (has('owl-resume')) out.push([5, 'Asked the owl to email your resume']);
   if (has('resume')) out.push([4, 'Opened your resume']);
   if (has('email', 'phone', 'whatsapp')) out.push([4, 'Copied or clicked your contact details']);
@@ -75,6 +84,7 @@ export class Visits {
     this.sql.exec('CREATE INDEX IF NOT EXISTS visits_at ON visits (at)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS views (visit TEXT, id TEXT, at INTEGER, path TEXT, secs INTEGER, depth INTEGER, lcp INTEGER, theme TEXT, sections TEXT, PRIMARY KEY (visit, id)) WITHOUT ROWID');
     this.sql.exec('CREATE TABLE IF NOT EXISTS events (visit TEXT, view TEXT, n INTEGER, sec INTEGER, kind TEXT, label TEXT, PRIMARY KEY (visit, view, n)) WITHOUT ROWID');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS pages (code TEXT PRIMARY KEY, at INTEGER, company TEXT, role TEXT, note TEXT, picks TEXT, tools TEXT, quote INTEGER) WITHOUT ROWID');
     this.sql.exec('CREATE TABLE IF NOT EXISTS notes (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID');
   }
   async fetch(request: Request): Promise<Response> {
@@ -82,6 +92,9 @@ export class Visits {
     if (url.pathname === '/add') return Response.json({ kept: await this.add(await request.json()) });
     if (url.pathname === '/list') return Response.json(this.list(Number(url.searchParams.get('since')) || 0));
     if (url.pathname === '/forget') { this.forget([url.searchParams.get('id') ?? '']); return Response.json({ ok: true }); }
+    if (url.pathname === '/page') { const p = this.page(url.searchParams.get('code') ?? ''); return p ? Response.json(p) : new Response(null, { status: 404 }); }
+    if (url.pathname === '/save') { const p = this.save(await request.json()); return p ? Response.json(p) : new Response(null, { status: 409 }); }
+    if (url.pathname === '/drop') { this.sql.exec('DELETE FROM pages WHERE code = ?', url.searchParams.get('code') ?? ''); return Response.json({ ok: true }); }
     if (url.pathname === '/fresh') return Response.json(this.fresh());
     if (url.pathname === '/mailed') { for (const id of await request.json() as string[]) this.sql.exec('UPDATE visits SET mailed = 1 WHERE id = ?', id); return Response.json({ ok: true }); }
     return new Response(null, { status: 404 });
@@ -112,6 +125,17 @@ export class Visits {
     for (const e of b.events) if (e.n >= kept) this.sql.exec('INSERT OR IGNORE INTO events VALUES (?,?,?,?,?,?)', b.visit, b.view, e.n, e.sec, e.kind, e.label);
     return true;
   }
+  /* Pages made for one company. The end of the code is random, so nobody finds one by trying names. */
+  open = (p: Record<string, unknown>) => ({ ...p, picks: JSON.parse(String(p.picks)), tools: JSON.parse(String(p.tools)) }) as Made;
+  page(code: string): Made | null { const p = this.sql.exec('SELECT * FROM pages WHERE code = ?', code).toArray()[0]; return p ? this.open(p) : null; }
+  pages = () => this.sql.exec('SELECT * FROM pages ORDER BY at DESC').toArray().map(this.open);
+  save(p: Omit<Made, 'at'>): Made | null {
+    const old = p.code ? this.page(p.code) : null;
+    if (p.code ? !old : this.pages().length >= 500) return null;
+    const code = old?.code ?? `${slug(p.company).slice(0, 30).replace(/-+$/, '') || 'you'}-${Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('')}`;
+    this.sql.exec('INSERT OR REPLACE INTO pages VALUES (?,?,?,?,?,?,?,?)', code, old?.at ?? Date.now(), p.company, p.role, p.note, JSON.stringify(p.picks), JSON.stringify(p.tools), p.quote);
+    return this.page(code);
+  }
   /** Newest first, each visit with its pages, what was clicked, and why it might matter. */
   gather(where: string, ...values: unknown[]) {
     const visits = this.sql.exec(`SELECT * FROM visits WHERE ${where} ORDER BY at DESC LIMIT 4000`, ...values).toArray() as unknown as Visit[];
@@ -121,9 +145,10 @@ export class Visits {
       for (const v of this.sql.exec('SELECT views.* FROM visits JOIN views ON views.visit = visits.id WHERE visits.at >= ?', from).toArray() as unknown as (View & { sections: unknown })[]) if (wanted.has(v.visit)) put(views, v.visit, { ...v, sections: JSON.parse(String(v.sections)) });
       for (const e of this.sql.exec('SELECT events.* FROM visits JOIN events ON events.visit = visits.id WHERE visits.at >= ?', from).toArray()) if (wanted.has(String(e.visit))) put(events, String(e.visit), [String(e.view), Number(e.sec), String(e.kind), String(e.label)] as Event);
     }
-    return visits.map((v) => { const a = (views.get(v.id) ?? []).sort((x, y) => x.at - y.at), b = events.get(v.id) ?? []; return { ...v, views: a.map(({ visit: _, ...x }) => x), events: b, ...reasons(v, a, b), org: v.org, name: clean(v.org) }; });
+    const names = new Map(this.pages().map((p) => [p.code, p.company]));
+    return visits.map((v) => { const made = names.get(v.tag) ?? '', a = (views.get(v.id) ?? []).sort((x, y) => x.at - y.at), b = events.get(v.id) ?? []; return { ...v, views: a.map(({ visit: _, ...x }) => x), events: b, ...reasons(v, a, b, made), made, org: v.org, name: clean(v.org) }; });
   }
-  list(since: number) { return { now: Date.now(), worth: WORTH, visits: this.gather('at >= ?', since) }; }
+  list(since: number) { return { now: Date.now(), worth: WORTH, pages: this.pages(), visits: this.gather('at >= ?', since) }; }
   forget(ids: string[]) { for (const id of ids) for (const [table, col] of [['events', 'visit'], ['views', 'visit'], ['visits', 'id']]) this.sql.exec(`DELETE FROM ${table} WHERE ${col} = ?`, id); }
   /** For the daily email: finished visits that haven't been in one yet. Old visits are cleared out at the same time. */
   fresh() {

@@ -5,7 +5,7 @@
 import { certs, failures, links, projects, recommendations, roles, skills, ticketdude } from '../data/site';
 import contributions from '../data/contributions.json';
 import posts from '../data/posts.json';
-import { fit, inField, isOdd, tease } from './jobs';
+import { fit, inField, isOdd, rank, tease } from './jobs';
 
 export type Link = [label: string, href: string];
 export interface Reply {
@@ -171,6 +171,11 @@ function aboutTools(raw: string): Reply | null {
 }
 
 /* A job description. What it says about one is in jobs.ts, and all of it happens in the browser. */
+/** The same judgment without the owl's words, for a page made for one company. */
+export function suit(raw: string) {
+  const tools = toolsIn(raw), missing = absentIn(raw), r = rank(raw, tools, missing);
+  return { field: r?.field.id ?? '', near: r?.near ?? false, best: r?.best.slice(0, 3) ?? [], tools, missing: missing.map(([name, , closest]) => (closest ? `${name} (closest: ${closest})` : name)) };
+}
 export const matchJob = (raw: string): Reply | null => fit(raw, toolsIn(raw), absentIn(raw));
 const MORE: Reply = { kind: 'job', text: ['I need a bit more to work with. Give me the job title, the skills it asks for, or the whole description.'] };
 /** Someone describing a role they want to fill, in a sentence or as a bare title. */

@@ -76,3 +76,24 @@ await cron(); assert.equal(sent.length, 1, 'each visit is mentioned once');
 await ask('/stats/forget?id=taggedaa1', { method: 'POST', headers: { cookie } }); assert.ok(!rows('visits').some((v) => v.id === 'taggedaa1') && !rows('events').length);
 db.exec('UPDATE visits SET at = at - 367 * 86400000'); await cron(); assert.equal(rows('visits').length + rows('views').length, 0, 'gone after a year');
 console.log('Visits are good.');
+
+/* Pages made for one company */
+env = fresh();
+const inside = { cookie: (await signIn('correct horse battery'))[1].split(';')[0] };
+const save = (o, h = inside) => ask('/stats/page', { method: 'POST', headers: h, body: JSON.stringify({ company: 'Acme', role: 'ML Engineer', note: 'Hi.\nBye.', picks: ['llm', 'rag', 'owner'], tools: ['Python'], quote: 0, ...o }) });
+const look = async (c) => { const r = await worker.fetch(new Request(`https://owl.test/for?c=${c}`, { headers: { origin: 'https://ketankeshav.in' } }), env); return [r.status, r.ok ? await r.json() : null, r.headers.get('access-control-allow-origin')]; };
+assert.equal((await save({}, {})).status, 401); for (const path of ['/stats/kit', '/stats/match', '/stats/page/drop?code=x']) assert.equal((await ask(path, { method: path === '/stats/kit' ? 'GET' : 'POST' })).status, 401, path);
+const page = await (await save({ company: '  Älpha & Co <b>  ' })).json(); assert.match(page.code, /^lpha-co-b-[a-z2-9]{6}$/);
+assert.deepEqual(await look(page.code), [200, { company: 'Älpha & Co <b>', role: 'ML Engineer', note: 'Hi.\nBye.', picks: ['llm', 'rag', 'owner'], tools: ['Python'], quote: 0 }, 'https://ketankeshav.in']);
+for (const c of ['', 'acme', 'acme-aaaaaa', "x' OR 1=1 --", '%25']) assert.equal((await look(c))[0], 404, c);
+for (const bad of [{ company: '' }, { picks: ['llm'] }, { picks: ['llm', 'llm', 'rag'] }, { picks: ['llm', 'rag', 'nobel'] }]) assert.equal((await save(bad)).status, 400);
+assert.equal((await save({ code: 'nothere-aaaaaa' })).status, 409);
+assert.equal((await (await save({ code: page.code, company: 'Beta' })).json()).code, page.code, 'an edited page keeps its link'); assert.equal((await look(page.code))[1].company, 'Beta');
+await visit({ s: 'madepage1', p: '/for/', t: page.code });
+{ const all = await (await ask('/stats/data?days=7', { headers: inside })).json(); assert.equal(all.pages.length, 1); assert.deepEqual(all.visits[0].why, ['Opened the page you made for Beta']); }
+const match = async (body) => (await ask('/stats/match', { method: 'POST', headers: inside, body })).json(), kit = await (await ask('/stats/kit', { headers: inside })).json();
+{ const m = await match('Machine Learning Engineer\nFine-tune LLMs with PyTorch, build RAG systems, deploy on Kubernetes. Rust is a plus.'); assert.equal(m.field, 'ml'); assert.equal(m.best.length, 3); assert.ok(m.tools.includes('PyTorch')); assert.match(m.missing[0], /^Rust/); for (const id of m.best) assert.ok(kit.points.some((p) => p.id === id), id); }
+assert.deepEqual((await match('Plumber\nFix pipes')).best, []);
+await ask(`/stats/page/drop?code=${page.code}`, { method: 'POST', headers: inside }); assert.equal((await look(page.code))[0], 404);
+{ const { outputFiles: o } = await build({ stdin: { contents: "export { points } from './src/data/points'; export { suit } from './src/owl/brain'; export { REASONS } from './src/owl/jobs';", resolveDir: new URL('..', import.meta.url).pathname }, bundle: true, format: 'esm', write: false }); const { points, REASONS } = await import(`data:text/javascript;base64,${Buffer.from(o[0].contents).toString('base64')}`); assert.deepEqual(Object.keys(points).sort(), Object.keys(REASONS).sort(), 'the page and the owl know the same reasons'); }
+console.log('Company pages are good.');

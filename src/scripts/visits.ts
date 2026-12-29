@@ -11,7 +11,9 @@ const trial = Boolean(import.meta.env.PUBLIC_VISITS), site = trial || /(^|\.)ket
 if (query.get('count') === 'no') save('uncounted', '1', localStorage);
 
 /* A link made for one person or place: ketankeshav.in/?from=acme. It's noted, then taken out of the address bar so a shared link stays clean. */
-const tagged = (query.get('from') ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40), utm = ['utm_source', 'utm_medium', 'utm_campaign'].map((k) => query.get(k)).filter(Boolean).join(' / ');
+// A page made for one company carries its code instead: ketankeshav.in/for/?acme-x7k2mp
+const made = location.pathname.endsWith('/for/') ? [...query.keys()].find((k) => /^[a-z0-9-]+-[a-z0-9]{6}$/.test(k)) : '';
+const tagged = (made || query.get('from') || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40), utm = ['utm_source', 'utm_medium', 'utm_campaign'].map((k) => query.get(k)).filter(Boolean).join(' / ');
 if ([...query.keys()].some((k) => /^(from|count|utm_\w+)$/.test(k))) {
   const url = new URL(location.href);
   for (const k of [...url.searchParams.keys()]) if (/^(from|count|utm_\w+)$/.test(k)) url.searchParams.delete(k);
@@ -42,7 +44,7 @@ function count() {
   keep();
 
   const path = location.pathname.slice(base.length) || '/', sections: Record<string, number> = {}, events: [number, string, string][] = [];
-  const parts = [...document.querySelectorAll<HTMLElement>('main > section, main > .trail, .contact')].filter((s) => s.id || s.dataset.secret);
+  const parts = [...document.querySelectorAll<HTMLElement>('main > section, #rest > section, main > .trail, .contact')].filter((s) => s.id || s.dataset.secret);
   let secs = 0, depth = 0, lcp = 0, act = 0, stirred = performance.now(), sent = '';
   const body = () => JSON.stringify({ v: view, s: visit!.s, p: path, r: visit!.r, t: visit!.t, u: visit!.u, b: visit!.b, ln: navigator.language, tz, w: innerWidth, th: document.documentElement.dataset.theme, sec: secs, dp: depth, lcp: Math.round(lcp), act, se: sections, ev: events });
   const view = id();

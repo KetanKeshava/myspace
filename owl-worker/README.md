@@ -6,6 +6,7 @@ A small Cloudflare Worker that runs on free plans. The owl on the home page work
 - `POST /resume` checks for a human, then sends a fixed email with the PDF from the live site attached. One a day per address, three a day per visitor, 45 a day in total. Addresses are remembered for a day, as hashes.
 - `POST /visit` keeps a note about a visit: pages, reading time, clicks, rough place, network name and device. No cookies, no addresses. They're kept for a year in a small database inside the Worker.
 - `/stats` shows the visits to whoever has the password. A daily email lists the ones worth following up, if there were any.
+- `GET /for` returns what's on a page made for one company, given the code in its link. The pages are made on `/stats` and kept in the same database, so no company name is ever in this repository.
 
 What's recorded is described on the site's privacy page (`src/pages/privacy.astro`). Change that page whenever this changes.
 

@@ -1,0 +1,86 @@
+---
+// A page made for one company. Ketan makes it on his stats page (owl-worker/src/stats.html); its link carries a code,
+// and the code brings the company's name, his note and which three reasons to show. The reasons themselves live here.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Seal from '../components/Seal.astro';
+import { points } from '../data/points';
+import { recommendations } from '../data/site';
+import '../styles/for.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const to = (href: string) => (href.startsWith('#') ? `${base}/${href}` : `${base}/${href}`);
+---
+<Base title="Hello, from Ketan Keshava" description="A page Ketan Keshava made for you." path="for/" hidden>
+  <Header />
+  <main id="main">
+    <section class="hello" id="hello" aria-labelledby="hi" aria-busy="true">
+      <h1 id="hi"><span>Hello,</span> <span class="who" id="who"></span></h1>
+      <div class="post" id="post" hidden>
+        <div class="slip"><div id="note"></div><p class="signed">Ketan</p></div>
+        <Seal seed={3.1} letter="K" />
+      </div>
+      <p class="lede" id="sorry" hidden>This page has flown away, or the link lost a few letters on its way to you. Everything about me is still on the main site.</p>
+      <p class="actions" id="sorry-go" hidden><a class="btn solid" href={`${base}/`}>See my work</a></p>
+    </section>
+    <div id="rest" hidden>
+      <section class="three" id="reasons" aria-labelledby="th">
+        <h2 id="th">Three things I’d bring to <span data-company></span></h2>
+        <ol id="reasons-list"></ol>
+      </section>
+      <section class="asked-for" id="asked-for" aria-labelledby="as" hidden>
+        <h2 id="as">From your list, I already use</h2>
+        <ul id="tools"></ul>
+      </section>
+      <section class="word" id="word" aria-labelledby="wd">
+        <h2 id="wd" class="sr">What people say</h2>
+        {recommendations.map((r, i) => (
+          <figure data-quote={i} hidden>
+            <img src={`${base}/img/${r.img}.webp`} width="160" height="160" alt="" loading="lazy" />
+            <div><blockquote><p>“{r.pull}”</p></blockquote><figcaption><a href={r.url}>{r.name}</a><br />{r.role}</figcaption></div>
+          </figure>
+        ))}
+      </section>
+      <section class="onward" id="onward" aria-labelledby="on">
+        <h2 id="on">Have another minute?</h2>
+        <p class="actions"><a class="btn solid" href={`${base}/?time=1`}>Read the one-minute version</a><a class="btn" href={`${base}/#work`}>See all my projects</a></p>
+      </section>
+    </div>
+    <template id="points">
+      {Object.entries(points).map(([id, p]) => (
+        <li data-point={id}><p class="big"><b>{p.big}</b><span>{p.under}</span></p><div><h3>{p.claim}</h3><p>{p.proof}</p>{p.page && <p class="links"><a href={to(p.page[1])}>{p.page[0]}</a></p>}</div></li>
+      ))}
+    </template>
+    <noscript><p class="lede plain">This page needs JavaScript. <a href={`${base}/`}>My main site</a> doesn’t.</p></noscript>
+    <Footer />
+  </main>
+</Base>
+<script>
+  import { owl } from '../data/owl';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const hello = $('hello'), who = $('who');
+  // Read before the visit counter tidies the address.
+  const code = [...new URLSearchParams(location.search).keys()].find((k) => /^[a-z0-9-]+-[a-z0-9]{6}$/.test(k));
+  const lost = () => { who.textContent = 'friend.'; hello.classList.add('in'); hello.removeAttribute('aria-busy'); $('sorry').hidden = $('sorry-go').hidden = false; };
+  interface Made { company: string; role: string; note: string; picks: string[]; tools: string[]; quote: number }
+  async function open() {
+    if (!code) { lost(); return; }
+    let page: Made;
+    try { const r = await fetch(`${owl.api}/for?c=${code}`, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw 0; page = await r.json(); } catch { lost(); return; }
+    // The company's name and the note were typed in by hand, so they only go in as text.
+    document.title = `Hello ${page.company}, from Ketan Keshava`;
+    who.textContent = `${page.company}.`;
+    // A long name is set smaller. The longest word decides, since names can wrap between words.
+    $('main').style.setProperty('--n', String(Math.max(6, ...page.company.split(/\s+/).map((w) => w.length + 1))));
+    document.querySelectorAll('[data-company]').forEach((el) => { el.textContent = page.company; });
+    for (const line of page.note.split('\n').filter(Boolean)) { const p = document.createElement('p'); p.textContent = line; $('note').append(p); }
+    $('post').hidden = !page.note;
+    const all = $<HTMLTemplateElement>('points').content;
+    for (const id of page.picks) { const li = all.querySelector(`[data-point="${CSS.escape(id)}"]`); if (li) $('reasons-list').append(li.cloneNode(true)); }
+    for (const t of page.tools) { const li = document.createElement('li'); li.textContent = t; $('tools').append(li); }
+    $('asked-for').hidden = !page.tools.length;
+    const quote = document.querySelector<HTMLElement>(`[data-quote="${Number(page.quote) || 0}"]`); if (quote) quote.hidden = false;
+    $('rest').hidden = false; hello.classList.add('in'); hello.removeAttribute('aria-busy');
+  }
+  void open();
+</script>

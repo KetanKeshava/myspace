@@ -2,12 +2,13 @@
  * The owl's helper. It does what the website can't do alone:
  *   POST /ask     reads an unusual question against the site's facts and answers, or says it can't
  *   POST /resume  emails the resume to someone who asked for it
+ *   GET  /for     what's on a page Ketan made for one company
  *   POST /visit   keeps a short note about a visit, and /stats shows them to Ketan (see visits.ts and stats.ts)
  * The email's wording is fixed here. The model has no part in it.
  */
 import { links } from '../../src/data/site';
 import { relevant } from './facts';
-import { digest, stats, visit, type StatsEnv } from './stats';
+import { digest, forOne, stats, visit, type StatsEnv } from './stats';
 export { Visits } from './visits';
 
 export interface Env extends StatsEnv {
@@ -21,12 +22,13 @@ const DAY = 86400, PER_IP = 3, PER_DAY = 45;
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const origin = request.headers.get('origin') ?? '', path = new URL(request.url).pathname;
+    const origin = request.headers.get('origin') ?? '', url = new URL(request.url), path = url.pathname;
     const headers = { 'access-control-allow-origin': HOMES.includes(origin) ? origin : HOMES[0], 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST', 'access-control-max-age': '86400', vary: 'origin' };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
     if (path === '/stats' || path.startsWith('/stats/')) return stats(request, env, path);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (request.method === 'GET' && path === '/') return reply({ owl: 'awake', email: Boolean(env.RESEND_API_KEY && env.TURNSTILE_SECRET), missing: (['RESEND_API_KEY', 'TURNSTILE_SECRET'] as const).filter((k) => !env[k]), stats: (env.STATS_PASSWORD?.trim().length ?? 0) >= 12 });
+    if (request.method === 'GET' && path === '/for') return forOne(request, env, url.searchParams.get('c') ?? '', headers);
     if (request.method === 'POST' && path === '/visit') {
       if (!HOMES.slice(0, env.LOCAL ? undefined : 2).includes(origin)) return new Response(null, { status: 403 });
       try { return await visit(request, env, headers); } catch (e) { console.error(path, e instanceof Error ? e.message : e); return new Response(null, { status: 204, headers }); }

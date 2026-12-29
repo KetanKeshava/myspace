@@ -1,7 +1,9 @@
 /** The private side: signing in, the stats page and the daily email. */
-import { links } from '../../src/data/site';
+import { points } from '../../src/data/points';
+import { links, recommendations } from '../../src/data/site';
+import { suit } from '../../src/owl/brain';
 import page from './stats.html';
-import { BOT, read, type Kept } from './visits';
+import { BOT, made, read, type Kept } from './visits';
 
 export interface StatsEnv {
   VISITS: { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init?: object): Promise<Response> } };
@@ -21,6 +23,16 @@ export async function visit(request: Request, env: StatsEnv, headers: Record<str
   const cf = ((request as { cf?: Record<string, unknown> }).cf ?? {}), s = (k: string) => (typeof cf[k] === 'string' ? (cf[k] as string).slice(0, 80) : '');
   await store(env, '/add', { note, ip, ua, place: { country: s('country'), region: s('region'), city: s('city'), org: s('asOrganization') } });
   return done;
+}
+
+/* A page made for one company, for anyone who has its link. */
+export async function forOne(request: Request, env: StatsEnv, code: string, headers: Record<string, string>): Promise<Response> {
+  const h = { ...headers, 'cache-control': 'no-store' };
+  if (!(await env.VISIT_PACE.limit({ key: `for${request.headers.get('cf-connecting-ip') ?? ''}` })).success) return new Response(null, { status: 429, headers: h });
+  const r = /^[a-z0-9-]{8,40}$/.test(code) ? await store(env, `/page?code=${code}`) : null;
+  if (!r?.ok) return new Response(null, { status: 404, headers: h });
+  const { company, role, note, picks, tools, quote } = await r.json() as Record<string, unknown>;
+  return Response.json({ company, role, note, picks, tools, quote }, { headers: h });
 }
 
 /* Signing in */
@@ -61,6 +73,18 @@ export async function stats(request: Request, env: StatsEnv, path: string): Prom
   if (path === '/stats/out' && request.method === 'POST') return go({ 'set-cookie': cookie('', 0) });
   const reply = async (r: Promise<Response>) => new Response((await r).body, { headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   if (path === '/stats/data' && request.method === 'GET') { const days = Math.min(365, Math.max(1, Number(url.searchParams.get('days')) || 30)); return reply(store(env, `/list?since=${Date.now() - days * 2 * 86400e3}`)); }
+  if (path === '/stats/kit' && request.method === 'GET') return Response.json({ points: Object.entries(points).map(([id, p]) => ({ id, claim: p.claim, proof: `${p.big} ${p.under}. ${p.proof}` })), quotes: recommendations.map((r) => ({ name: r.name, pull: r.pull })) }, { headers: { 'cache-control': 'no-store' } });
+  // The job description is read here and forgotten.
+  if (path === '/stats/match' && request.method === 'POST') return Response.json(suit((await request.text()).slice(0, 12000)), { headers: { 'cache-control': 'no-store' } });
+  if (path === '/stats/page' && request.method === 'POST') {
+    let b: Record<string, unknown> | null = null;
+    try { b = JSON.parse((await request.text()).slice(0, 12000)); } catch { /* answered below */ }
+    const p = made(b, Object.keys(points), recommendations.length);
+    if (!p) return new Response(null, { status: 400 });
+    const r = await store(env, '/save', p);
+    return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  }
+  if (path === '/stats/page/drop' && request.method === 'POST') return reply(store(env, `/drop?code=${encodeURIComponent(url.searchParams.get('code') ?? '')}`, {}));
   if (path === '/stats/forget' && request.method === 'POST') return reply(store(env, `/forget?id=${encodeURIComponent(url.searchParams.get('id') ?? '')}`, {}));
   return new Response(null, { status: 404 });
 }

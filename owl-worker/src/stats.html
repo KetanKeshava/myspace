@@ -52,6 +52,10 @@ summary { width: fit-content; padding: 0.35rem 0; color: var(--mark); cursor: po
 .asked li { padding: 0.6rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .asked { margin-top: 0.8rem; } .asked small { display: block; color: var(--soft); font-size: 0.875rem; }
 .none { margin-top: 0.7rem; color: var(--soft); }
 .gate { max-width: 25rem; margin: 14vh auto 0; padding: 1.8rem; display: grid; gap: 1rem; } .gate form { display: grid; gap: 0.9rem; } .gate label { display: grid; gap: 0.35rem; font-weight: 600; } .gate .oops { color: var(--mark); font-weight: 600; } .gate .oops:empty { display: none; }
+dialog { width: min(46rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); padding: 1.5rem clamp(1rem, 4vw, 2rem) 2rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card); color: var(--ink); overscroll-behavior: contain; } dialog::backdrop { background: rgb(12 5 5 / 0.75); }
+.make-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; } .make { display: grid; gap: 1.1rem; margin-top: 1rem; } .make label, .make legend { font-weight: 600; } .make label:not(.tick) { display: grid; gap: 0.35rem; } .make fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 0.9rem; min-width: 0; } .make legend { padding: 0; margin-bottom: 0.4rem; } .make small { font-weight: 400; color: var(--soft); font-size: 0.9375rem; }
+.make .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; } textarea { width: 100%; min-height: 8rem; padding: 0.7rem 0.8rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--bg); font: inherit; color: inherit; resize: vertical; } .make :is(input, textarea, select) { font-weight: 400; } .ticks-row { display: flex; flex-wrap: wrap; gap: 0 1.3rem; } .oops { color: var(--mark); font-weight: 600; } .oops:empty { display: none; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 .foot { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 @media (max-width: 40rem) { .people > li, .maker { grid-template-columns: minmax(0, 1fr); } .range label { padding-inline: 0.7rem; } }
 </style>
@@ -67,12 +71,13 @@ summary { width: fit-content; padding: 0.35rem 0; color: var(--mark); cursor: po
     <button class="btn solid" type="submit">Sign in</button>
   </form></section></main>
 <main id="desk" hidden>
-  <header class="top"><h1>Who’s been by</h1><form method="post" action="/stats/out"><button class="btn" type="submit">Sign out</button></form></header>
+  <header class="top"><h1>Who’s been by</h1><div class="row"><button class="btn solid" id="new" type="button">Make a page for a company</button><form method="post" action="/stats/out"><button class="btn" type="submit">Sign out</button></form></div></header>
   <div class="filters">
     <fieldset class="range"><legend hidden>Dates</legend><label><input type="radio" name="days" value="7" />7 days</label><label><input type="radio" name="days" value="30" checked />30 days</label><label><input type="radio" name="days" value="90" />90 days</label><label><input type="radio" name="days" value="365" />Year</label></fieldset>
     <label class="tick"><input type="checkbox" id="quiet" /> Include opens with no activity <span class="soft" id="quiet-n"></span></label>
   </div>
   <p id="oops" role="alert" hidden></p>
+  <section class="card" id="made-list" hidden><h2>Pages you’ve made</h2><p>Each one opens with the company’s name and your three best matches for the role.</p><ol class="people"></ol></section>
   <div id="data"></div>
   <section class="card"><h2>Make a personal link</h2><p>Use a different link for each application or message. When it’s opened, you’ll see which one it was.</p>
     <div class="maker"><label for="for">Who is it for?<input type="text" id="for" placeholder="Acme recruiter" autocomplete="off" maxlength="40" /></label>
@@ -80,6 +85,24 @@ summary { width: fit-content; padding: 0.35rem 0; color: var(--mark); cursor: po
       <output for="for to"><span id="made" class="soft">The name shows in the link, so keep it polite.</span><button class="btn solid" id="copy" type="button" hidden>Copy link</button></output></div></section>
   <p class="foot"><button class="btn" id="csv" type="button">Download as a spreadsheet (CSV)</button><a class="btn" href="https://ketankeshav.in/privacy/?count=no" target="_blank" rel="noopener">Don’t count my own visits</a></p>
 </main>
+<dialog id="maker" aria-labelledby="maker-t">
+  <div class="make-top"><h2 id="maker-t">Make a page for a company</h2><button class="btn" id="maker-shut" type="button">Close</button></div>
+  <form class="make" id="maker-form">
+    <div class="two"><label for="m-company">Company<input type="text" id="m-company" maxlength="60" autocomplete="off" required /></label><label for="m-role">Role <input type="text" id="m-role" maxlength="80" autocomplete="off" placeholder="Machine Learning Engineer" /></label></div>
+    <label for="m-job">Job description<textarea id="m-job" maxlength="12000" placeholder="Paste the whole thing"></textarea><small>Only used to pick your matches. It isn’t saved.</small></label>
+    <p><button class="btn solid" id="m-match" type="button">Find my best matches</button></p>
+    <div id="m-rest" class="make" hidden>
+      <p id="m-says" role="status"></p>
+      <fieldset id="m-picks"><legend>Three things you’d bring</legend></fieldset>
+      <fieldset id="m-tools" hidden><legend>Tools from their list that you’ve used</legend><div class="ticks-row"></div></fieldset>
+      <label for="m-note">Your note<textarea id="m-note" maxlength="900"></textarea><small>Say why this company. One true, specific sentence does more than anything else on the page.</small></label>
+      <label for="m-quote">Recommendation to show<select id="m-quote"></select></label>
+      <p><button class="btn solid" type="submit" id="m-save">Create the page</button></p>
+    </div>
+    <p class="oops" id="m-oops" role="alert"></p>
+  </form>
+  <div class="make" id="m-done" hidden><p id="m-link"></p><p class="row"><button class="btn solid" id="m-copy" type="button">Copy link</button><a class="btn" id="m-see" target="_blank" rel="noopener">See the page</a></p><p class="soft">Anyone with this link can open the page. When someone does, you’ll see it here.</p></div>
+</dialog>
 <div id="tip" hidden></div>
 <script nonce="__NONCE__">
 (() => {
@@ -101,8 +124,8 @@ const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n ==
 const middle = (l) => { if (!l.length) return 0; const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const tally = (list) => { const m = new Map(); for (const k of list) m.set(k, (m.get(k) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
 const secs = (v) => v.views.reduce((n, x) => n + x.secs, 0), did = (v, ...kinds) => v.events.some((e) => kinds.includes(e[2]));
-const PAGES = { '/': 'Home', '/ticketdude/': 'Ticketdude', '/sleep-staging/': 'Sleep staging', '/fine-tuning/': 'Fine-tuning', '/advising-bot/': 'Advising bot', '/animago/': 'AnimaGo', '/match/': 'The game', '/privacy/': 'Privacy' }, page = (p) => PAGES[p] ?? p;
-const PARTS = { top: 'Introduction', summary: 'Ketan in one minute', work: 'Projects', pitch: 'Play my game', experience: 'Work experience', 'open-source': 'Open source', writing: 'Writing', recommendations: 'Recommendations', certifications: 'Certifications', education: 'Education', tools: 'Skills and tools', map: 'Map', contact: 'Get in touch' }, part = (p) => PARTS[p] ?? p;
+const PAGES = { '/': 'Home', '/ticketdude/': 'Ticketdude', '/sleep-staging/': 'Sleep staging', '/fine-tuning/': 'Fine-tuning', '/advising-bot/': 'Advising bot', '/animago/': 'AnimaGo', '/match/': 'The game', '/for/': 'The page you made', '/privacy/': 'Privacy' }, page = (p) => PAGES[p] ?? p;
+const PARTS = { top: 'Introduction', summary: 'Ketan in one minute', work: 'Projects', pitch: 'Play my game', experience: 'Work experience', 'open-source': 'Open source', writing: 'Writing', recommendations: 'Recommendations', certifications: 'Certifications', education: 'Education', tools: 'Skills and tools', map: 'Map', contact: 'Get in touch', hello: 'Greeting and note', reasons: 'Three reasons', 'asked-for': 'Tools', word: 'Recommendation', onward: 'More links' }, part = (p) => PARTS[p] ?? p;
 const DID = { resume: 'Opened the resume', 'owl-resume': 'Asked the owl to email the resume', email: 'Email', phone: 'Clicked the phone number', whatsapp: 'Clicked WhatsApp', link: 'Went to', copied: 'Copied code', map: 'Opened the map', letter: 'Read a recommendation letter', theme: 'Switched to', time: 'Chose the reading time', owl: 'Opened the owl chat', asked: 'Asked the owl', job: 'Checked a job', snitch: 'Golden snitch:', game: 'The game:', demo: 'Fine-tuning demo:' };
 const QUIET = new Set(['theme', 'map', 'time']);
 const step = ([, , kind, label]) => `${DID[kind] ?? kind}${label && kind !== 'resume' ? ` ${kind === 'letter' ? `(${label})` : label}` : ''}`;
@@ -131,17 +154,18 @@ function story(v) {
     h('p', { class: 'soft' }, [`${v.device}, ${v.browser} on ${v.os}`, v.org && `Network: ${v.org}`, `Came from: ${source(v)}`, v.tz && `Time zone: ${v.tz.replace(/_/g, ' ')}`, v.lang && `Language: ${v.lang}`].filter(Boolean).map((t) => h('span', {}, t))),
     h('button', { class: 'btn', type: 'button', on: { click: async (e) => { if (!confirm('Delete this visit for good?')) return; e.target.disabled = true; const r = await fetch(`/stats/forget?id=${encodeURIComponent(v.id)}`, { method: 'POST' }); if (r.ok) load(); else e.target.disabled = false; } } }, 'Delete this visit')));
 }
-const people = (v, list) => list.length && (v.net === 'company' || v.net === 'school') && h('a', { class: 'btn', target: '_blank', rel: 'noopener noreferrer', href: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${v.name} recruiter`)}` }, 'Find recruiters there');
-const person = (v) => h('li', {}, h('div', {}, h('h3', {}, v.tag ? `“${v.tag}” link` : v.net === 'company' || v.net === 'school' ? v.name : place(v)), h('p', { class: 'soft' }, `${when(v.at)}, ${place(v)}, ${count(v.views.length, 'page')}, ${time(secs(v))}`), v.why.length > 0 && h('p', { class: 'why' }, `${v.why.join('. ')}.`)), h('div', { class: 'acts' }, people(v, v.why)), story(v));
+const people = (v, list) => list.length && (v.made || v.net === 'company' || v.net === 'school') && h('a', { class: 'btn', target: '_blank', rel: 'noopener noreferrer', href: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${v.made || v.name} recruiter`)}` }, 'Find recruiters there');
+const person = (v) => h('li', {}, h('div', {}, h('h3', {}, v.made ? v.made : v.tag ? `“${v.tag}” link` : v.net === 'company' || v.net === 'school' ? v.name : place(v)), h('p', { class: 'soft' }, `${when(v.at)}, ${place(v)}, ${count(v.views.length, 'page')}, ${time(secs(v))}`), v.why.length > 0 && h('p', { class: 'why' }, `${v.why.join('. ')}.`)), h('div', { class: 'acts' }, people(v, v.why)), story(v));
 const roll = (list, first = 8) => h('div', {}, h('ol', { class: 'people' }, list.slice(0, first).map(person)), list.length > first && h('button', { class: 'btn', type: 'button', on: { click: (e) => e.target.replaceWith(h('ol', { class: 'people' }, list.slice(first, 300).map(person))) } }, `Show ${Math.min(list.length, 300) - first} more`));
 
 /* The page */
-let got = { visits: [], now: Date.now(), worth: 3 }, days = 30, shown = [];
+let got = { pages: [], visits: [], now: Date.now(), worth: 3 }, days = 30, shown = [];
 function draw() {
+  pagesMade();
   const start = got.now - days * 864e5, all = got.visits.filter((v) => $('#quiet').checked || v.real), now = (shown = all.filter((v) => v.at >= start)), before = all.filter((v) => v.at < start), still = got.visits.filter((v) => !v.real && v.at >= start).length;
   $('#quiet-n').textContent = still ? `(${still}, often link scanners)` : '';
   const box = $('#data');
-  if (!now.length) { box.replaceChildren(card('Nobody yet', 'Visits show up here a few minutes after someone leaves the site. Make a personal link below, send it to someone, and watch for it.')); return; }
+  if (!now.length) { box.replaceChildren(card('Nobody yet', 'Visits show up here a few minutes after someone leaves the site. Make a page for a company or a personal link, send it to someone, and watch for it.')); return; }
   const events = now.flatMap((v) => v.events), views = now.flatMap((v) => v.views), heads = (l) => new Set(l.map((v) => v.who)).size, share = (l, f) => l.filter(f).length;
   const tile = (name, f, say = (n) => n.toLocaleString('en-US'), plain) => { const a = f(now), b = f(before); return h('div', {}, h('dt', {}, name), h('dd', {}, say(a)), h('small', {}, !before.length ? 'No earlier dates to compare' : a === b ? 'Same as before' : `${say(Math.abs(a - b))} ${plain ?? 'more'}`.replace(/more$/, a > b ? 'more than before' : 'fewer than before').replace(/longer$/, a > b ? 'longer than before' : 'shorter than before'))); };
   const hot = now.filter((v) => v.points >= got.worth).sort((a, b) => b.points - a.points || b.at - a.at);
@@ -162,7 +186,7 @@ function draw() {
     h('dl', { class: 'card tiles' }, tile('Visitors', heads), tile('Visits', (l) => l.length), tile('Typical reading time', (l) => Math.round(middle(l.map(secs))), (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`), 'longer'), tile('Took your resume', (l) => share(l, (v) => did(v, 'resume', 'owl-resume'))), tile('Used contact details', (l) => share(l, (v) => did(v, 'email', 'phone', 'whatsapp'))), tile('Came back', (l) => share(l, (v) => v.back > 0))),
     card('Worth a follow-up', 'The strongest signs of interest first. A network name is a clue and not proof, so write about the role and don’t mention the visit.', hot.length ? roll(hot) : h('p', { class: 'none' }, 'No strong signs yet. Personal links are the quickest way to get some.')),
     card(span > 1 ? 'Visits each week' : 'Visits each day', '', columns(buckets, ['visit'], [buckets[0][0], buckets[buckets.length >> 1][0], buckets.at(-1)[0]])),
-    tags.length > 0 && card('Your personal links', '', h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Link'), h('th', { scope: 'col', class: 'n' }, 'Visits'), h('th', { scope: 'col' }, 'Last opened'), h('th', { scope: 'col', class: 'n' }, 'Total time'), h('th', { scope: 'col' }, 'Resume'))), h('tbody', {}, tags.map(([t, l]) => h('tr', {}, h('th', { scope: 'row' }, t), h('td', { class: 'n' }, String(l.length)), h('td', {}, when(l[0].at)), h('td', { class: 'n' }, time(l.reduce((n, v) => n + secs(v), 0))), h('td', {}, l.some((v) => did(v, 'resume', 'owl-resume')) ? 'Taken' : 'No'))))))),
+    tags.length > 0 && card('Your personal links', '', h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Link'), h('th', { scope: 'col', class: 'n' }, 'Visits'), h('th', { scope: 'col' }, 'Last opened'), h('th', { scope: 'col', class: 'n' }, 'Total time'), h('th', { scope: 'col' }, 'Resume'))), h('tbody', {}, tags.map(([t, l]) => h('tr', {}, h('th', { scope: 'row' }, l[0].made ? `${l[0].made} (its own page)` : t), h('td', { class: 'n' }, String(l.length)), h('td', {}, when(l[0].at)), h('td', { class: 'n' }, time(l.reduce((n, v) => n + secs(v), 0))), h('td', {}, l.some((v) => did(v, 'resume', 'owl-resume')) ? 'Taken' : 'No'))))))),
     h('div', { class: 'pair' },
       card('Companies and schools', 'Visits from an office or campus network.', bars(nets, undefined, 'None so far. Most people browse from home or on a phone.'), other.length > 0 && h('p', { class: 'none' }, `Everyone else: ${other.join(', ')}.`)),
       card('Where they are', 'City is approximate.', bars(tally(now.map(place)))),
@@ -193,6 +217,65 @@ async function load() {
 for (const r of document.querySelectorAll('[name=days]')) r.addEventListener('change', load);
 $('#quiet').addEventListener('change', draw);
 load();
+
+/* Pages made for one company */
+const at = (code) => `https://ketankeshav.in/for/?${code}`;
+const copied = async (b, value, label) => { try { await navigator.clipboard.writeText(value); b.textContent = 'Copied'; } catch { b.textContent = 'Couldn’t copy'; } setTimeout(() => { b.textContent = label; }, 1800); };
+function pagesMade() {
+  $('#made-list').hidden = !got.pages.length;
+  $('#made-list ol').replaceChildren(...got.pages.map((p) => {
+    const seen = got.visits.filter((v) => v.tag === p.code && v.real);
+    return h('li', {}, h('div', {}, h('h3', {}, p.company), h('p', { class: 'soft' }, [p.role, `made ${new Date(p.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`, seen.length ? `opened ${seen.length === 1 ? 'once' : `${seen.length} times`}, last on ${when(seen[0].at)}` : 'not opened yet'].filter(Boolean).join(', '))),
+      h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', on: { click: (e) => copied(e.target, at(p.code), 'Copy link') } }, 'Copy link'), h('a', { class: 'btn', href: `${at(p.code)}&count=no`, target: '_blank', rel: 'noopener' }, 'See it'), h('button', { class: 'btn', type: 'button', on: { click: () => edit(p) } }, 'Edit'),
+        h('button', { class: 'btn', type: 'button', on: { click: async () => { if (!confirm(`Delete the page for ${p.company}? Its link will stop working.`)) return; await fetch(`/stats/page/drop?code=${encodeURIComponent(p.code)}`, { method: 'POST' }); load(); } } }, 'Delete')));
+  }));
+}
+const maker = $('#maker'); let kit = null, editing = '', noted = false;
+const opening = () => `I’m interested in ${$('#m-role').value.trim() ? `the ${$('#m-role').value.trim()} role` : 'working with you'}, and I made this page so you don’t have to dig. It has the three things I’d bring with me.`;
+function choices(picks, tools, off = []) {
+  $('#m-picks').replaceChildren($('#m-picks legend'), ...[0, 1, 2].map((i) => {
+    const proof = h('small', { id: `m-proof-${i}` }), pick = h('select', { 'aria-label': `Match ${i + 1}`, 'aria-describedby': `m-proof-${i}` }, kit.points.map((p) => h('option', { value: p.id, selected: p.id === picks[i] }, p.claim)));
+    const tell = () => { proof.textContent = kit.points.find((p) => p.id === pick.value).proof; }; pick.addEventListener('change', tell); tell(); return h('div', {}, pick, proof);
+  }));
+  $('#m-tools').hidden = !tools.length; $('#m-tools div').replaceChildren(...tools.map((t) => h('label', { class: 'tick' }, h('input', { type: 'checkbox', value: t, checked: !off.includes(t) }), t)));
+  $('#m-rest').hidden = false;
+}
+async function begin() {
+  $('#m-oops').textContent = ''; $('#m-says').textContent = ''; $('#m-done').hidden = true; $('#maker-form').hidden = false; $('#m-rest').hidden = true; $('#maker-form').reset(); editing = ''; noted = false; $('#m-save').textContent = 'Create the page'; $('#maker-t').textContent = 'Make a page for a company';
+  maker.showModal();
+  if (!kit) { const r = await fetch('/stats/kit').catch(() => null); if (!r?.ok) { $('#m-oops').textContent = 'That didn’t load. Close this and try again.'; return false; } kit = await r.json(); $('#m-quote').replaceChildren(...kit.quotes.map((q, i) => h('option', { value: String(i) }, `${q.name}: “${q.pull}”`))); }
+  return true;
+}
+async function edit(p) {
+  if (!(await begin())) return;
+  editing = p.code; noted = true; $('#maker-t').textContent = `Edit the page for ${p.company}`; $('#m-save').textContent = 'Save changes';
+  $('#m-company').value = p.company; $('#m-role').value = p.role; $('#m-note').value = p.note; $('#m-quote').value = String(p.quote); choices(p.picks, p.tools);
+}
+$('#new').addEventListener('click', begin); $('#maker-shut').addEventListener('click', () => maker.close());
+$('#m-note').addEventListener('input', () => { noted = true; });
+$('#m-role').addEventListener('input', () => { if (!noted) $('#m-note').value = opening(); });
+$('#m-match').addEventListener('click', async () => {
+  if (!kit) return;
+  $('#m-oops').textContent = '';
+  const job = `${$('#m-role').value}\n${$('#m-job').value}`, r = await fetch('/stats/match', { method: 'POST', body: job }).catch(() => null);
+  if (!r?.ok) { $('#m-oops').textContent = 'That didn’t work. Try again in a minute.'; return; }
+  const m = await r.json(), found = m.best.length === 3;
+  choices(found ? m.best : ['production', 'owner', 'llm'], m.tools);
+  if (!noted) $('#m-note').value = opening();
+  $('#m-quote').value = m.near ? String(Math.max(0, kit.quotes.findIndex((q) => /adapts to new/.test(q.pull)))) : '0';
+  $('#m-says').textContent = [!found ? 'I couldn’t tell much from that, so these are your usual strongest three. Pick others if they fit better.' : m.near ? 'This one is a little outside your main field, so check these carefully.' : 'A good match. Change anything you like.', m.missing.length ? `They also ask for things that aren’t on your site: ${m.missing.join(', ')}. That stays between us.` : ''].filter(Boolean).join(' ');
+});
+$('#maker-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); if ($('#m-rest').hidden) { $('#m-match').click(); return; }
+  const picks = [...document.querySelectorAll('#m-picks select')].map((s) => s.value);
+  if (new Set(picks).size < 3) { $('#m-oops').textContent = 'Two of your three matches are the same. Pick a different one.'; return; }
+  $('#m-oops').textContent = ''; $('#m-save').disabled = true;
+  const r = await fetch('/stats/page', { method: 'POST', body: JSON.stringify({ code: editing, company: $('#m-company').value, role: $('#m-role').value, note: $('#m-note').value, picks, tools: [...document.querySelectorAll('#m-tools input:checked')].map((t) => t.value), quote: Number($('#m-quote').value) }) }).catch(() => null);
+  $('#m-save').disabled = false;
+  if (!r?.ok) { $('#m-oops').textContent = 'That didn’t save. Check the company name and try again.'; return; }
+  const p = await r.json(); $('#maker-form').hidden = true; $('#m-done').hidden = false; $('#maker-t').textContent = editing ? 'Saved' : `Your page for ${p.company} is ready`; $('#m-link').textContent = at(p.code); $('#m-see').href = `${at(p.code)}&count=no`; $('#m-copy').focus(); load();
+});
+$('#m-copy').addEventListener('click', (e) => copied(e.target, $('#m-link').textContent, 'Copy link'));
 
 /* Personal links */
 const make = () => { const tag = $('#for').value.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), to = $('#to').value; $('#copy').hidden = !tag; $('#made').className = tag ? '' : 'soft'; $('#made').textContent = tag ? `https://ketankeshav.in/${to}${to.includes('?') ? '&' : '?'}from=${tag}` : 'The name shows in the link, so keep it polite.'; $('#copy').textContent = 'Copy link'; };

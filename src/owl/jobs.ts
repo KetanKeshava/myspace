@@ -13,7 +13,7 @@ const learner = recommendations.find((r) => /adapts to new technolog/i.test(r.pu
 const any = <T,>(from: T[]) => from[Math.floor(Math.random() * from.length)];
 
 /* Reasons: a claim, the evidence, and the words in a job description that make it worth saying. */
-const REASONS: Record<string, [claim: string, proof: string, asked: RegExp]> = {
+export const REASONS: Record<string, [claim: string, proof: string, asked: RegExp]> = {
   llm: ['Training language models is his day job.', 'At EY he’s building the platform that fine-tunes them for an enterprise, with SFT, LoRA, QLoRA and DPO.', /fine[- ]?tun\w*|\bllms?\b|language models?|gen(erative )?ai|\bq?lora\b|\bdpo\b|\brlhf\b|\bnlp\b|transformers?/gi],
   production: ['His models leave the notebook.', 'At Apnimed he owned 8 of them behind one API in production, scoring a full night of sleep in under 2 seconds on a CPU.', /machine learning|deep learning|\bml\b|mlops|inference|pytorch|model (deploy|serv|monitor)\w*|in production/gi],
   rag: ['He turns AI into saved hours.', 'The in-house language model he tuned and paired with retrieval cut clinical report review from 3 hours to 15 minutes.', /\brag\b|retrieval|vector|embeddings?|automat\w+|chatbots?/gi],
@@ -98,21 +98,29 @@ export function tease(raw: string): Reply {
 }
 
 const count = (text: string, r: RegExp) => new Set((text.match(r) ?? []).map((s) => s.toLowerCase())).size;
-/** Null when there's nothing in the text to go on. */
-export function fit(raw: string, tools: string[], missing: [string, RegExp, string?][]): Reply | null {
-  if (isOdd(raw, tools.length)) return tease(raw);
+/** The strongest reasons for a job, best first. Null when it isn't his kind of job or there's nothing to go on. */
+export function rank(raw: string, tools: string[], missing: [string, RegExp, string?][]) {
+  if (isOdd(raw, tools.length)) return null;
   const head = raw.slice(0, 160);
   const ranked = FIELDS.map((f) => ({ f, n: (f.title.test(head) ? (f.id === 'soft' ? 5 : 10) : f.title.test(raw) ? 3 : 0) + Math.min(count(raw, f.hints), 6) })).sort((a, b) => b.n - a.n);
   const asked = (Object.keys(REASONS) as Reason[]).map((id) => ({ id, n: Math.min(count(raw, REASONS[id][2]), 4) }));
-  const long = raw.split(/\s+/).length > 45;
-  if (!ranked[0].n && !tools.length && !missing.length) return long && /\b(responsibilit\w+|requirements?|qualifications?|shifts?|hiring|candidates?|salary|duties|apply)\b/i.test(raw) ? tease(raw) : null;
-
+  if (!ranked[0].n && !tools.length && !missing.length) return null;
   // One passing mention of the cloud doesn't make it a cloud job
   const vague = !ranked[0].n || (ranked[0].f.near && ranked[0].n < 2 && tools.length > 0);
   const field = vague ? FIELDS.find((f) => f.id === 'soft')! : ranked[0].f;
   const near = field.near || missing.length > tools.length + 1 || (!ranked[0].n && !tools.length);
   // Start from what suits the field, then let the job description's own words reorder it.
-  const best = asked.map(({ id, n }) => { const i = field.lead.indexOf(id); return { id, n: n + (i < 0 ? 0 : 3.5 - i * 0.6) + (n && (id === 'health' || id === 'money') ? 3 : 0) }; }).sort((a, b) => b.n - a.n).slice(0, near ? 2 : 3).map(({ id }) => REASONS[id]);
+  const best = asked.map(({ id, n }) => { const i = field.lead.indexOf(id); return { id, n: n + (i < 0 ? 0 : 3.5 - i * 0.6) + (n && (id === 'health' || id === 'money') ? 3 : 0) }; }).sort((a, b) => b.n - a.n).map(({ id }) => id);
+  return { field, near, best };
+}
+/** Null when there's nothing in the text to go on. */
+export function fit(raw: string, tools: string[], missing: [string, RegExp, string?][]): Reply | null {
+  if (isOdd(raw, tools.length)) return tease(raw);
+  const long = raw.split(/\s+/).length > 45;
+  const r = rank(raw, tools, missing);
+  if (!r) return long && /\b(responsibilit\w+|requirements?|qualifications?|shifts?|hiring|candidates?|salary|duties|apply)\b/i.test(raw) ? tease(raw) : null;
+
+  const { field, near } = r, best = r.best.slice(0, near ? 2 : 3).map((id) => REASONS[id]);
 
   const text = [near && !field.near ? any(['Not a perfect overlap, but don’t fly off just yet.', 'Some of this would be new to him, and that’s never stopped him before.']) : fresh(field.open)];
   text.push(...best.map(([claim, proof], i) => `**${near ? '' : `${i + 1}. `}${claim}** ${proof}`));

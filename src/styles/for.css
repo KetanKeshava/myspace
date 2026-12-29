@@ -1,0 +1,42 @@
+/* The page made for one company: a greeting, a letter, three reasons */
+.hello { position: relative; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 2.5rem clamp(2rem, 5vw, 6rem); min-height: min(calc(100svh - 4rem), 54rem); background: var(--hero); color: var(--hero-text); --ink: var(--hero-text); --bg: var(--hero); --mark: var(--hero-ink); }
+main > section.hello.hello { margin-top: 0; padding: clamp(2rem, 4vw, 4rem) var(--pad); }
+.hello::after { content: ''; position: absolute; inset: auto 0 0; height: 0.9rem; background: var(--scarf); }
+.hello h1 { font-size: clamp(3.4rem, 9vw, 9rem); line-height: 0.92; color: var(--hero-ink); }
+.hello h1 span { display: block; }
+.hello .who { min-height: 1em; font-size: min(1em, calc(var(--room, 50vw) / var(--n, 8) / 0.5)); overflow-wrap: anywhere; }
+.hello [hidden] { display: none; }
+.hello .lede, .hello .actions { grid-column: 1 / -1; max-width: 40rem; }
+.post { position: relative; padding-bottom: 2.2rem; rotate: 1.4deg; }
+.slip { padding: clamp(1.5rem, 3vw, 2.8rem) clamp(1.3rem, 2.6vw, 2.6rem) clamp(2.4rem, 4vw, 3.4rem); background: #fbf1d6; color: #35160f; box-shadow: 0 1.2rem 2.6rem rgb(0 0 0 / 0.32); font-size: 1.25rem; line-height: 1.5; }
+.slip p + p { margin-top: 0.8em; }
+.slip .signed { margin-top: 1.1rem; font: italic 400 2.1rem/1 var(--display); }
+.post > svg { position: absolute; right: clamp(1.2rem, 3vw, 2.6rem); bottom: 0; width: 5.6rem; color: #a3161d; --hole: #f0bd45; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35)); }
+.post svg text { font-family: var(--display); }
+#rest > section { padding: 0 var(--pad); margin-top: var(--gap); }
+.three h2 { max-width: min(100%, 13em); font-size: min(clamp(2.6rem, 5.8vw, 5.4rem), calc(88vw / var(--n, 8) / 0.5)); overflow-wrap: anywhere; }
+.three ol { margin-top: clamp(2rem, 4vw, 3.5rem); }
+.three li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1.2rem clamp(2rem, 5vw, 6rem); padding: clamp(2rem, 4vw, 3.6rem) 0; border-top: 1px solid var(--line); }
+.three li:last-child { border-bottom: 1px solid var(--line); }
+.big b { display: block; font: 400 clamp(3.2rem, 7.4vw, 7.4rem)/0.95 var(--display); letter-spacing: -0.02em; color: var(--mark); text-wrap: balance; }
+.big span { display: block; margin-top: 0.7rem; font-size: 1.1875rem; color: var(--soft); }
+.three h3 { font-size: clamp(1.6rem, 2.3vw, 2.1rem); }
+.three h3 + p { max-width: 34rem; margin: 0.6rem 0 0.9rem; font-size: 1.1875rem; }
+.asked-for h2, .onward h2 { font-size: clamp(2.1rem, 3.6vw, 3.4rem); }
+.asked-for ul { display: flex; flex-wrap: wrap; gap: 0.2em 0.9em; margin-top: 1.2rem; font: 400 clamp(1.7rem, 3vw, 2.7rem)/1.25 var(--display); color: var(--mark); }
+.word figure:not([hidden]) { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: center; gap: clamp(1.2rem, 3vw, 3rem); }
+.word img { border-radius: 0.3rem; }
+.word blockquote { max-width: 24ch; max-width: min(100%, 52rem); font: 400 clamp(1.8rem, 3.4vw, 3.1rem)/1.1 var(--display); text-wrap: balance; }
+.word figcaption { margin-top: 0.9rem; } .word figcaption a { font-weight: 640; }
+.onward .actions { margin-top: 1.4rem; }
+@media (max-width: 50rem) {
+  .hello { --room: 88vw; grid-template-columns: minmax(0, 1fr); align-content: center; min-height: calc(82svh - 4rem); }
+  .hello h1 { font-size: clamp(3.6rem, 19vw, 7rem); }
+  .three li { grid-template-columns: minmax(0, 1fr); }
+  .word figure:not([hidden]) { grid-template-columns: minmax(0, 1fr); } .word img { width: 6.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hello .who { opacity: 0; translate: 0 0.12em; transition: opacity 0.5s, translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); } .hello.in .who { opacity: 1; translate: 0 0; }
+  .hello.in .post { animation: delivered 0.9s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  @keyframes delivered { from { opacity: 0; translate: 3rem -5rem; rotate: 9deg; } }
+}
