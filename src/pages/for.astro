@@ -38,7 +38,7 @@ const to = (href: string) => (href.startsWith('#') ? `${base}/${href}` : `${base
         {recommendations.map((r, i) => (
           <figure data-quote={i} hidden>
             <img src={`${base}/img/${r.img}.webp`} width="160" height="160" alt="" loading="lazy" />
-            <div><blockquote><p>“{r.pull}”</p></blockquote><figcaption><a href={r.url}>{r.name}</a><br />{r.role}</figcaption></div>
+            <div><blockquote><p>“{r.pull}”</p></blockquote><figcaption>{r.url ? <a href={r.url}>{r.name}</a> : r.name}<br />{r.role}</figcaption></div>
           </figure>
         ))}
       </section>

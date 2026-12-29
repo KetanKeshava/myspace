@@ -21,6 +21,14 @@ const people: [number, number][] = [[160, 100], [66, 52], [254, 46], [78, 152], 
     <path fill="none" stroke="var(--p-ink)" stroke-width="4" d="M160 100 66 52M160 100l94-54M160 100 78 152M160 100l90 50M66 52l12 100M254 46l-4 104" />
     {people.map(([x, y], i) => <circle cx={x} cy={y} r={i ? 20 : 30} fill={i ? 'var(--p-ink)' : 'var(--p-pop)'} />)}
   </>}
+  {kind === 'drone' && <>
+    <path fill="var(--p-pop)" opacity="0.28" d="M148 74h24l34 74h-92z" />
+    <g fill="none" stroke="var(--p-ink)" stroke-width="5" stroke-linecap="round"><path d="M106 40h108M106 40v-10M214 40v-10M140 66l-10 14M180 66l10 14" /><path stroke-width="4" d="M82 28h48M190 28h48" /></g>
+    <rect x="130" y="36" width="60" height="32" rx="12" fill="var(--p-ink)" /><circle cx="160" cy="55" r="7" fill="var(--p-pop)" />
+    <path fill="none" stroke="var(--p-ink)" stroke-width="5" stroke-linecap="round" d="M22 184h276M34 96v96M286 96v96M34 128h58M228 128h58" />
+    {[[46, 98, 34], [246, 104, 28], [46, 152, 30], [82, 160, 22], [196, 156, 26], [230, 148, 36]].map(([x, y, w]) => <rect x={x} y={y} width={w} height={(y < 128 ? 125 : 181) - y} rx="3" fill="var(--p-ink)" />)}
+    <rect x="136" y="142" width="48" height="39" rx="3" fill="var(--p-pop)" /><path stroke="var(--p-bg)" stroke-width="5" d="M160 142v15" />
+  </>}
   {kind === 'steps' && <>
     {[0, 1, 2, 3].map((i) => <rect x={48 + i * 58} y={142 - i * 32} width="50" height={34 + i * 32} rx="4" fill={i === 3 ? 'var(--p-pop)' : 'var(--p-ink)'} />)}
   </>}

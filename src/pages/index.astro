@@ -144,7 +144,7 @@ const cover = (slug: string) => ({ style: `view-transition-name: cover-${slug}` 
         <h3>More projects</h3>
         <ul>
           {more.map((p) => (
-            <li>
+            <li class:list={[p.wide && 'wide']} id={p.art === 'drone' ? 'drones' : undefined}>
               <div class="tile" data-tone={p.tone}><Small kind={p.art!} /></div>
               <div class="about">
                 <h4>{p.name}</h4>
@@ -244,7 +244,7 @@ const cover = (slug: string) => ({ style: `view-transition-name: cover-${slug}` 
     </section>
 
     <section class="people" id="recommendations" aria-labelledby="re-t">
-      <div class="heading"><h2 id="re-t">Recommendations</h2><p>Letters from people who’ve supervised me.</p></div>
+      <div class="heading"><h2 id="re-t">Recommendations</h2><p>Letters from people who’ve supervised and taught me.</p></div>
       <Letters />
     </section>
 
@@ -276,6 +276,7 @@ const cover = (slug: string) => ({ style: `view-transition-name: cover-${slug}` 
             <li><Hourglass color="#d8232f" shade="#8f1019" /><p><b>25+</b>hackathons won</p></li>
             <li><Hourglass color="#e3a52c" shade="#8f5d0c" /><p><b>25+</b><a href={links.githubEarlier}>IEEE event sites</a> with public code</p></li>
           </ul>
+          <p>The wins include Best Design at the 2025 Civic Tech Hackathon for <a href={`${base}/animago/`}>AnimaGo</a>, and third place at TCS EngiNX 2019 for <a href="#drones">warehouse drones</a>, in a contest that over 100,000 students signed up for.</p>
           <p>I’m a long-time IEEE volunteer with the Bangalore Section, and have built websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE.</p>
         </div>
       </div>

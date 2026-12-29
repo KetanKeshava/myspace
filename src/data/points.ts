@@ -24,5 +24,5 @@ export const points: Record<string, Point> = {
   money: { big: '100,000+', under: 'loan records', claim: 'I know lending.', proof: 'I worked on the admin portal that held them at KreditBee, built a loan pre-approval dashboard, and helped lower fraud by 15%.', page: ['See my work at KreditBee', '#experience'] },
   certified: { big: '5 certifications', under: 'from Databricks', claim: 'I have the paperwork too.', proof: 'They cover machine learning, generative AI and data, and include Machine Learning Professional.', page: ['See the certificates', '#certifications'] },
   open: { big: `${merged} merged`, under: 'open source fixes', claim: 'Other engineers use my fixes.', proof: `I’ve sent ${contributions.prs.length} pull requests to ${Object.keys(contributions.repos).length} open-source projects, curl among them.`, page: ['See my contributions', '#open-source'] },
-  drive: { big: '25+', under: 'hackathons won', claim: 'I finish things fast.', proof: 'One of them brought home Best Design, for an app that recognizes wildlife.', page: ['See AnimaGo', 'animago/'] },
+  drive: { big: '25+', under: 'hackathons won', claim: 'I finish things fast.', proof: 'One of them brought home Best Design, for an app that recognizes wildlife. Another was third place at TCS EngiNX 2019, which over 100,000 students signed up for.', page: ['See AnimaGo', 'animago/'] },
 };

@@ -89,8 +89,8 @@ export const ticketdude = {
 export interface Project { name: string; line: string; detail: string; page?: string; stack: string[]; links: [string, string][];
   /** Time before and after, as a label and in minutes. */
   saved?: [string, number, string, number];
-  /** Drawing in Small.astro and the color it sits on. */
-  art?: string; tone?: string }
+  /** Drawing in Small.astro and the color it sits on. A wide one gets a row to itself. */
+  art?: string; tone?: string; wide?: boolean }
 export const projects: Project[] = [
   {
     name: 'Live fine-tuning', page: 'fine-tuning', line: 'A small language model, before and after training',
@@ -117,6 +117,11 @@ export const projects: Project[] = [
     name: 'Cerebra Auto CLI', saved: ['3 hours', 180, '20 minutes', 20], line: 'Sleep-study setup, from 3 hours to 20 minutes',
     detail: 'A command-line tool that automates EDF file ingestion, patch validation and scoring workflows, using multithreading and centralized logging. Proprietary work.',
     stack: ['Python', 'CLI', 'EDF'], links: [],
+  },
+  {
+    name: 'Warehouse automation using drones', art: 'drone', tone: 'ticket', wide: true, line: 'Hackathon win: third place, TCS EngiNX 2019',
+    detail: 'Drones that take over some of the manual work in a warehouse. I built it in a team of four during my undergraduate degree. Over 100,000 students from 400 institutes across India registered for the contest, and five teams reached the final in Kolkata. We came home with third place and a ₹100,000 prize.',
+    stack: ['Drones'], links: [['TCS announcement', 'https://www.tcs.com/who-we-are/newsroom/press-release/tcs-enginx-2019'], ['News coverage', 'https://www.equitybulls.com/news/256445/bangalore-students-emerge-as-2nd-runners-up-of-tcs-enginx-2019']],
   },
   {
     name: 'Sleep apnea mobile app', art: 'snore', tone: 'sleep', line: 'Snore detection in real time, on the phone',
@@ -191,7 +196,7 @@ export const essays: [string, string][] = [
   ['Redesigning the Walmart shopping cart', m + 'redesigning-the-walmart-shopping-cart-experience-a-user-first-approach-c0923ca6b9ac'],
 ];
 
-export const recommendations: { name: string; role: string; how: string; img: string; url: string; pull: string; full: string[]; facts?: [string, string][] }[] = [
+export const recommendations: { name: string; role: string; how: string; img: string; url?: string; pull: string; full: string[]; facts?: [string, string][] }[] = [
   {
     name: 'Lindsay Werner', role: 'Director of Graduate Student Services, Northeastern University', how: 'Supervised me from July 2024 to December 2025',
     facts: [['$40,000+', 'saved by moving the department to Adobe Sign'], ['5,000+', 'people moved over'], ['40,000', 'submissions a year']],
@@ -218,6 +223,15 @@ export const recommendations: { name: string; role: string; how: string; img: st
     full: [
       'I had the pleasure of working with Ketan Keshava on several technical projects at the IEEE and I was consistently impressed by his strong engineering acumen, problem-solving mindset, and dedication to excellence. Ketan brings a unique blend of technical expertise and curiosity to every task he undertakes. He quickly grasps complex concepts and adapts to new technologies with remarkable speed, often going beyond what is required to deliver thoughtful and well-engineered solutions. His approach to challenges is both analytical and innovative, which made him an invaluable contributor to our team.',
       'Beyond his technical skills, Ketan stands out for his commitment to continuous learning and his willingness to take initiative. He approaches every project with professionalism, a positive attitude, and a genuine passion for building impactful systems. His ability to collaborate effectively and his eagerness to learn make him a pleasure to work with. I have no doubt that Ketan will continue to excel in his career and make significant contributions wherever he goes. I strongly recommend him to any organization looking for a talented, motivated, and forward-thinking engineer.',
+    ],
+  },
+  {
+    name: 'Dr. Aditya Pai H', role: 'Associate Professor, Dayananda Sagar University', how: 'My undergraduate professor, who mentored our drone project', img: 'pai',
+    facts: [['Third place', 'at TCS EngiNX 2019'], ['₹100,000', 'prize for our team of four']],
+    pull: 'A great team player.',
+    full: [
+      'I know Ketan Keshav closely for having mentoring him for the project work, “Warehouse Automation Using Drones”. The main aim of this project is to reduce the human effort handling using drones. The team of four had secured the second runner-up in TCS EngiNX 2019 and eventually won Rs. 1,00,000 cash prize money. Ketan has been more proactive and completed all his tasks in the given time. Ketan is also a great team player as he had shared great bondage with his teammates for completing his project.',
+      'Here’s wishing Ketan all the best for his future endeavours.',
     ],
   },
 ];
