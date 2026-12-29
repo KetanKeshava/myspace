@@ -4,7 +4,7 @@ import data from '../data/catch.json';
 const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/catch/`, first = data.samples[0];
 const parts = [['clear', 'Sharp', 40], ['large', 'Close', 30], ['centred', 'Centered', 30]];
 ---
-<section class="catching" id="catch" data-tone="animal" data-root={root} data-state="new" aria-labelledby="catch-t">
+<section class="catching" id="catch" data-clear data-clear data-tone="animal" data-root={root} data-state="new" aria-labelledby="catch-t">
   <header class="catch-top">
     <h2 id="catch-t">Catch one now</h2>
     <p>Pick a photo or use your own. The page finds the animal, names it, cuts it out as a sticker and scores your shot.</p>

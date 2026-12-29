@@ -20,7 +20,7 @@ import { links } from '../data/site';
         </ol>
         <p class="soft">Rather write? <a href={`mailto:${links.email}`}>{links.email}</a></p>
       </div>
-      <form class="slip" id="book" novalidate data-email={links.email}>
+      <form class="slip" id="book" data-clear novalidate data-email={links.email}>
         <fieldset class="days"><legend>Pick a day</legend><div id="days"></div></fieldset>
         <fieldset class="times"><legend>Pick a time <small id="zone"></small></legend><div id="times"></div></fieldset>
         <div class="picked" id="picked" role="status"></div>

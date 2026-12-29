@@ -5,7 +5,6 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Potion from '../components/Potion.astro';
 import Trail from '../components/Trail.astro';
-import Owl from '../components/Owl.astro';
 import Art from '../components/Art.astro';
 import Career from '../components/Career.astro';
 import Candles from '../components/Candles.astro';
@@ -37,7 +36,8 @@ const wall = Object.entries(repos).sort((a, b) => b[1].stars - a[1].stars).map((
 const [latest, ...older] = posts;
 const quick = projects.filter((p) => p.saved);
 const more = projects.filter((p) => p.art);
-const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transition-name: cover-${slug}` });
+const cover = (slug: string) => ({ style: `view-transition-name: cover-${slug}` });
+// The whole card opens the story. Its button goes straight to the thing itself.
 ---
 <Base title="Ketan Keshava, machine learning and full-stack engineer" description="Ketan Keshava trains language models and builds the software around them. Senior Machine Learning Engineer at EY, founder of Ticketdude.">
   <Header />
@@ -80,44 +80,38 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
     </section>
 
     <section class="work" id="work" data-nav="work" tabindex="-1" aria-labelledby="wo-t">
-      <div class="heading"><h2 id="wo-t">Projects</h2><p>Things I’ve built, from a ticketing company to models that read sleep. Open any of the five below for the full story.</p></div>
+      <div class="heading"><h2 id="wo-t">Projects</h2><p>Things I’ve built, from a ticketing company to models that read sleep. Open a card for the story behind it, or press play and try it yourself.</p></div>
       <div class="covers">
-        <a class="cover wide" data-tone="ticket" {...cover('ticketdude')}>
+        <div class="cover wide" data-tone="ticket" {...cover('ticketdude')}>
           <div class="cover-text">
-            <h3>Ticketdude</h3>
+            <h3><a href={`${base}/ticketdude/`}>Ticketdude</a></h3>
             <p>I started a company that runs other people’s events. Passes, check-in at the door, and certificates afterwards.</p>
             <dl class="stats">{ticketdude.stats.map(([n, l]) => <div><dt>{l}</dt><dd>{n}</dd></div>)}</dl>
+            <p class="cover-do"><a class="play" href="https://ticketdude.app"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v12l10-6z" /></svg>See it live</a><span aria-hidden="true">Read the story</span></p>
           </div>
           <div class="cover-art"><Art kind="ticket" /></div>
-        </a>
-        <a class="cover" data-tone="tuning" {...cover('fine-tuning')}>
-          <div class="cover-text"><h3>Live fine-{'\u2060'}tuning</h3><p>A small language model, before and after I trained it. It runs in your browser, so you can try it.</p></div>
+        </div>
+        <div class="cover" data-tone="tuning" {...cover('fine-tuning')}>
+          <div class="cover-text"><h3><a href={`${base}/fine-tuning/`}>Live fine-{'\u2060'}tuning</a></h3><p>A small language model, before and after I trained it. It runs right in your browser.</p></div>
           <div class="cover-art"><Extract /></div>
-        </a>
-        <a class="cover" data-tone="sleep" {...cover('sleep-staging')}>
-          <div class="cover-text"><h3>Sleep staging</h3><p>Eight hours of sleep, scored in under two seconds. Production models at Apnimed.</p></div>
+          <p class="cover-do"><a class="play" href={`${base}/fine-tuning/#try`}><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v12l10-6z" /></svg>Try the model</a><span aria-hidden="true">Read the story</span></p>
+        </div>
+        <div class="cover" data-tone="sleep" {...cover('sleep-staging')}>
+          <div class="cover-text"><h3><a href={`${base}/sleep-staging/`}>Sleep staging</a></h3><p>Eight hours of sleep, scored in under two seconds. Production models at Apnimed.</p></div>
           <div class="cover-art"><Art kind="hypnogram" /></div>
-        </a>
-        <a class="cover" data-tone="bot" {...cover('advising-bot')}>
-          <div class="cover-text"><h3>COE Advising Bot</h3><p>Answers for 10,000+ Northeastern students, at any hour.</p></div>
+          <p class="cover-do"><a class="play" href={`${base}/sleep-game/`}><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v12l10-6z" /></svg>Play the sleep game</a><span aria-hidden="true">Read the story</span></p>
+        </div>
+        <div class="cover" data-tone="bot" {...cover('advising-bot')}>
+          <div class="cover-text"><h3><a href={`${base}/advising-bot/`}>COE Advising Bot</a></h3><p>Answers for 10,000+ Northeastern students, at any hour.</p></div>
           <div class="cover-art"><Art kind="branches" /></div>
-        </a>
-        <a class="cover" data-tone="animal" {...cover('animago')}>
-          <div class="cover-text"><h3>AnimaGo</h3><p>A game where the creatures you collect are real. Best Design, Civic Tech Hackathon 2025.</p></div>
-          <div class="cover-art"><Art kind="fox" /></div>
-        </a>
+          <p class="cover-do"><a class="play" href="https://coehusky.vercel.app/"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v12l10-6z" /></svg>Try the bot</a><span aria-hidden="true">Read the story</span></p>
+        </div>
+        <div class="cover" data-tone="animal" {...cover('animago')}>
+          <div class="cover-text"><h3><a href={`${base}/animago/`}>AnimaGo</a></h3><p>A game where the creatures you collect are real. Best Design, Civic Tech Hackathon 2025.</p></div>
+          <div class="cover-art"><Art kind="fox" /><img src={`${base}/img/fox-sticker.webp`} width="520" height="349" alt="" loading="lazy" /></div>
+          <p class="cover-do"><a class="play" href={`${base}/animago/#catch`}><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1v12l10-6z" /></svg>Catch an animal</a><span aria-hidden="true">Read the story</span></p>
+        </div>
       </div>
-      <a class="lead with-sticker" data-tone="animal" href={`${base}/animago/#catch`}>
-        <strong>Catch an animal</strong>
-        <span>Give the page a photo. It names the animal, cuts it out as a sticker and scores your shot, all on your own device.</span>
-        <u>Catch one</u>
-        <img src={`${base}/img/fox-sticker.webp`} width="520" height="349" alt="" loading="lazy" />
-      </a>
-      <a class="lead" data-tone="sleep" href={`${base}/sleep-game/`}>
-        <strong>Beat my sleep model</strong>
-        <span>Read a real night of sleep from a watch. Then see who came closer to the sleep lab: you, or a model I trained on public data.</span>
-        <u>Play a night</u>
-      </a>
       <div class="concepts">
         <div class="lessons-head"><h3>Microsoft product concepts</h3><p>Five working prototypes, each built around one idea. Independent concepts, not affiliated with Microsoft.</p></div>
         <ul>
@@ -299,5 +293,4 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
     <Trail />
     <Footer />
   </main>
-  <Owl />
 </Base>

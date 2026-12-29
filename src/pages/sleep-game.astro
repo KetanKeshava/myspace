@@ -30,7 +30,7 @@ const paper = 'https://doi.org/10.1093/sleep/zsz180', source = 'https://physione
         <h2 id="play-t" tabindex="-1">Night of the <span id="which">hare</span></h2>
         <p id="how">Drag across the four rows to draw the night. It all starts as light sleep.</p>
       </header>
-      <div class="chart" id="chart">
+      <div class="chart" id="chart" data-clear>
         <div class="read" aria-hidden="true"><span id="read">Move over the chart to read it</span></div>
         <div class="row pulse"><div class="tag"><b>Heart rate</b><small id="beats"></small></div><div class="plot"><svg id="heart" preserveAspectRatio="none" aria-hidden="true"><path /></svg></div></div>
         <div class="row moves"><div class="tag"><b>Movement</b></div><div class="plot"><svg id="move" preserveAspectRatio="none" aria-hidden="true"><path /></svg></div></div>
@@ -48,7 +48,7 @@ const paper = 'https://doi.org/10.1093/sleep/zsz180', source = 'https://physione
         <button class="btn solid" type="button" id="check">Check my night</button>
         <button class="btn" type="button" id="undo" disabled>Undo</button>
       </div>
-      <div class="result" id="result" hidden>
+      <div class="result" id="result" data-clear hidden>
         <h3 tabindex="-1" id="verdict"></h3>
         <dl class="versus"><div><dt>You</dt><dd id="you"></dd></div><div><dt>My model</dt><dd id="it"></dd></div></dl>
         <p id="why"></p>

@@ -240,8 +240,6 @@ $('save').addEventListener('click', () => {
 });
 $('share').addEventListener('click', () => { if (sticker) navigator.share({ files: [file()] }).then(() => note('catch', 'shared a sticker'), () => {}); });
 
-// The golden snitch waits elsewhere while the photo is in view, so it can't get in the way of a tap.
-new IntersectionObserver(([s]) => document.documentElement.classList.toggle('catch-open', s.isIntersecting), { rootMargin: '-20% 0px -25%' }).observe(stage);
 start.addEventListener('click', () => { note('catch', 'loaded the models'); load(); });
 dex().catch(() => {});
 // Swap the plain picture for the canvas once it's close to view.

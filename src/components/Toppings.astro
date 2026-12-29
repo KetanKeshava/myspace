@@ -2,7 +2,7 @@
 // The Neo.mjs bug: a form is told which boxes to tick, and the old ones used to stay ticked.
 const boxes = ['Basil', 'Olives', 'Chilli'];
 ---
-<div class="toppings" id="toppings">
+<div class="toppings" id="toppings" data-clear>
   <p>Tell the form what you want. Both start with olives.</p>
   <div class="actions">{[['Basil'], ['Chilli'], []].map((v) => <button class="btn" type="button" data-set={v.join()}>{v.length ? `Only ${v[0].toLowerCase()}` : 'No toppings'}</button>)}</div>
   <div class="orders">{['Before', 'After'].map((when) => (

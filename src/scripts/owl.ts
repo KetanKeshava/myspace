@@ -3,9 +3,11 @@ import { alone, mentionsHim, RESUME, sass, START, think, unsure, type Memory, ty
 import { owl } from '../data/owl';
 import { links } from '../data/site';
 import { api, canSend, human } from './human';
+import { covers } from './clear';
 import { note } from './note';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const onHome = location.pathname.replace(/\/(index\.html)?$/, '') === base;
 const PDF = `${base}/Ketan_Keshava_Resume.pdf`;
 const $ = <T extends Element>(s: string, root: ParentNode = document) => root.querySelector<T>(s)!;
 const button = $<HTMLButtonElement>('#ask-owl'), chat = $<HTMLDialogElement>('#owl-chat'), log = $<HTMLElement>('.log', chat), form = $<HTMLFormElement>('.ask', chat), box = $<HTMLTextAreaElement>('#owl-q');
@@ -21,7 +23,8 @@ const save = () => { try { state.lines = state.lines.slice(-40); sessionStorage.
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 /** Text only, apart from **bold**. Nothing the owl says is ever treated as HTML. */
 const paragraph = (text: string) => { const p = make('p'); text.split('**').forEach((part, i) => p.append(i % 2 ? make('strong', '', part) : part)); return p; };
-const address = (href: string) => (/^(https?:|mailto:|#|\/)/.test(href) ? href : `${base}/${href}`);
+/** The owl's section links are all on the home page. */
+const address = (href: string) => (href.startsWith('#') && !onHome ? `${base}/${href}` : /^(https?:|mailto:|#|\/)/.test(href) ? href : `${base}/${href}`);
 
 function show(line: Line) {
   if ('you' in line) { log.append(make('p', 'you', line.you)); return; }
@@ -134,10 +137,12 @@ for (const line of state.lines) show(line);
 button.hidden = false;
 let hush = 0;
 const arrive = () => {
-  const away = scrollY < 80 && innerWidth <= 640;
+  const away = onHome && scrollY < 80 && innerWidth <= 640;
   button.classList.toggle('away', away);
   if (!away && !hush) hush = window.setTimeout(() => button.classList.add('quiet'), 7000);
 };
 arrive(); addEventListener('scroll', arrive, { passive: true });
+if (!onHome) button.classList.add('brief');
 // Following a link to another page and coming back shouldn't lose the conversation.
-if (state.open && !phone.matches) open(false);
+// It stays shut where it would land on something to fill in, such as the booking form.
+if (state.open && !phone.matches && !covers(innerWidth - 436, innerHeight - 680, innerWidth, innerHeight)) open(false);

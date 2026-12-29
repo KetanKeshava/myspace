@@ -57,4 +57,3 @@ main > section.catching.catching { display: grid; gap: clamp(1.6rem, 3vw, 2.4rem
   [data-state='looking'] .catch-stage::after { animation: none; background: none; } #catch-photo, .catch-score i, .catch-picks img, .catch-dex li.fresh { transition: none; } .catch-picks button:hover img { translate: none; }
 }
 .catching [hidden] { display: none !important; }
-.catch-open :is(.flutter, .nest) { opacity: 0 !important; visibility: hidden; pointer-events: none; }

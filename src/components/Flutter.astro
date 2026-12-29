@@ -7,13 +7,13 @@ import Snitch from './Snitch.astro';
 import { links } from '../data/site';
 import { GOAL } from '../data/secrets';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const page = Astro.url.pathname.replace(/\/$/, '').slice(base.length + 1);
+const page = Astro.url.pathname.replace(/\/$/, '').slice(base.length + 1).replace('.html', '');
 ---
 <div class="flutter" data-page={page} aria-hidden="true" hidden>
   <Snitch id="snitch" />
   <span>Catch me</span>
 </div>
-<button class:list={['nest', !page && 'over-owl']} type="button" hidden>
+<button class="nest" type="button" hidden>
   <b class="say"></b>
   <span class="disc"><Snitch id="nest-snitch" /></span>
   <svg class="state" viewBox="0 0 20 20" aria-hidden="true"><path class="pause" d="M6 5h2.8v10H6zM11.2 5H14v10h-2.8z" /><path class="play" d="M7 4.5 15.5 10 7 15.5z" /></svg>

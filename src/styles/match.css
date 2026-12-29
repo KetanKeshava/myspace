@@ -3,6 +3,8 @@
 #match.full { position: fixed; z-index: 40; inset: 0; height: 100dvh; min-height: 0; }
 #match.flying { cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .in-match, .in-match body { overflow: hidden; overscroll-behavior: none; }
+/* The owl and the golden snitch sit out the match itself. */
+.in-match :is(.ask-owl, .owl-chat, .nest, .flutter, .secret) { display: none !important; }
 #pitch { position: absolute; inset: 0; width: 100%; height: 100%; }
 .btn.gold { background: #f0bd45; border-color: #f0bd45; color: #35160f; }
 .btn.gold:hover { background: #fff3da; border-color: #fff3da; }

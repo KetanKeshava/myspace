@@ -4,7 +4,7 @@ const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/model/`;
 const labels = [['topic', 'Topic'], ['urgency', 'Urgency'], ['name', 'Name'], ['event', 'Event'], ['order', 'Order'], ['tickets', 'Tickets']];
 ---
 <div class="demo tuning" id="tuning" data-root={root}>
-  <form>
+  <form data-clear>
     <label for="msg">A message to an event help desk</label>
     <textarea id="msg" rows="3" maxlength="400" spellcheck="false">{lab.samples[0].message}</textarea>
     <p class="tries"><span>Or try:</span>{lab.samples.map((s, i) => <button type="button" data-sample={i}>{s.label}</button>)}</p>
@@ -24,7 +24,7 @@ const labels = [['topic', 'Topic'], ['urgency', 'Urgency'], ['name', 'Name'], ['
       <p class="verdict"></p>
     </section>
   </div>
-  <div class="strength">
+  <div class="strength" data-clear>
     <label for="strength">Adapter strength <output for="strength">100%</output></label>
     <input id="strength" type="range" min="0" max="100" step="10" value="100" disabled />
     <p class="note">Same model, same question. The slider sets how much of the training is applied, and it works once the model has loaded.</p>

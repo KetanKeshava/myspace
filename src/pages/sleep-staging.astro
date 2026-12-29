@@ -35,7 +35,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <CaseHero slug="sleep-staging" tone="sleep" name="Sleep staging" lede="Turning a night of noisy wearable data into sleep stages a clinician can read."
       stats={[['< 2 s', 'per full night, on CPU'], ['8', 'versioned models'], ['34,335', 'recordings scored']]}>
       <p>At Apnimed I built and owned the production inference service, the preprocessing in front of it, and the evaluation that decided which models could ship.</p>
-      <p slot="actions" class="actions"><a class="btn" href={`${base}/sleep-game/`}>Try reading a night yourself</a></p>
+      <p slot="actions" class="actions"><a class="btn solid" href={`${base}/sleep-game/`}>Play the sleep game</a></p>
       <div slot="art"><Art kind="hypnogram" /><p class="small">One night, with REM sleep marked. Illustrative, not patient data.</p></div>
     </CaseHero>
 
@@ -87,6 +87,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </div>
       </div>
     </section>
+
+    <a class="lead" href={`${base}/sleep-game/`}>
+      <strong>Now you read a night</strong>
+      <span>Here’s a real one from a watch. Mark the stages, then see who came closer to the sleep lab: you, or a model I trained on public data in my own time.</span>
+      <u>Play the sleep game</u>
+    </a>
 
     <Next slug="advising-bot" tone="bot" name="COE Advising Bot" line="Answers for 10,000+ students, at any hour" />
     <Footer />

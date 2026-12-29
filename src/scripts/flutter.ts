@@ -1,4 +1,5 @@
 /** The golden snitch that keeps visitors company. See Flutter.astro for what it's for. */
+import { covers } from './clear';
 import { note as tell } from './note';
 import { GOAL, secrets } from '../data/secrets';
 
@@ -22,7 +23,7 @@ if (ball && note && nest) {
   const top = () => 76, low = () => innerHeight - (innerWidth <= 1120 ? 92 : 40);
   const roomAt = (x: number, y: number) => x > 34 && x < innerWidth - 34 && y > top() + 14 && y < low() && [[0, 0], [-22, 0], [22, 0], [0, 14]].every(([dx, dy]) => {
     const el = document.elementsFromPoint(x + dx, y + dy).find((e) => !ball.contains(e) && !note.contains(e));
-    return el && !el.closest('a, button, input, textarea, label, summary, p, li, table, dl, blockquote, .top, .menu, dialog');
+    return el && !el.closest('a, button, input, textarea, label, summary, p, li, table, dl, blockquote, .top, .menu, dialog, [data-clear]');
   });
   function perches() {
     const out: { el: Element; x: number; y: number }[] = [];
@@ -51,7 +52,7 @@ if (ball && note && nest) {
   }
 
   /* Flying */
-  const place = () => { ball.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${clamp(p.vx / 40, -24, 24)}deg)`; };
+  const place = () => { ball.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${clamp(p.vx / 40, -24, 24)}deg)`; ball.classList.toggle('shy', !homing && covers(p.x - 40, p.y - 28, p.x + 40, p.y + 28)); };
   const wake = () => { if (!raf && !ball.hidden) { last = 0; ball.classList.remove('still'); raf = requestAnimationFrame(fly); } };
   function spark(n = 1, wide = 14) {
     if (calm.matches) return;
@@ -114,7 +115,7 @@ if (ball && note && nest) {
 
   /* Caught */
   const here = () => {
-    if (page) return page;
+    if (page) return page in secrets ? page : 'top';
     let id = 'top';
     for (const s of document.querySelectorAll<HTMLElement>('main > section, .contact')) if (s.offsetParent !== null || s.getClientRects().length) { const r = s.getBoundingClientRect(); if (r.top <= p.y && r.bottom > p.y) id = s.dataset.secret ?? s.id; }
     return id in secrets ? id : 'top';

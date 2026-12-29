@@ -7,6 +7,7 @@ import font from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-l
 import '../styles/site.css';
 import Map from '../components/Map.astro';
 import Flutter from '../components/Flutter.astro';
+import Owl from '../components/Owl.astro';
 import { links } from '../data/site';
 interface Props { title: string; description: string; path?: string; image?: string; hidden?: boolean }
 const { title, description, path = '', image = 'og.png', hidden = false } = Astro.props;
@@ -47,7 +48,8 @@ const person = {
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <Map />
-    {path !== 'match/' && path !== 'book/' && <Flutter />}
+    <Owl />
+    <Flutter />
     <script>import '../scripts/main'; import '../scripts/visits';</script>
   </body>
 </html>
