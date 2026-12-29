@@ -1,36 +1,48 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-29",
   "repos": {
-    "curl/curl": {
-      "stars": 43893,
+    "openssl/openssl": {
+      "stars": 31812,
       "language": "C"
     },
+    "erlang/otp": {
+      "stars": 12350,
+      "language": "Erlang"
+    },
+    "curl/curl": {
+      "stars": 43916,
+      "language": "C"
+    },
+    "uutils/coreutils": {
+      "stars": 24585,
+      "language": "Rust"
+    },
+    "TryGhost/Ghost": {
+      "stars": 56108,
+      "language": "TypeScript"
+    },
     "istio/istio": {
-      "stars": 38642,
+      "stars": 38650,
       "language": "Go"
     },
     "quarkusio/quarkus": {
-      "stars": 16068,
+      "stars": 16072,
       "language": "Java"
     },
     "zellij-org/zellij": {
-      "stars": 36875,
-      "language": "Rust"
-    },
-    "uutils/coreutils": {
-      "stars": 24570,
+      "stars": 36907,
       "language": "Rust"
     },
     "LearningCircuit/local-deep-research": {
-      "stars": 9897,
+      "stars": 9914,
       "language": "Python"
     },
     "OWASP/DockSec": {
-      "stars": 524,
+      "stars": 538,
       "language": "Python"
     },
     "neomjs/neo": {
-      "stars": 3363,
+      "stars": 3366,
       "language": "JavaScript"
     },
     "Django-CRM/Django-CRM": {
@@ -38,34 +50,82 @@
       "language": "Python"
     },
     "mxsm/rocketmq-rust": {
-      "stars": 1602,
+      "stars": 1608,
       "language": "Rust"
     },
     "uber-go/nilaway": {
-      "stars": 3954,
+      "stars": 3957,
       "language": "Go"
     },
     "maziyarpanahi/openmed": {
-      "stars": 6319,
+      "stars": 6328,
       "language": "Python"
     },
     "graphistry/pygraphistry": {
-      "stars": 2594,
+      "stars": 2595,
       "language": "Python"
     },
     "googleapis/release-please": {
-      "stars": 7919,
+      "stars": 7922,
       "language": "TypeScript"
     }
   },
   "prs": [
+    {
+      "repo": "openssl/openssl",
+      "number": 34782,
+      "title": "RSA: reject key generation above OPENSSL_RSA_MAX_MODULUS_BITS",
+      "url": "https://github.com/openssl/openssl/pull/34782",
+      "date": "2026-12-29",
+      "state": "open"
+    },
+    {
+      "repo": "erlang/otp",
+      "number": 12543,
+      "title": "asn1: Fix UPER strings where only one character is permitted",
+      "url": "https://github.com/erlang/otp/pull/12543",
+      "date": "2026-12-29",
+      "state": "open"
+    },
+    {
+      "repo": "erlang/otp",
+      "number": 12542,
+      "title": "asn1: Fix character ranges for NumericString and PrintableString",
+      "url": "https://github.com/erlang/otp/pull/12542",
+      "date": "2026-12-29",
+      "state": "open"
+    },
+    {
+      "repo": "curl/curl",
+      "number": 24716,
+      "title": "bufq: release chunks in reset the same way as when read",
+      "url": "https://github.com/curl/curl/pull/24716",
+      "date": "2026-12-28",
+      "state": "open"
+    },
+    {
+      "repo": "uutils/coreutils",
+      "number": 18022,
+      "title": "tac: treat a backslash in a regex bracket list as a character",
+      "url": "https://github.com/uutils/coreutils/pull/18022",
+      "date": "2026-12-28",
+      "state": "open"
+    },
+    {
+      "repo": "TryGhost/Ghost",
+      "number": 34416,
+      "title": "🐛 Fixed free trial label showing to paid members changing plan",
+      "url": "https://github.com/TryGhost/Ghost/pull/34416",
+      "date": "2026-12-27",
+      "state": "open"
+    },
     {
       "repo": "curl/curl",
       "number": 24697,
       "title": "tool_operate: reset the URL state when moving to the next config",
       "url": "https://github.com/curl/curl/pull/24697",
       "date": "2026-12-26",
-      "state": "open"
+      "state": "closed"
     },
     {
       "repo": "istio/istio",
@@ -97,7 +157,7 @@
       "title": "stty: add exta and extb",
       "url": "https://github.com/uutils/coreutils/pull/17877",
       "date": "2026-12-25",
-      "state": "open"
+      "state": "merged"
     },
     {
       "repo": "uutils/coreutils",
@@ -129,7 +189,7 @@
       "title": "feat(output): add schema_version and a JSON Schema for the JSON output",
       "url": "https://github.com/OWASP/DockSec/pull/305",
       "date": "2026-12-25",
-      "state": "open"
+      "state": "merged"
     },
     {
       "repo": "neomjs/neo",
@@ -161,7 +221,7 @@
       "title": "fix(assertiontree): accept slicing guarded by a len or cap bound",
       "url": "https://github.com/uber-go/nilaway/pull/610",
       "date": "2026-12-25",
-      "state": "open"
+      "state": "merged"
     },
     {
       "repo": "maziyarpanahi/openmed",

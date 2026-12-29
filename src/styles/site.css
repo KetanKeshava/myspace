@@ -368,13 +368,30 @@ main > .pitch.pitch.pitch.pitch.pitch { position: relative; display: grid; align
 .still .vane, .still .vane.right { animation: none; transition: rotate 0.35s; rotate: -38deg; } .still .vane.right { rotate: 38deg; } .tired .vane { animation-duration: 0.26s; }
 @keyframes flap { from { rotate: 26deg; } to { rotate: -20deg; } } @keyframes flap-back { from { rotate: -26deg; } to { rotate: 20deg; } }
 .flutter span { position: absolute; top: 100%; left: 50%; translate: -50% 0; padding: 0.1rem 0.6rem 0.2rem; border-radius: 0.25rem; background: #35160f; color: #f0bd45; font-size: 1rem; font-weight: 640; white-space: nowrap; }
+/* Its button, in the corner. On the home page it sits above the owl. */
+.nest { --d: 3.7rem; position: fixed; z-index: 16; right: clamp(1rem, 2vw, 1.75rem); bottom: 1.25rem; width: var(--d); height: var(--d); padding: 0; border: 0; border-radius: 50%; background: none; color: #35160f; cursor: pointer; view-transition-name: nest; -webkit-tap-highlight-color: transparent; }
+.nest[hidden] { display: none; }
+.nest.over-owl { bottom: 7rem; margin-right: 0.65rem; }
+.nest .disc { display: grid; place-items: center; width: 100%; height: 100%; border: 3px solid #f0bd45; border-radius: 50%; background: #6d0f16; box-shadow: 0 0.5rem 1.3rem rgb(0 0 0 / 0.4); transition: background-color 0.18s; }
+.nest .disc svg > :is(circle, circle + path) { scale: 1.35; transform-origin: 48px 26px; }
+.nest:hover .disc { background: #8a1620; }
+.nest .disc svg { position: absolute; left: 50%; top: 50%; translate: -50% -52%; width: 5.1rem; max-width: none; overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); }
+.nest .vane { animation: none; transition: rotate 0.35s; } .nest[data-state='rest'] .vane { rotate: -38deg; } .nest[data-state='rest'] .vane.right { rotate: 38deg; }
+.nest .state { position: absolute; right: -0.3rem; bottom: -0.3rem; width: 1.55rem; border: 2px solid #6d0f16; border-radius: 50%; background: #f0bd45; fill: #35160f; }
+.nest[data-state='fly'] .play, .nest[data-state='rest'] .pause { display: none; }
+.nest .say { position: absolute; right: calc(100% + 0.8rem); top: 50%; padding: 0.5rem 0.8rem; border: 2px solid #b98a3c; border-radius: 0.7rem; background: #fbf1d6; font-size: 1rem; line-height: 1.2; font-weight: 640; white-space: nowrap; translate: 0 -50%; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.nest:is(.saying, :focus-visible) .say { opacity: 1; } @media (hover: hover) { .nest:hover .say { opacity: 1; } }
+.flutter.homing svg { scale: 0.7; transition: scale 0.4s; } .flutter.homing { pointer-events: none; }
+@media (max-width: 1120px) { .nest { bottom: calc(4rem + env(safe-area-inset-bottom)); } .nest.over-owl { bottom: calc(9.8rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 40rem), (max-height: 30rem) { .nest { --d: 3.1rem; right: 0.75rem; } .nest .disc svg { width: 4.3rem; } .nest.over-owl { bottom: calc(8.8rem + env(safe-area-inset-bottom)); margin-right: 0.5rem; } }
+@media (max-width: 40rem) { .nest.away { visibility: hidden; opacity: 0; } }
+@media print { .nest, .flutter { display: none !important; } }
 .mote { position: fixed; z-index: 15; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #f0bd45; pointer-events: none; }
 .secret { position: fixed; z-index: 18; display: grid; gap: 0.6rem; width: min(21rem, calc(100vw - 1.75rem)); padding: 1.15rem 1.25rem 1.1rem; border: 1px solid #b98a3c; border-radius: 0.25rem; background: #fbf1d6; color: #35160f; --ink: #35160f; --bg: #fbf1d6; --mark: #8a1119; box-shadow: 0 1rem 2.4rem rgb(0 0 0 / 0.42); }
 .secret .told { padding-right: 1.8rem; font-size: 1.3rem; line-height: 1.22; font-weight: 620; letter-spacing: -0.015em; text-wrap: balance; } .secret .more { font-size: 1.0625rem; line-height: 1.4; } .secret .more:empty { display: none; }
 .secret .haul { display: flex; align-items: center; gap: 0.7rem; font-size: 1rem; } .secret .haul span { display: flex; gap: 0.25rem; } .haul i { width: 0.72rem; height: 0.72rem; border: 1.5px solid #97610f; border-radius: 50%; } .haul i.on { background: radial-gradient(circle at 35% 30%, #fff3c4, #f0bd45 40%, #a86f16); }
 .secret .shut { position: absolute; top: 0.35rem; right: 0.35rem; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 0.25rem; background: none; cursor: pointer; } .secret .shut:hover { background: #f0ddb0; }
-.oath.hush { margin-top: calc(-1 * clamp(1.5rem, 4vw, 3.4rem)); font: 540 1.0625rem/1.3 'Familjen Grotesk Variable', Arial, sans-serif; text-decoration: underline; text-underline-offset: 0.22em; }
-.secret .actions[hidden], .hush[hidden] { display: none; } .secret .btn { min-height: 2.75rem; padding: 0 1rem; }
+.secret .actions[hidden] { display: none; } .secret .btn { min-height: 2.75rem; padding: 0 1rem; }
 
 /* Contact closes every page */
 .contact { margin-top: var(--gap); padding: clamp(2.5rem, 6vw, 5.5rem) var(--pad) 1.6rem; background: #f0bd45; color: #35160f; --ink: #35160f; --bg: #f0bd45; --mark: #35160f; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 6vw, 6rem); align-items: end; }
