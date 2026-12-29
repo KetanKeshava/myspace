@@ -7,7 +7,7 @@
   "cut.onnx": 4569576,
   "wasm": 14848852
  },
- "megabytes": 26,
+ "megabytes": 23,
  "tested": {
   "animals": 120,
   "right": 110,
