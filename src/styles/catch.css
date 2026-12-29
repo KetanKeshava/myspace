@@ -1,0 +1,60 @@
+/* Catch one: the wildlife demo on the AnimaGo page. */
+main > section.catching.catching { display: grid; gap: clamp(1.6rem, 3vw, 2.4rem); margin-top: 0; padding-block: clamp(2.6rem, 5vw, 4.5rem); border-top: 2px solid var(--line); scroll-margin-top: -1rem; }
+.catch-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 0.8rem clamp(2rem, 6vw, 6rem); align-items: end; }
+.catch-top h2 { font-size: clamp(2.8rem, 6vw, 5.4rem); } .catch-top p { max-width: 36rem; font-size: 1.1875rem; line-height: 1.45; }
+
+.catch-picks { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; }
+.catch-picks ul { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.catch-picks button { display: block; padding: 0; border: 0; border-radius: 0.375rem; background: none; cursor: pointer; }
+.catch-picks img { display: block; width: clamp(3.6rem, 5.4vw, 5rem); height: auto; aspect-ratio: 1; border-radius: inherit; object-fit: cover; transition: translate 0.2s; }
+.catch-picks button:hover img { translate: 0 -3px; } .catch-picks [aria-pressed='true'] { outline: 3px solid var(--p-pop); outline-offset: 3px; }
+.catch-own { display: flex; gap: 0.6rem; } .catch-own .btn { position: relative; cursor: pointer; } .catch-own .btn:focus-within { outline: 3px solid var(--p-pop); outline-offset: 3px; }
+.catch-camera { display: none; } @media (hover: none) and (pointer: coarse) { .catch-own .catch-camera { display: inline-flex; } }
+
+.catch-desk { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.6rem clamp(2rem, 4.5vw, 4.5rem); align-items: start; }
+.catch-frame { display: grid; gap: 0.7rem; justify-items: center; }
+.catch-stage { position: relative; width: min(100%, calc(min(38rem, 76svh) * var(--w) / var(--h))); aspect-ratio: var(--w) / var(--h); border-radius: 0.375rem; }
+.catch-stage > canvas, .catch-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; } .catch-stage > [hidden] { display: none; }
+#catch-photo { transition: opacity 0.5s, filter 0.5s; }
+#catch-lift { opacity: 0; pointer-events: none; }
+[data-state='caught'] #catch-photo { opacity: 0.3; filter: saturate(0.35); }
+[data-state='caught'] #catch-lift { opacity: 1; transform: scale(1.03) rotate(-1.2deg); filter: drop-shadow(0 0.7rem 0.8rem rgb(0 0 0 / 0.42)); }
+[data-state='looking'] .catch-stage::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(transparent 0 44%, rgb(240 189 69 / 0.55) 50%, transparent 56%) 0 0 / 100% 300%; animation: catch-sweep 1.5s ease-in-out infinite alternate; }
+@keyframes catch-sweep { from { background-position-y: 100%; } to { background-position-y: 0%; } }
+#catch-aim { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: crosshair; touch-action: manipulation; } #catch-aim:disabled { cursor: default; }
+#catch-aim:focus-visible { outline: 3px solid var(--p-pop); outline-offset: 4px; }
+#catch-aim i { position: absolute; width: 1.5rem; height: 1.5rem; margin: -0.75rem; border: 3px solid var(--p-pop); border-radius: 50%; box-shadow: 0 0 0 2px #0c1a12, inset 0 0 0 2px #0c1a12; } #catch-aim i[hidden] { display: none; } #catch-aim i[data-off='true'] { border-color: #ff9d86; }
+
+.catch-read { display: grid; gap: 1.2rem; align-content: start; } .catch-read > [hidden] { display: none; }
+.catch-read h3 { font: 400 clamp(2.4rem, 4.6vw, 4.2rem)/1 var(--display); letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: anywhere; outline: none; } [data-state='caught'] .catch-read h3 { color: var(--p-pop); }
+#catch-said { min-height: 2.9em; font-size: 1.125rem; line-height: 1.45; }
+.catch-go { display: grid; gap: 0.9rem; justify-items: start; } .catch-go .btn { min-width: 13rem; font-variant-numeric: tabular-nums; } .catch-go .btn[hidden] { display: none; } .catch-go:has(.btn[hidden]) { display: none; }
+.catch-go progress { width: min(100%, 20rem); accent-color: var(--p-pop); }
+.catch-score { display: grid; gap: 0.9rem; padding-block: 1.1rem; border-block: 1px solid var(--line); }
+.catch-score > p { display: flex; align-items: baseline; gap: 0.6rem; } .catch-score b { font: 400 clamp(3.4rem, 6vw, 5rem)/0.9 var(--display); font-variant-numeric: lining-nums; }
+.catch-score dl { display: grid; gap: 0.45rem; margin: 0; } .catch-score dl div { display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.8rem; align-items: center; } .catch-score dt { font-weight: 600; }
+.catch-score dd { display: grid; grid-template-columns: 1fr 4.6rem; gap: 0.8rem; align-items: center; margin: 0; font-variant-numeric: tabular-nums; } .catch-score dd span { text-align: right; }
+.catch-score i { height: 0.5rem; border-radius: 1rem; background: linear-gradient(var(--p-pop) 0 0) 0 0 / calc(var(--v, 0) * 100%) 100% no-repeat color-mix(in srgb, var(--p-ink) 18%, transparent); transition: background-size 0.6s 0.2s; }
+.catch-fix { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; border: 0; min-width: 0; } .catch-fix legend { margin-bottom: 0.6rem; padding: 0; }
+.catch-fix label { position: relative; cursor: pointer; } .catch-fix input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
+.catch-fix span { display: block; padding: 0.7rem 0.95rem; border: 1px solid var(--line); border-radius: 0.375rem; line-height: 1.1; } .catch-fix input:checked + span { border-color: var(--p-pop); box-shadow: inset 0 0 0 1px var(--p-pop); font-weight: 640; } .catch-fix input:focus-visible + span { outline: 3px solid var(--p-pop); outline-offset: 3px; }
+
+.catch-dex { display: grid; gap: 1.1rem; padding-top: 1.6rem; border-top: 2px solid var(--line); } .catch-dex[hidden] { display: none; }
+.catch-dex-top { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; align-items: baseline; } .catch-dex-top h3 { font: 400 clamp(1.9rem, 3vw, 2.6rem)/1 var(--display); }
+.catch-clear, .catch-dex li button { min-height: 2rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; } .catch-clear { margin-left: auto; }
+.catch-dex ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 46%), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.catch-dex li { display: grid; grid-template-rows: 1fr auto auto; gap: 0.4rem; justify-items: start; padding: 0.9rem; border-radius: 0.375rem; background: color-mix(in srgb, var(--p-ink) 9%, transparent); }
+.catch-dex li.fresh { transition: opacity 0.5s, scale 0.5s; } @starting-style { .catch-dex li.fresh { opacity: 0; scale: 0.8; } }
+.catch-dex img { width: 100%; height: 7.5rem; object-fit: contain; filter: drop-shadow(0 0.25rem 0.3rem rgb(0 0 0 / 0.35)); } .catch-dex li p { display: grid; line-height: 1.3; } .catch-dex li b { font-weight: 640; overflow-wrap: anywhere; }
+
+@media (max-width: 820px) {
+  .catch-top, .catch-desk { grid-template-columns: minmax(0, 1fr); }
+  .catch-picks ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.4rem, 1fr)); width: 100%; } .catch-picks img { width: 100%; }
+  .catch-own { width: 100%; } .catch-own .btn { flex: 1; } .catch-go { width: 100%; } .catch-go .btn, .catch-go progress { width: 100%; }
+  .catch-stage { width: min(100%, calc(62svh * var(--w) / var(--h))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-state='looking'] .catch-stage::after { animation: none; background: none; } #catch-photo, .catch-score i, .catch-picks img, .catch-dex li.fresh { transition: none; } .catch-picks button:hover img { translate: none; }
+}
+.catching [hidden] { display: none !important; }
+.catch-open :is(.flutter, .nest) { opacity: 0 !important; visibility: hidden; pointer-events: none; }

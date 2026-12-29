@@ -1,0 +1,65 @@
+---
+import '../styles/catch.css';
+import data from '../data/catch.json';
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/catch/`, first = data.samples[0];
+const parts = [['clear', 'Sharp', 40], ['large', 'Close', 30], ['centred', 'Centered', 30]];
+---
+<section class="catching" id="catch" data-tone="animal" data-root={root} data-state="new" aria-labelledby="catch-t">
+  <header class="catch-top">
+    <h2 id="catch-t">Catch one now</h2>
+    <p>Pick a photo or use your own. The page finds the animal, names it, cuts it out as a sticker and scores your shot.</p>
+  </header>
+
+  <div class="catch-picks">
+    <ul id="catch-samples">{data.samples.map((s, i) => <li><button type="button" data-sample={i} aria-pressed={i === 0 ? 'true' : 'false'}><img src={`${root}${s.id}-s.webp`} width="88" height="88" alt={s.alt} loading="lazy" /></button></li>)}</ul>
+    <div class="catch-own">
+      <label class="btn"><input class="sr" type="file" accept="image/*" id="catch-file" />Use your photo</label>
+      <label class="btn catch-camera"><input class="sr" type="file" accept="image/*" capture="environment" id="catch-camera" />Take a photo</label>
+    </div>
+  </div>
+
+  <div class="catch-desk">
+    <div class="catch-frame">
+      <div class="catch-stage" id="catch-stage" style={`--w:${first.w};--h:${first.h}`}>
+        <img id="catch-first" src={`${root}${first.id}.webp`} width={first.w} height={first.h} alt="" loading="lazy" />
+        <canvas id="catch-photo" aria-hidden="true"></canvas>
+        <canvas id="catch-lift" aria-hidden="true"></canvas>
+        <button type="button" id="catch-aim" aria-label="The photo. Tap the animal to fix the cutout, or use the arrow keys to move the marker and Enter to tap." disabled><i></i></button>
+      </div>
+      <p class="fine" id="catch-credit"></p>
+    </div>
+
+    <div class="catch-read">
+      <h3 id="catch-name" tabindex="-1">Start with the fox</h3>
+      <p id="catch-said" role="status">Everything runs on your device, so your photos never leave it.</p>
+      <div class="catch-go">
+        <button class="btn solid" type="button" id="catch-start">Start ({data.megabytes} MB)</button>
+        <label for="catch-bar" class="sr">Download progress</label>
+        <progress id="catch-bar" max="1" value="0" hidden></progress>
+      </div>
+      <div class="catch-score" id="catch-score" hidden>
+        <p><b id="catch-points">0</b> points out of 100</p>
+        <dl>{parts.map(([k, n, max]) => <div data-part={k} data-max={max}><dt>{n}</dt><dd><i></i><span></span></dd></div>)}</dl>
+      </div>
+      <div class="actions" id="catch-doing" hidden>
+        <button class="btn solid" type="button" id="catch-keep">Add to my Biodex</button>
+        <button class="btn" type="button" id="catch-save">Save sticker</button>
+        <button class="btn" type="button" id="catch-share" hidden>Share</button>
+      </div>
+      <fieldset class="catch-fix" id="catch-fix" hidden>
+        <legend>Cutout not right? Tap the photo to</legend>
+        <label><input type="radio" name="catch-mode" value="add" checked /><span>add a part</span></label>
+        <label><input type="radio" name="catch-mode" value="drop" /><span>remove a part</span></label>
+        <label><input type="radio" name="catch-mode" value="fresh" /><span>pick another animal</span></label>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="catch-dex" id="catch-dex" hidden>
+    <div class="catch-dex-top"><h3>Your Biodex</h3><p id="catch-sum"></p><button type="button" class="catch-clear" id="catch-clear">Empty it</button></div>
+    <ul id="catch-cards"></ul>
+    <p class="fine">Saved in this browser only.</p>
+  </div>
+  <noscript><p>This needs JavaScript. The story of the app is below.</p></noscript>
+</section>
+<script>import '../scripts/catch';</script>

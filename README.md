@@ -32,6 +32,7 @@ npm run dev
 - The music is played live by the browser (`src/scripts/match-music.ts`): an original waltz, and Grieg's "In the Hall of the Mountain King" for the chase.
 - `src/pages/open-source.astro` tells the stories behind the merged pull requests, with two small demos (`TwoDoors.astro` and `Toppings.astro`).
 - `src/pages/book.astro` asks for a call. The hours I'm free are in `src/data/meet.ts`. Put a booking link there and the button goes to it instead.
+- The AnimaGo page has a demo that names the animal in a photo and cuts it out (`src/components/CatchDemo.astro`). How it was made and tested is in `animago/`.
 - `src/pages/sleep-game.astro` is Beat my sleep model. The model behind it is in `sleep/`.
 - `src/scripts/main.ts` runs the theme switch, the reading-time picker and the live pull request status.
 - `src/styles/site.css` has both color themes and the project colors at the top.
@@ -50,7 +51,7 @@ Each lives in `src/pages/` and is built from `CaseHero`, `Chapter`, `Panel` and 
 - `ticketdude.astro`
 - `sleep-staging.astro`, with an interactive sensor-dropout demo in `DropoutDemo.astro`
 - `advising-bot.astro`
-- `animago.astro`
+- `animago.astro`, with a demo that catches animals in photos
 
 To add a figure, draw it in `src/components/Art.astro` and place it with `<Panel kind="…" tone="…" />`. Project colors are the `data-tone` rules in `src/styles/site.css`.
 

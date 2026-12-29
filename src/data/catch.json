@@ -1,0 +1,92 @@
+{
+ "version": "29777da7",
+ "sizes": {
+  "names.json": 87148,
+  "name.onnx": 12005396,
+  "look.onnx": 5595526,
+  "cut.onnx": 4569576,
+  "wasm": 14848852
+ },
+ "megabytes": 26,
+ "tested": {
+  "animals": 120,
+  "right": 110,
+  "empty": 240,
+  "emptyRight": 240,
+  "kinds": 20
+ },
+ "samples": [
+  {
+   "id": "fox",
+   "alt": "A red fox standing on a rock in autumn woods",
+   "w": 1024,
+   "h": 791,
+   "by": "Terry Brunholtz",
+   "url": "https://www.inaturalist.org/observations/327531235"
+  },
+  {
+   "id": "frog",
+   "alt": "A bullfrog resting among green stems",
+   "w": 1024,
+   "h": 768,
+   "by": "beewonder",
+   "url": "https://www.inaturalist.org/observations/105058408"
+  },
+  {
+   "id": "raccoon",
+   "alt": "A raccoon feeling around in a muddy stream",
+   "w": 1024,
+   "h": 683,
+   "by": "Brady Reed",
+   "url": "https://www.inaturalist.org/observations/14764500"
+  },
+  {
+   "id": "eagle",
+   "alt": "A bald eagle gliding straight toward the camera",
+   "w": 1024,
+   "h": 683,
+   "by": "Adam Jackson",
+   "url": "https://www.inaturalist.org/observations/242913275"
+  },
+  {
+   "id": "turtle",
+   "alt": "A box turtle with a yellow patterned shell",
+   "w": 1024,
+   "h": 768,
+   "by": "Matt Neidert",
+   "url": "https://www.inaturalist.org/observations/46537675"
+  },
+  {
+   "id": "ladybug",
+   "alt": "A ladybug on weathered wood",
+   "w": 1024,
+   "h": 682,
+   "by": "Ruebezahl",
+   "url": "https://www.inaturalist.org/observations/326352483"
+  },
+  {
+   "id": "flamingo",
+   "alt": "A flamingo wading by a grassy bank",
+   "w": 740,
+   "h": 812,
+   "by": "Irene",
+   "url": "https://www.inaturalist.org/observations/394274362"
+  },
+  {
+   "id": "lion",
+   "alt": "A lion and a lioness in tall dry grass",
+   "w": 1024,
+   "h": 684,
+   "by": "Henggang Cui",
+   "url": "https://www.inaturalist.org/observations/188210160"
+  },
+  {
+   "id": "sunflower",
+   "alt": "A sunflower, with no animal in sight",
+   "w": 768,
+   "h": 1024,
+   "by": "Ingolf Askevold",
+   "url": "https://www.inaturalist.org/observations/229775695"
+  }
+ ]
+}
