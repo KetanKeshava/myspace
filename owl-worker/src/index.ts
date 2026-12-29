@@ -88,7 +88,10 @@ async function resume(body: Record<string, unknown>, ip: string, env: Env, reply
   if (email.length > 120 || !/^[^\s@<>"',;:()[\]\\]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email)) return reply({ error: 'That email address doesn’t look right.' }, 400);
 
   const human = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: String(body.token ?? ''), remoteip: ip }) });
-  if (!((await human.json()) as { success?: boolean }).success) return reply({ error: 'I couldn’t tell whether you’re human. Please try once more.' }, 403);
+  const verdict = (await human.json()) as { success?: boolean; 'error-codes'?: string[] };
+  // Our own key being wrong isn't the visitor's fault, so don't blame them for it.
+  if (verdict['error-codes']?.some((c) => c.endsWith('-secret'))) { console.error('Turnstile rejected TURNSTILE_SECRET'); return reply({ error: 'The human check isn’t set up properly yet. You can download the résumé instead.' }, 503); }
+  if (!verdict.success) return reply({ error: 'I couldn’t tell whether you’re human. Please try once more.' }, 403);
 
   const today = new Date().toISOString().slice(0, 10), to = `to:${await hash(email)}`, from = `ip:${today}:${await hash(ip)}`, all = `all:${today}`;
   const [had, mine, total] = await Promise.all([env.SENT.get(to), env.SENT.get(from), env.SENT.get(all)]);

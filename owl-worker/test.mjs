@@ -6,7 +6,7 @@ const { default: worker, check, greeting } = await import(`data:text/javascript;
 
 let says, sent, human = true, pace = true, mail = 200, seen;
 globalThis.fetch = async (url, init) => {
-  if (url.includes('siteverify')) return Response.json({ success: human });
+  if (url.includes('siteverify')) return Response.json(human === 'bad key' ? { success: false, 'error-codes': ['invalid-input-secret'] } : { success: human });
   if (url.includes('resend')) { sent.push(JSON.parse(init.body)); return new Response('{}', { status: mail }); }
   if (url.endsWith('.pdf')) return new Response('%PDF-1.4 test');
   throw new Error(`unexpected ${url}`);
@@ -40,6 +40,7 @@ assert.equal((await post('/resume', who))[0], 429, 'once a day per address');
 for (const n of [1, 2]) assert.equal((await post('/resume', { ...who, email: `a${n}@example.com` }))[0], 200);
 assert.equal((await post('/resume', { ...who, email: 'a3@example.com' }))[0], 429, 'three a day per visitor');
 env = fresh(); human = false; assert.equal((await post('/resume', who))[0], 403); assert.equal(sent.length, 0);
+env = fresh(); human = 'bad key'; assert.equal((await post('/resume', who))[0], 503); assert.equal(sent.length, 0);
 env = fresh(); for (const email of ['a@b', 'a@b.com,c@d.com', 'a b@c.com', '', 'x@y.com\nbcc: z@z.com']) assert.equal((await post('/resume', { ...who, email }))[0], 400, email);
 env = fresh(); assert.equal((await post('/resume', { ...who, website: 'spam' }))[0], 200); assert.equal(sent.length, 0);
 env = fresh(); mail = 500; assert.equal((await post('/resume', who))[0], 502); assert.equal(seen.size, 0, 'a failed send can be tried again');
