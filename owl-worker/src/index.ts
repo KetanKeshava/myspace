@@ -1,7 +1,7 @@
 /**
  * The owl's helper. It does two things the website can't do alone:
  *   POST /ask     reads an unusual question against the site's facts and answers, or says it can't
- *   POST /resume  emails the résumé to someone who asked for it
+ *   POST /resume  emails the resume to someone who asked for it
  * The email's wording is fixed here. The model has no part in it.
  */
 import { links } from '../../src/data/site';
@@ -73,7 +73,7 @@ async function ask(body: Record<string, unknown>, env: Env, reply: Send) {
   return reply({ error: 'The owl is asleep.' }, 503);
 }
 
-/* The résumé */
+/* The resume */
 const hash = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
 const html = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 /** Letters only, so nobody can use the greeting to deliver a link or an advert. */
@@ -81,7 +81,7 @@ export const greeting = (name: string) => { const first = name.normalize('NFC').
 const base64 = (b: ArrayBuffer) => { const bytes = new Uint8Array(b); let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
 
 async function resume(body: Record<string, unknown>, ip: string, env: Env, reply: Send) {
-  if (!env.RESEND_API_KEY || !env.TURNSTILE_SECRET) return reply({ error: 'Email isn’t switched on yet. You can download the résumé instead.' }, 503);
+  if (!env.RESEND_API_KEY || !env.TURNSTILE_SECRET) return reply({ error: 'Email isn’t switched on yet. You can download the resume instead.' }, 503);
   const name = String(body.name ?? '').trim(), email = String(body.email ?? '').trim().toLowerCase();
   if (body.website) return reply({ ok: true }); // a hidden field only robots fill in
   if (!name || name.length > 60) return reply({ error: 'What should I call you?' }, 400);
@@ -90,24 +90,24 @@ async function resume(body: Record<string, unknown>, ip: string, env: Env, reply
   const human = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: String(body.token ?? ''), remoteip: ip }) });
   const verdict = (await human.json()) as { success?: boolean; 'error-codes'?: string[] };
   // Our own key being wrong isn't the visitor's fault, so don't blame them for it.
-  if (verdict['error-codes']?.some((c) => c.endsWith('-secret'))) { console.error('Turnstile rejected TURNSTILE_SECRET'); return reply({ error: 'The human check isn’t set up properly yet. You can download the résumé instead.' }, 503); }
+  if (verdict['error-codes']?.some((c) => c.endsWith('-secret'))) { console.error('Turnstile rejected TURNSTILE_SECRET'); return reply({ error: 'The human check isn’t set up properly yet. You can download the resume instead.' }, 503); }
   if (!verdict.success) return reply({ error: 'I couldn’t tell whether you’re human. Please try once more.' }, 403);
 
   const today = new Date().toISOString().slice(0, 10), to = `to:${await hash(email)}`, from = `ip:${today}:${await hash(ip)}`, all = `all:${today}`;
   const [had, mine, total] = await Promise.all([env.SENT.get(to), env.SENT.get(from), env.SENT.get(all)]);
   if (had) return reply({ error: 'I already flew it to that address today. Have a look in spam.' }, 429);
-  if (Number(mine) >= PER_IP || Number(total) >= PER_DAY) return reply({ error: 'My wings are tired for today. You can download the résumé instead.' }, 429);
+  if (Number(mine) >= PER_IP || Number(total) >= PER_DAY) return reply({ error: 'My wings are tired for today. You can download the resume instead.' }, 429);
 
   const pdf = await fetch(`${env.SITE}/Ketan_Keshava_Resume.pdf`);
-  if (!pdf.ok) throw new Error(`résumé ${pdf.status}`);
+  if (!pdf.ok) throw new Error(`resume ${pdf.status}`);
   const first = greeting(name), hi = first ? `Hi ${first},` : 'Hi,';
-  const lines = [hi, 'Thanks for asking for my résumé. It’s attached.', 'If you’re hiring, I’d love to hear about the role. Reply to this email and it comes straight to me.', 'Ketan Keshava\nSenior Machine Learning Engineer'];
+  const lines = [hi, 'Thanks for asking for my resume. It’s attached.', 'If you’re hiring, I’d love to hear about the role. Reply to this email and it comes straight to me.', 'Ketan Keshava\nSenior Machine Learning Engineer'];
   const small = 'You’re getting this because someone entered this address at ketankeshav.in. If that wasn’t you, you can ignore it. You won’t get any more.';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'idempotency-key': `${today}-${to}` },
     body: JSON.stringify({
-      from: env.FROM, to: [email], bcc: email === links.email.toLowerCase() ? undefined : [links.email], reply_to: links.email, subject: 'Ketan Keshava’s résumé',
+      from: env.FROM, to: [email], bcc: email === links.email.toLowerCase() ? undefined : [links.email], reply_to: links.email, subject: 'Ketan Keshava’s resume',
       text: [...lines, `${env.SITE}\n${links.linkedin}`, small].join('\n\n'),
       html: `<div style="font:16px/1.55 Helvetica,Arial,sans-serif;color:#2a1512;max-width:34rem">${lines.map((l) => `<p>${html(l).replace('\n', '<br>')}</p>`).join('')}<p><a href="${env.SITE}" style="color:#8a1119">ketankeshav.in</a> &nbsp; <a href="${links.linkedin}" style="color:#8a1119">LinkedIn</a></p><p style="margin-top:2em;font-size:13px;color:#6d5a50">${small}</p></div>`,
       attachments: [{ filename: 'Ketan_Keshava_Resume.pdf', content: base64(await pdf.arrayBuffer()) }],

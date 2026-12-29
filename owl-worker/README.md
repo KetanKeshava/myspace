@@ -1,6 +1,6 @@
 # The owl's helper
 
-A small Cloudflare Worker that runs on free plans. The owl on the home page works without it; with it, the owl can also answer unusual questions and email the résumé.
+A small Cloudflare Worker that runs on free plans. The owl on the home page works without it; with it, the owl can also answer unusual questions and email the resume.
 
 - `POST /ask` gives a language model the question and the matching facts from the site. It must answer from those facts, say it doesn't know, or call the question off-topic. Answers with numbers that aren't in the facts are thrown away.
 - `POST /resume` checks for a human, then sends a fixed email with the PDF from the live site attached. One a day per address, three a day per visitor, 45 a day in total. Addresses are remembered for a day, as hashes.

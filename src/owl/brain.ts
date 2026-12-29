@@ -19,7 +19,7 @@ export interface Reply {
 }
 
 export const START = ['What has Ketan built?', 'Is Ketan a fit for my role?', 'What’s the experience?'];
-export const RESUME = 'Get the résumé';
+export const RESUME = 'Get the resume';
 const mail: Link = ['Email Ketan', `mailto:${links.email}`];
 const list = (a: string[]) => (a.length < 2 ? a.join('') : a.length === 2 ? a.join(' and ') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 
@@ -117,7 +117,7 @@ export const topics: Topic[] = [
   { id: 'site', strong: /\b((this|the|your) (web ?site|site|page|game|portfolio)|match|broom|golden ball|how (was|is) (this|the site) (made|built))\b.*\b(built|made|work|tech|stack|coded?|game|play)\b|\bgame\b/,
     text: () => ['Ketan’s site has a flying game, drawn entirely in code, down to the crowd. There’s also a golden ball loose on the pages. Catch it seven times and see what happens.', 'It’s built with Astro and TypeScript, and the code is public.'], links: [['Play the match', 'match/'], ['See the code', 'https://github.com/KetanKeshava/myspace']] },
   { id: 'owl', strong: /\b(who are you|what are you|your name|are you (an? )?(ai|bot|robot|human|real|owl|chatgpt|gpt)|what can you (do|answer|help)|how do you work|help( me)?$|what should i ask)\b/,
-    text: () => ['I’m Ketan’s owl. I know one subject extremely well: Ketan. His work, projects, skills, all of it.', 'I can also check him against a job description, or get you his résumé.'], chips: START },
+    text: () => ['I’m Ketan’s owl. I know one subject extremely well: Ketan. His work, projects, skills, all of it.', 'I can also check him against a job description, or get you his resume.'], chips: START },
 ];
 
 /* Tools: where has he used it? */

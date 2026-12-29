@@ -1,4 +1,4 @@
-/** The owl's side of the conversation: the window, the messages and the résumé form. What it says is in owl/brain.ts. */
+/** The owl's side of the conversation: the window, the messages and the resume form. What it says is in owl/brain.ts. */
 import { alone, mentionsHim, RESUME, sass, START, think, unsure, type Memory, type Reply } from '../owl/brain';
 import { owl } from '../data/owl';
 import { links } from '../data/site';
@@ -47,14 +47,14 @@ const say = (reply: Reply & { ai?: boolean }) => {
   const el = show(line); follow(el); return el!;
 };
 
-const hello: Reply = { kind: 'answer', text: ['Hoo there. I’m Ketan’s owl.', 'Ask me about his work, projects or skills. I can check him against a job description too, or get you his résumé.'], chips: [...START, RESUME] };
+const hello: Reply = { kind: 'answer', text: ['Hoo there. I’m Ketan’s owl.', 'Ask me about his work, projects or skills. I can check him against a job description too, or get you his resume.'], chips: [...START, RESUME] };
 
-/* The résumé: by email when there's a helper to send it, and as a download either way. */
+/* The resume: by email when there's a helper to send it, and as a download either way. */
 let ready: Promise<boolean> | undefined;
 /** Only offer to send email when the helper says it can. */
 const canSend = () => (ready ??= !owl.turnstile || !owl.api ? Promise.resolve(false) : fetch(`${owl.api}/`, { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).then((r: { email?: boolean }) => r.email === true).catch(() => false));
 async function resume() {
-  if (!(await canSend())) { say({ kind: 'resume', text: ['Here it is. No feathers attached.'], links: [['Download the résumé', PDF], ['Email Ketan', `mailto:${links.email}?subject=${encodeURIComponent('I saw your résumé')}`]] }); return; }
+  if (!(await canSend())) { say({ kind: 'resume', text: ['Here it is. No feathers attached.'], links: [['Download the resume', PDF], ['Email Ketan', `mailto:${links.email}?subject=${encodeURIComponent('I saw your resume')}`]] }); return; }
   const el = say({ kind: 'resume', text: ['I’ll fly it over. Where to?'], links: [['Or download it now', PDF]] });
   const f = ($<HTMLTemplateElement>('#owl-form').content.cloneNode(true) as DocumentFragment).querySelector('form')!, oops = $<HTMLElement>('.oops', f), send = $<HTMLButtonElement>('button', f);
   let widget: string | undefined;
@@ -66,13 +66,13 @@ async function resume() {
     oops.textContent = '';
     if (!token) { oops.textContent = 'I need to know you’re human first. Tick the box if there is one, or give it a second and try again.'; return; }
     send.disabled = true; send.textContent = 'Sending…';
-    let problem = 'That didn’t send. You can download the résumé above instead.';
+    let problem = 'That didn’t send. You can download the resume above instead.';
     try {
       const res = await api('/resume', { name: String(data.get('name')).trim(), email, website: data.get('website'), token });
       if (res.ok) { f.remove(); say({ kind: 'answer', text: [`Off it goes to ${email}. If it hasn’t landed in a few minutes, look in spam.`, 'Reply to that email and it goes straight to Ketan.'], chips: ['Why hire Ketan?', 'What has Ketan built?'] }); return; }
       problem = ((await res.json()) as { error?: string }).error ?? problem;
     } catch { /* keep the message above */ }
-    oops.textContent = problem; send.disabled = false; send.textContent = 'Email me the résumé';
+    oops.textContent = problem; send.disabled = false; send.textContent = 'Email me the resume';
     (window as { turnstile?: Turnstile }).turnstile?.reset(widget);
   });
 }
@@ -109,7 +109,7 @@ async function ask(q: string) {
   dots.remove(); busy = false;
   state.memory = { topic: reply.topic ?? state.memory.topic, job: reply.kind === 'job' };
   if (reply.kind === 'resume') { state.offered = true; await resume(); return; }
-  if (reply.kind === 'answer' && reply.topic && ++state.answers >= 3 && !state.offered) { state.offered = true; reply = { ...reply, text: [...reply.text, (await canSend()) ? 'By the way, I can email you his résumé if that’s useful.' : 'By the way, I have his résumé if that’s useful.'], chips: [RESUME, ...(reply.chips ?? []).filter((c) => c !== RESUME)] }; }
+  if (reply.kind === 'answer' && reply.topic && ++state.answers >= 3 && !state.offered) { state.offered = true; reply = { ...reply, text: [...reply.text, (await canSend()) ? 'By the way, I can email you his resume if that’s useful.' : 'By the way, I have his resume if that’s useful.'], chips: [RESUME, ...(reply.chips ?? []).filter((c) => c !== RESUME)] }; }
   say(reply);
 }
 
