@@ -7,7 +7,7 @@ let result = { score: 0, time: 0, streak: 0, hoops: 0 }, edited = false;
 const topic = () => new FormData(form).get('topic') as string;
 const SUBJECT: Record<string, string> = { role: 'An owl from your portfolio, about a role', project: 'An owl from your portfolio, about a project', hello: 'An owl from your portfolio' };
 const ENDING: Record<string, string> = { role: 'I’m hiring for a role you might like: ', project: 'I have a project I’d like to talk about: ', hello: 'I just wanted to say hi. ' };
-const write = () => { if (!edited) text.value = `Hi Ketan,\n\nI caught the golden ball in ${result.time.toFixed(1)} seconds and scored ${result.score} points. ${ENDING[topic()]}`; };
+const write = () => { if (!edited) text.value = `Hi Ketan,\n\nI caught the golden snitch in ${result.time.toFixed(1)} seconds and scored ${result.score} points. ${ENDING[topic()]}`; };
 text.addEventListener('input', () => { edited = true; });
 form.addEventListener('change', (e) => { if ((e.target as HTMLElement).matches('[name=topic]')) write(); });
 

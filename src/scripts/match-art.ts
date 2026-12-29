@@ -1,4 +1,5 @@
 /** Every drawing in the match. Units are world units: the stage is always 900 or 1150 tall. */
+import { feathers, spine, SHOULDER } from '../data/snitch';
 export type Ctx = CanvasRenderingContext2D;
 export interface Sky { top: string; mid: string; low: string; far: string; near: string; grass: string; wood: string; window: string; night: boolean }
 export const night: Sky = { top: '#0c0f26', mid: '#2b1a3f', low: '#8a3a2c', far: '#1a1430', near: '#150e22', grass: '#24472f', wood: '#2c1a1c', window: '#f0bd45', night: true };
@@ -301,13 +302,19 @@ export function ironBall(c: Ctx, x: number, y: number, r: number, spin: number) 
   c.save(); c.translate(x, y); c.rotate(spin); c.strokeStyle = 'rgb(0 0 0 / 0.5)'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, r * 0.35, r - 1, 0, 0, TAU); c.stroke(); for (const a of [0, 1.57, 3.14, 4.71]) disc(c, Math.cos(a) * r * 0.7, Math.sin(a) * r * 0.7, 2.6, '#8a7f7a'); c.restore();
 }
 
+const LEAVES = typeof Path2D === 'undefined' ? [] : feathers.map((f) => new Path2D(f.leaf)), SPINE = typeof Path2D === 'undefined' ? (null as unknown as Path2D) : new Path2D(spine);
 export function goldBall(c: Ctx, x: number, y: number, t: number, k = 1) {
   c.save(); c.translate(x, y); c.scale(k, k);
   const g = c.createRadialGradient(0, 0, 8, 0, 0, 74); g.addColorStop(0, 'rgb(255 226 130 / 0.75)'); g.addColorStop(1, 'rgb(255 226 130 / 0)'); c.fillStyle = g; c.fillRect(-74, -74, 148, 148);
   const flap = Math.sin(t * 46) * 0.55;
-  for (const side of [-1, 1]) { c.save(); c.scale(side, 1); c.rotate(-0.5 + flap); c.fillStyle = 'rgb(255 250 232 / 0.92)'; c.strokeStyle = '#c9962f'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(10, -2); c.bezierCurveTo(26, -26, 50, -26, 66, -14); c.quadraticCurveTo(54, -10, 52, -6); c.quadraticCurveTo(42, -4, 40, 0); c.quadraticCurveTo(26, 2, 12, 5); c.fill(); c.stroke(); c.restore(); }
+  // The same wing as on the pages, beating from the shoulder
+  for (const side of [1, -1]) {
+    c.save(); c.scale(side * 1.45, 1.45); c.translate(SHOULDER[0] - 60, SHOULDER[1] - 33); c.rotate(flap); c.translate(-SHOULDER[0], -SHOULDER[1]);
+    c.lineWidth = 0.55; c.strokeStyle = '#a97c2b'; c.fillStyle = '#fdf5dc'; for (const f of LEAVES) { c.fill(f); c.stroke(f); }
+    c.fillStyle = '#e3b04a'; c.fill(SPINE); c.restore();
+  }
   const b = c.createRadialGradient(-5, -6, 1, 0, 0, 16); b.addColorStop(0, '#fffbe6'); b.addColorStop(0.4, '#f5c64f'); b.addColorStop(1, '#a56c12'); disc(c, 0, 0, 16, b);
-  c.strokeStyle = 'rgb(120 72 8 / 0.65)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(0, 0, 6, 15, 0.4, 0, TAU); c.stroke(); c.restore();
+  c.strokeStyle = 'rgb(120 72 8 / 0.75)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-15.5, -3); c.quadraticCurveTo(0, 5, 15.5, -3); c.moveTo(-15.5, 0.5); c.quadraticCurveTo(0, 8.5, 15.5, 0.5); c.moveTo(-5, -5); c.quadraticCurveTo(-7, -11, 0, -15); c.quadraticCurveTo(7, -11, 5, -5); c.moveTo(-5, 8); c.quadraticCurveTo(-4, 13, 0, 15); c.quadraticCurveTo(4, 13, 5, 8); c.stroke(); c.restore();
 }
 
 /** Cloth on two poles. `up` runs from 0, behind the crowd, to 1. */

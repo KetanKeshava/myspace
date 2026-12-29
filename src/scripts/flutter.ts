@@ -1,4 +1,4 @@
-/** The golden ball that keeps visitors company. See Flutter.astro for what it's for. */
+/** The golden snitch that keeps visitors company. See Flutter.astro for what it's for. */
 import { GOAL, secrets } from '../data/secrets';
 
 const ball = document.querySelector<HTMLElement>('.flutter'), note = document.querySelector<HTMLElement>('.secret');
@@ -30,7 +30,7 @@ if (ball && note && nest) {
       const range = document.createRange(); range.selectNodeContents(el);
       const lines = [...range.getClientRects()].filter((r) => r.width > 4), end = lines.at(-1); if (!end) continue;
       const first = lines[0];
-      for (const [x, y] of [[end.right + 40, end.top + end.height * 0.5], [first.right + 40, first.top + first.height * 0.45], [end.right - 20, box.top - 20]]) if (roomAt(x, y)) out.push({ el, x, y });
+      for (const [x, y] of [[end.right + 52, end.top + end.height * 0.5], [first.right + 52, first.top + first.height * 0.45], [end.right - 20, box.top - 20]]) if (roomAt(x, y)) out.push({ el, x, y });
     }
     return out;
   }
@@ -129,7 +129,7 @@ if (ball && note && nest) {
     text('.haul b', won ? 'All seven caught' : `${n} of ${GOAL} caught`);
     note!.querySelectorAll('.haul i').forEach((el, i) => el.classList.toggle('on', i < n));
     note!.querySelector<HTMLElement>('.actions')!.hidden = !won; note!.classList.toggle('won-all', won);
-    note!.querySelector<HTMLAnchorElement>('[data-tell]')!.href = `mailto:${note!.dataset.mail}?subject=${encodeURIComponent('I caught the golden ball seven times')}&body=${encodeURIComponent('Hi Ketan,\n\nI caught the golden ball in seven places on your site. ')}`;
+    note!.querySelector<HTMLAnchorElement>('[data-tell]')!.href = `mailto:${note!.dataset.mail}?subject=${encodeURIComponent('I caught the golden snitch seven times')}&body=${encodeURIComponent('Hi Ketan,\n\nI caught the golden snitch in seven places on your site. ')}`;
     note!.hidden = false;
     const w = note!.offsetWidth, h = note!.offsetHeight, under = p.y + 34 + h < low() + 20;
     note!.style.left = `${clamp(p.x - w / 2, 14, innerWidth - w - 14)}px`; note!.style.top = `${clamp(under ? p.y + 34 : p.y - 34 - h, 72, Math.max(low() + 20 - h, 72))}px`;
@@ -144,7 +144,7 @@ if (ball && note && nest) {
   /* The button above the owl: the ball flies out of it, and goes back to it for a rest */
   let hush = 0, begun = false;
   const say = (ms: number) => { nest.classList.add('saying'); clearTimeout(hush); hush = window.setTimeout(() => nest.classList.remove('saying'), ms); };
-  const label = () => { nest.dataset.state = asleep ? 'rest' : 'fly'; nest.querySelector('.say')!.textContent = asleep ? 'Let the golden ball fly' : 'Pause the golden ball'; };
+  const label = () => { nest.dataset.state = asleep ? 'rest' : 'fly'; nest.querySelector('.say')!.textContent = asleep ? 'Let the golden snitch fly' : 'Pause the golden snitch'; };
   function land() { homing = false; ball!.hidden = true; ball!.classList.remove('homing'); cancelAnimationFrame(raf); raf = 0; if (!calm.matches) nest!.querySelector('.disc')!.animate([{ scale: 1.16 }, { scale: 1 }], 260); }
   function start(delay: number) {
     begun = true;

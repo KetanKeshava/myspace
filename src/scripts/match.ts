@@ -1,4 +1,4 @@
-/** The Seeker's Match. Three rounds: hoops, hoops with iron balls, then the golden ball. */
+/** The Seeker's Match. Three rounds: hoops, hoops with iron balls, then the golden snitch. */
 import { banners, ouch } from '../data/match';
 import { banner, day, disc, flyer, goldBall, hoop, ironBall, night, paintScene, rider, STAND, TILE, warm, type Scene } from './match-art';
 import { sound } from './match-sound';
@@ -7,7 +7,7 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const root = document.documentElement, stage = $('#match'), canvas = $<HTMLCanvasElement>('#pitch'), c = canvas.getContext('2d')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const DISPLAY = "'IM Fell Double Pica', Georgia, serif", BODY = "'Familjen Grotesk Variable', Arial, sans-serif";
-const TITLES = [['Round one', matchMedia('(pointer: coarse)').matches ? 'Drag your finger to fly' : 'Fly through the hoops'], ['Round two', 'Mind the iron balls'], ['Round three', 'Catch the golden ball']];
+const TITLES = [['Round one', matchMedia('(pointer: coarse)').matches ? 'Drag your finger to fly' : 'Fly through the hoops'], ['Round two', 'Mind the iron balls'], ['Round three', 'Catch the golden snitch']];
 const LENGTH = [24, 28, Infinity];
 const rand = (a: number, b: number) => a + Math.random() * (b - a), clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
 
@@ -121,7 +121,7 @@ function finishRound() {
   if (g.round < 2) {
     g.state = 'card';
     for (const card of stage.querySelectorAll<HTMLElement>('[data-card]')) card.hidden = card.dataset.card !== String(g.round);
-    $('#next-round').textContent = ['Round two: mind the iron balls', 'Round three: catch the golden ball'][g.round];
+    $('#next-round').textContent = ['Round two: mind the iron balls', 'Round three: catch the golden snitch'][g.round];
     $('#card-score').textContent = `${g.score} points so far. Longest streak: ${g.best} ${g.best === 1 ? 'hoop' : 'hoops'}.`;
     turn(false); show('card'); sound.music('waltz');
   } else {
@@ -228,7 +228,7 @@ function step(dt: number) {
     }
     g.irons = g.irons.filter((b) => b.x > -80);
 
-    // The golden ball rests, darts when you get close, and tires a little every time.
+    // The golden snitch rests, darts when you get close, and tires a little every time.
     const s = g.gold;
     if (g.round === 2 && g.intro <= 0 && !g.ending) {
       if (!s.on) Object.assign(s, { on: true, x: W + 40, y: H * 0.3, vx: -620, vy: 60, rest: 0.5, slip: 0, darts: 0 });
@@ -251,7 +251,7 @@ function step(dt: number) {
       if (Math.random() < dt * 22) burst(s.x, s.y, 1, 60);
       if (d < 50 && p.spin <= 0 && s.slip <= 0) {
         g.caught = g.clock; g.score += 150; g.ending = 2.6; s.on = false; g.irons = []; sound.fanfare(); navigator.vibrate?.([30, 40, 90]);
-        burst(s.x, s.y, 120, 900, ['#f0bd45', '#fff0c4', '#a3161d', '#fbf1d6']); note('Caught it!', p.x, p.y - 130, true); g.cheer = 1.6; say('You caught the golden ball.');
+        burst(s.x, s.y, 120, 900, ['#f0bd45', '#fff0c4', '#a3161d', '#fbf1d6']); note('Caught it!', p.x, p.y - 130, true); g.cheer = 1.6; say('You caught the golden snitch.');
       }
     }
     if (g.ending > 0) { s.on = false; if (Math.random() < dt * 30) burst(rand(0, W), rand(60, H * 0.4), 6, 260, ['#f0bd45', '#a3161d', '#fbf1d6']); g.ending -= dt; if (g.ending <= 0) finishRound(); }
@@ -294,7 +294,7 @@ function draw() {
   row(1); row(2); if (H > 1000) row(3); strip(scene.rail, 0.32, H - 66, 80);
   for (const s of g.sparks) { c.globalAlpha = Math.min(s.life * 2, 1); disc(c, s.x, s.y, s.size, s.color); } c.globalAlpha = 1;
   if (g.gold.on) goldBall(c, g.gold.x, g.gold.y, t);
-  // Before the first hoop the golden ball is let go: it circles you once and is gone.
+  // Before the first hoop the golden snitch is let go: it circles you once and is gone.
   if (g.state === 'play' && !g.round && g.intro > 0.3) { const q = 2.1 - g.intro, off = Math.max(q - 1.15, 0) ** 2 * 2600; goldBall(c, p.x + 40 + Math.cos(q * 6 - 1) * 130 + off, p.y - 40 + Math.sin(q * 6 - 1) * 74 - off * 0.5, t, 0.85); }
   c.save(); c.translate(p.x, p.y + Math.sin(t * 3.4) * 5); c.rotate(p.tilt + (p.spin > 0 ? (p.spin / 0.9) ** 2 * -Math.PI * 2 : 0)); const big = (W < 900 ? 1 : 1.14) * (g.state === 'title' && stage.clientHeight > 560 ? 1.22 : 1); c.scale(big, big); rider(c, t, g.ending && g.round === 2 ? 1 : p.reach, k * (W < 900 ? 1 : 1.14));
   if (g.ending && g.round === 2) goldBall(c, 122, -46, t, 0.8);
@@ -318,7 +318,7 @@ function frame(now: number) {
   requestAnimationFrame(frame);
   const dt = Math.min((now - last) / 1000, 1 / 24); last = now;
   if (!seen || g.state === 'pause' || g.state === 'card' || g.state === 'end' || (g.state === 'title' && calm.matches)) return;
-  // Time stretches a little when the golden ball is within reach.
+  // Time stretches a little when the golden snitch is within reach.
   const s = g.gold, close = g.state === 'play' && s.on && Math.hypot(s.x - g.p.x - 40, s.y - g.p.y + 34) < 125;
   slow += ((close || (g.ending > 1.7 && g.round === 2) ? 0.5 : 1) - slow) * Math.min(dt * 14, 1);
   step(dt * slow); draw(); if (g.state === 'title') warm();

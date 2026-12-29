@@ -359,31 +359,30 @@ main > .pitch.pitch.pitch.pitch.pitch { position: relative; display: grid; align
 .pitch h2 { font-size: clamp(3rem, 7vw, 6.4rem); color: #f0bd45; }
 .pitch .btn { background: #f0bd45; border-color: #f0bd45; color: #35160f; } .pitch .btn:hover { background: #fff3da; border-color: #fff3da; }
 .pitch .actions { gap: 1rem; font-weight: 600; }
-.flutter { position: fixed; z-index: 15; left: -2.6rem; top: -1.6rem; width: 5.2rem; padding: 0.5rem 0.7rem; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-@media (min-width: 1121px) { .flutter { left: -3.1rem; top: -1.85rem; width: 6.2rem; } }
+.flutter { position: fixed; z-index: 15; left: -3.1rem; top: -1.8rem; width: 6.2rem; padding: 0.5rem 0.7rem; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+@media (min-width: 1121px) { .flutter { left: -3.7rem; top: -2.15rem; width: 7.4rem; } }
 .flutter[hidden], .flutter span[hidden], .secret[hidden] { display: none; }
 .flutter svg { overflow: visible; filter: drop-shadow(0 0 0.5rem rgb(240 189 69 / 0.75)); }
-.vane path:first-child { fill: #fff3cf; stroke: #a8761f; stroke-width: 1.1; stroke-linejoin: round; } .vane path + path { fill: none; stroke: #c9962f; stroke-width: 0.9; }
-.vane { transform-origin: 44px 23px; animation: flap 0.08s linear infinite alternate; } .vane.right { transform-origin: 52px 23px; animation-name: flap-back; }
-.still .vane, .still .vane.right { animation: none; transition: rotate 0.35s; rotate: -38deg; } .still .vane.right { rotate: 38deg; } .tired .vane { animation-duration: 0.26s; }
-@keyframes flap { from { rotate: 26deg; } to { rotate: -20deg; } } @keyframes flap-back { from { rotate: -26deg; } to { rotate: 20deg; } }
+/* Both wings beat from the shoulder. The right one is the left one mirrored, so they share every rule. */
+.vane { transform-origin: 52px 29px; animation: flap 0.075s linear infinite alternate; }
+.still .vane { animation: none; transition: rotate 0.35s; rotate: -34deg; } .tired .vane { animation-duration: 0.26s; }
+@keyframes flap { from { rotate: 24deg; } to { rotate: -26deg; } }
 .flutter span { position: absolute; top: 100%; left: 50%; translate: -50% 0; padding: 0.1rem 0.6rem 0.2rem; border-radius: 0.25rem; background: #35160f; color: #f0bd45; font-size: 1rem; font-weight: 640; white-space: nowrap; }
 /* Its button, in the corner. On the home page it sits above the owl. */
 .nest { --d: 3.7rem; position: fixed; z-index: 16; right: clamp(1rem, 2vw, 1.75rem); bottom: 1.25rem; width: var(--d); height: var(--d); padding: 0; border: 0; border-radius: 50%; background: none; color: #35160f; cursor: pointer; view-transition-name: nest; -webkit-tap-highlight-color: transparent; }
 .nest[hidden] { display: none; }
 .nest.over-owl { bottom: 7rem; margin-right: 0.65rem; }
 .nest .disc { display: grid; place-items: center; width: 100%; height: 100%; border: 3px solid #f0bd45; border-radius: 50%; background: #6d0f16; box-shadow: 0 0.5rem 1.3rem rgb(0 0 0 / 0.4); transition: background-color 0.18s; }
-.nest .disc svg > :is(circle, circle + path) { scale: 1.35; transform-origin: 48px 26px; }
 .nest:hover .disc { background: #8a1620; }
-.nest .disc svg { position: absolute; left: 50%; top: 50%; translate: -50% -52%; width: 5.1rem; max-width: none; overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); }
-.nest .vane { animation: none; transition: rotate 0.35s; } .nest[data-state='rest'] .vane { rotate: -38deg; } .nest[data-state='rest'] .vane.right { rotate: 38deg; }
+.nest .disc svg { position: absolute; left: 50%; top: 50%; translate: -50% -58%; width: 6.1rem; max-width: none; overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5)); }
+.nest .vane { animation-duration: 0.11s; } @media (prefers-reduced-motion: reduce) { .nest .vane { animation: none; } } .nest[data-state='rest'] .vane { animation: none; transition: rotate 0.35s; rotate: -34deg; }
 .nest .state { position: absolute; right: -0.3rem; bottom: -0.3rem; width: 1.55rem; border: 2px solid #6d0f16; border-radius: 50%; background: #f0bd45; fill: #35160f; }
 .nest[data-state='fly'] .play, .nest[data-state='rest'] .pause { display: none; }
-.nest .say { position: absolute; right: calc(100% + 0.8rem); top: 50%; padding: 0.5rem 0.8rem; border: 2px solid #b98a3c; border-radius: 0.7rem; background: #fbf1d6; font-size: 1rem; line-height: 1.2; font-weight: 640; white-space: nowrap; translate: 0 -50%; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.nest .say { position: absolute; right: calc(100% + 1.75rem); top: 50%; padding: 0.5rem 0.8rem; border: 2px solid #b98a3c; border-radius: 0.7rem; background: #fbf1d6; font-size: 1rem; line-height: 1.2; font-weight: 640; white-space: nowrap; translate: 0 -50%; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 .nest:is(.saying, :focus-visible) .say { opacity: 1; } @media (hover: hover) { .nest:hover .say { opacity: 1; } }
 .flutter.homing svg { scale: 0.7; transition: scale 0.4s; } .flutter.homing { pointer-events: none; }
 @media (max-width: 1120px) { .nest { bottom: calc(4rem + env(safe-area-inset-bottom)); } .nest.over-owl { bottom: calc(9.8rem + env(safe-area-inset-bottom)); } }
-@media (max-width: 40rem), (max-height: 30rem) { .nest { --d: 3.1rem; right: 0.75rem; } .nest .disc svg { width: 4.3rem; } .nest.over-owl { bottom: calc(8.8rem + env(safe-area-inset-bottom)); margin-right: 0.5rem; } }
+@media (max-width: 40rem), (max-height: 30rem) { .nest { --d: 3.1rem; right: 0.75rem; } .nest .disc svg { width: 5.2rem; } .nest.over-owl { bottom: calc(8.8rem + env(safe-area-inset-bottom)); margin-right: 0.5rem; } }
 @media (max-width: 40rem) { .nest.away { visibility: hidden; opacity: 0; } }
 @media print { .nest, .flutter { display: none !important; } }
 .mote { position: fixed; z-index: 15; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #f0bd45; pointer-events: none; }

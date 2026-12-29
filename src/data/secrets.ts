@@ -1,4 +1,4 @@
-/** What the golden ball is carrying when it's caught, by part of the site. Everything here is also on the page. */
+/** What the golden snitch is carrying when it's caught, by part of the site. Everything here is also on the page. */
 export const GOAL = 7;
 export const secrets: Record<string, string> = {
   top: 'I built my first app when I was fourteen.',

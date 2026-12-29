@@ -1,0 +1,25 @@
+---
+import { feathers, spine } from '../data/snitch';
+// The golden snitch: once in the air, and once on the button that calls it back. Both are this same drawing.
+const { id } = Astro.props as { id: string };
+---
+<svg aria-hidden="true" viewBox="0 0 120 56">
+  <defs>
+    <radialGradient id={id} cx=".35" cy=".28" r=".82"><stop offset="0" stop-color="#fff6cf" /><stop offset=".28" stop-color="#f6cb5c" /><stop offset=".66" stop-color="#cf922a" /><stop offset="1" stop-color="#79480b" /></radialGradient>
+    <linearGradient id={`${id}-w`} gradientUnits="userSpaceOnUse" x1="52" y1="28" x2="4" y2="10"><stop offset="0" stop-color="#e9c878" /><stop offset=".45" stop-color="#fbf0cf" /><stop offset="1" stop-color="#fffdf4" /></linearGradient>
+  </defs>
+  {['', 'right'].map((side) => (
+    <g transform={side && 'translate(120 0) scale(-1 1)'}><g class:list={['vane', side]}>
+      {feathers.map((f) => <path fill={`url(#${id}-w)`} stroke="#a97c2b" stroke-width=".55" stroke-linejoin="round" d={f.leaf} />)}
+      <path fill="none" stroke="#c9a04a" stroke-width=".4" d={feathers.map((f) => f.vein).join('')} />
+      <path fill="#e3b04a" stroke="#97681c" stroke-width=".5" d={spine} />
+    </g></g>
+  ))}
+  <circle cx="60" cy="33" r="11" fill={`url(#${id})`} stroke="#6b410b" stroke-width=".8" />
+  <g fill="none" stroke="#7a4c0f" stroke-width=".85" stroke-linecap="round">
+    <path d="M49.3 31c6 3.6 15.4 3.6 21.4 0M49.3 33.200c6 3.6 15.4 3.6 21.4 0" />
+    <path d="M60 22.200c-3.4 1.2-4.8 4-3.4 6.3 1 1.5 3.2 1 3.1-.6 0-1-1.2-1.3-1.7-.6M60 22.200c3.4 1.2 4.8 4 3.4 6.3-1 1.5-3.2 1-3.1-.6 0-1 1.2-1.3 1.7-.6" />
+    <path d="M60 43.800c-3.6-.8-5.2-3.3-3.9-5.1 1-1.3 2.9-.7 2.7.7M60 43.800c3.6-.8 5.2-3.3 3.9-5.1-1-1.3-2.9-.7-2.7.7M52.2 37.400c.7 1.9 1.7 3.3 3 4.300M67.8 37.400c-.7 1.9-1.7 3.3-3 4.300M52 27.300c.6-1.4 1.5-2.5 2.7-3.300M68 27.300c-.6-1.4-1.5-2.5-2.7-3.3" />
+  </g>
+  <ellipse cx="55.8" cy="27" rx="2.6" ry="1.7" fill="#fffbe6" opacity=".85" transform="rotate(-38 55.8 27)" />
+</svg>
