@@ -2,6 +2,7 @@
 import { alone, mentionsHim, RESUME, sass, START, think, unsure, type Memory, type Reply } from '../owl/brain';
 import { owl } from '../data/owl';
 import { links } from '../data/site';
+import { note } from './note';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const PDF = `${base}/Ketan_Keshava_Resume.pdf`;
@@ -69,7 +70,7 @@ async function resume() {
     let problem = 'That didn’t send. You can download the resume above instead.';
     try {
       const res = await api('/resume', { name: String(data.get('name')).trim(), email, website: data.get('website'), token });
-      if (res.ok) { f.remove(); say({ kind: 'answer', text: [`Off it goes to ${email}. If it hasn’t landed in a few minutes, look in spam.`, 'Reply to that email and it goes straight to Ketan.'], chips: ['Why hire Ketan?', 'What has Ketan built?'] }); return; }
+      if (res.ok) { note('owl-resume'); f.remove(); say({ kind: 'answer', text: [`Off it goes to ${email}. If it hasn’t landed in a few minutes, look in spam.`, 'Reply to that email and it goes straight to Ketan.'], chips: ['Why hire Ketan?', 'What has Ketan built?'] }); return; }
       problem = ((await res.json()) as { error?: string }).error ?? problem;
     } catch { /* keep the message above */ }
     oops.textContent = problem; send.disabled = false; send.textContent = 'Email me the resume';
@@ -105,6 +106,8 @@ async function ask(q: string) {
     } catch { /* the owl copes alone */ }
   }
   reply ??= alone(q);
+  // A pasted job description stays here. Only the fact that there was one is counted.
+  if (reply.job) note('job', `${reply.job}: ${q.length > 160 ? 'pasted a job description' : q}`); else note('asked', `${reply.kind}: ${q.length > 200 ? 'a long message' : q}`);
   await wait(Math.max(0, 420 - (performance.now() - started)));
   dots.remove(); busy = false;
   state.memory = { topic: reply.topic ?? state.memory.topic, job: reply.kind === 'job' };
@@ -126,7 +129,7 @@ function open(focus = true) {
 }
 chat.addEventListener('close', () => { button.setAttribute('aria-expanded', 'false'); state.open = false; save(); button.focus({ preventScroll: true }); });
 chat.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); chat.close(); } });
-button.addEventListener('click', () => open());
+button.addEventListener('click', () => { note('owl', 'opened'); open(); });
 $('.shut', chat).addEventListener('click', () => chat.close());
 window.visualViewport?.addEventListener('resize', () => { fit(); if (chat.open) follow(); });
 window.visualViewport?.addEventListener('scroll', fit);

@@ -57,6 +57,7 @@
 .owl-chat ::placeholder { color: var(--soft); opacity: 1; }
 .owl-chat .ask button, .owl-chat .send-resume button { min-width: 2.875rem; height: 2.875rem; padding: 0 1rem; display: grid; place-items: center; border: 0; border-radius: 0.375rem; background: #a3161d; color: #fff8e3; font-weight: 640; cursor: pointer; }
 .owl-chat .ask button { padding: 0; }
+.owl-chat .ask .fine { grid-column: 1 / -1; margin: 0; font-size: 0.875rem; }
 .owl-chat .ask button:hover, .owl-chat .send-resume button:hover { background: #c01f27; }
 .owl-chat .send-resume button:disabled { opacity: 0.6; cursor: default; }
 .owl-chat .send-resume { display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--alt); }

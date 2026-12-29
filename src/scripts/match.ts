@@ -1,4 +1,5 @@
 /** The Seeker's Match. Three rounds: hoops, hoops with iron balls, then the golden snitch. */
+import { note as tell } from './note';
 import { banners, ouch } from '../data/match';
 import { banner, day, disc, flyer, goldBall, hoop, ironBall, night, paintScene, rider, STAND, TILE, warm, type Scene } from './match-art';
 import { sound } from './match-sound';
@@ -87,6 +88,7 @@ function show(name: string | null) {
 }
 const say = (s: string) => { live.textContent = s; };
 function begin(round: number) {
+  if (!round) tell('game', 'started');
   paced = 0; Object.assign(g, { state: 'play', round, clock: 0, intro: 2.1, ending: 0, rings: [], irons: [], notes: [], sparks: [], cloth: null, quiet: 0, nextRing: 0, nextIron: 1.5, lastY: H * 0.4, shake: 0 });
   g.deck = [...banners[round]]; g.gold.on = false; keys.clear(); drag = null;
   if (!round) Object.assign(g, { score: 0, streak: 0, best: 0, hoops: 0, hits: 0, caught: 0 });
@@ -125,7 +127,7 @@ function finishRound() {
     $('#card-score').textContent = `${g.score} points so far. Longest streak: ${g.best} ${g.best === 1 ? 'hoop' : 'hoops'}.`;
     turn(false); show('card'); sound.music('waltz');
   } else {
-    g.state = 'end';
+    g.state = 'end'; tell('game', `finished with ${g.score} points`);
     stage.dispatchEvent(new CustomEvent('match-end', { detail: { score: g.score, time: g.caught, streak: g.best, hoops: g.hoops } }));
     show('end');
   }

@@ -1,4 +1,5 @@
 /** The golden snitch that keeps visitors company. See Flutter.astro for what it's for. */
+import { note as tell } from './note';
 import { GOAL, secrets } from '../data/secrets';
 
 const ball = document.querySelector<HTMLElement>('.flutter'), note = document.querySelector<HTMLElement>('.secret');
@@ -121,7 +122,7 @@ if (ball && note && nest) {
   const close = () => { note.hidden = true; clearTimeout(hide); };
   function show() {
     const key = here(), known = caught.includes(key), before = caught.length;
-    if (!known) { caught.push(key); save('ball-caught', caught.join(' '), localStorage); }
+    if (!known) { caught.push(key); tell('snitch', `caught number ${caught.length}`); save('ball-caught', caught.join(' '), localStorage); }
     const n = Math.min(caught.length, GOAL), won = n === GOAL, now = won && before < GOAL;
     const text = (sel: string, s: string) => { note!.querySelector(sel)!.textContent = s; };
     text('.told', known && !won ? 'You’ve already had the secret from here.' : secrets[key]);

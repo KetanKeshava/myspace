@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="dark light" />
+<title>Who’s been by</title>
+<style nonce="__NONCE__">
+:root { color-scheme: dark; --bg: #170c0c; --card: #211111; --ink: #f6ead2; --soft: #c8b395; --line: rgb(246 234 210 / 0.16); --bar: #c98a1b; --track: rgb(246 234 210 / 0.07); --mark: #f0bd45; --press: #a3161d; --press-ink: #fff8e3; }
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: #f5ead0; --card: #fbf4e2; --ink: #35160f; --soft: #674632; --line: rgb(53 22 15 / 0.2); --bar: #a3161d; --track: rgb(53 22 15 / 0.07); --mark: #8a1119; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; } ul, ol { list-style: none; }
+h1 { font: 400 clamp(2.2rem, 5vw, 3.4rem)/1 'Iowan Old Style', Palatino, Georgia, serif; }
+h2 { font: 400 1.5rem/1.15 'Iowan Old Style', Palatino, Georgia, serif; }
+h3 { font-size: 1.0625rem; font-weight: 640; }
+.soft { color: var(--soft); }
+main { max-width: 78rem; margin: 0 auto; padding: 1.6rem clamp(1rem, 3vw, 2.4rem) 5rem; display: grid; gap: 1.2rem; }
+[hidden] { display: none !important; }
+a { color: var(--mark); text-underline-offset: 0.18em; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+.btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 0.95rem; border: 1px solid var(--line); border-radius: 0.375rem; background: none; font-weight: 600; text-decoration: none; color: var(--ink); cursor: pointer; }
+.btn:hover { border-color: var(--mark); } .btn.solid { border-color: transparent; background: var(--press); color: var(--press-ink); }
+input[type='text'], input[type='password'], select { width: 100%; min-height: 2.75rem; padding: 0 0.8rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--bg); }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem; }
+.range { display: flex; border: 1px solid var(--line); border-radius: 0.375rem; padding: 0; margin: 0; overflow: hidden; }
+.range label { position: relative; padding: 0.6rem 0.9rem; cursor: pointer; font-weight: 600; } .range label + label { border-left: 1px solid var(--line); }
+.range input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; } .range label:has(:checked) { background: var(--press); color: var(--press-ink); } .range label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: -3px; }
+.tick { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; } .tick input { width: 1.15rem; height: 1.15rem; accent-color: var(--press); }
+.card { min-width: 0; padding: 1.2rem 1.3rem 1.3rem; border-radius: 0.5rem; background: var(--card); } .card > h2 + p { margin-top: 0.3rem; color: var(--soft); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 1px; padding: 0; overflow: hidden; background: var(--line); }
+.tiles div { display: flex; flex-direction: column; padding: 1rem 1.2rem; background: var(--card); } .tiles dt { color: var(--soft); } .tiles dd { font-size: 2.1rem; line-height: 1.2; font-weight: 640; } .tiles small { font-size: 0.875rem; color: var(--soft); }
+.pair { columns: 24rem 2; column-gap: 1.2rem; margin-bottom: -1.2rem; } .pair .card { break-inside: avoid; margin-bottom: 1.2rem; }
+#data { display: grid; gap: 1.2rem; transition: opacity 0.15s; } #data.wait { opacity: 0.5; }
+.people { margin-top: 0.9rem; } .people > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1.5rem; padding: 1rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .people > li:last-child { padding-bottom: 0; }
+.people .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; align-self: start; } .people details { grid-column: 1 / -1; } .why { margin-top: 0.25rem; }
+summary { width: fit-content; padding: 0.35rem 0; color: var(--mark); cursor: pointer; }
+.steps { padding: 0.3rem 0 0.4rem 1rem; border-left: 2px solid var(--line); display: grid; gap: 0.3rem; } .steps ul { padding-left: 1rem; color: var(--soft); } .steps .btn { margin-top: 0.5rem; width: fit-content; } .steps p span { display: block; } .people + .btn { margin-top: 1rem; }
+.bars { margin-top: 0.9rem; display: grid; gap: 0.7rem; } .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; } .bars span { overflow-wrap: anywhere; } .bars b { font-variant-numeric: tabular-nums; } .bars small { color: var(--soft); font-size: 0.875rem; font-weight: 400; }
+.bars i { grid-column: 1 / -1; height: 0.5rem; border-radius: 0 4px 4px 0; background: linear-gradient(var(--bar), var(--bar)) 0 / var(--w) 100% no-repeat var(--track); }
+.rest .bars { margin-top: 0.4rem; }
+.plot { position: relative; margin-top: 1.2rem; padding-left: 2.2rem; } .plot .area { position: relative; height: 11rem; display: flex; align-items: stretch; border-bottom: 1px solid var(--soft); }
+.plot .line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); pointer-events: none; } .plot .line span { position: absolute; right: 100%; margin-right: 0.5rem; transform: translateY(-50%); font-size: 0.8125rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.col { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; border: 0; background: none; } .col i { width: 100%; max-width: 24px; height: var(--h); border-radius: 4px 4px 0 0; background: var(--bar); } .col:hover, .col:focus-visible { background: var(--track); } .col:hover i { filter: brightness(1.2); }
+.ticks { display: flex; justify-content: space-between; margin-top: 0.35rem; font-size: 0.8125rem; color: var(--soft); }
+#tip { position: fixed; z-index: 5; pointer-events: none; padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 0.375rem; background: var(--bg); font-size: 0.9375rem; white-space: nowrap; } #tip b { font-size: 1.0625rem; }
+.scroll { overflow-x: auto; margin-top: 0.8rem; } table { width: 100%; border-collapse: collapse; } th, td { padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; } th { font-weight: 600; color: var(--soft); white-space: nowrap; } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.maker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem 1rem; margin-top: 0.9rem; } .maker label { display: grid; gap: 0.3rem; font-weight: 600; } .maker output { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; overflow-wrap: anywhere; }
+.asked li { padding: 0.6rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .asked { margin-top: 0.8rem; } .asked small { display: block; color: var(--soft); font-size: 0.875rem; }
+.none { margin-top: 0.7rem; color: var(--soft); }
+.gate { max-width: 25rem; margin: 14vh auto 0; padding: 1.8rem; display: grid; gap: 1rem; } .gate form { display: grid; gap: 0.9rem; } .gate label { display: grid; gap: 0.35rem; font-weight: 600; } .gate .oops { color: var(--mark); font-weight: 600; } .gate .oops:empty { display: none; }
+.foot { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+@media (max-width: 40rem) { .people > li, .maker { grid-template-columns: minmax(0, 1fr); } .range label { padding-inline: 0.7rem; } }
+</style>
+</head>
+<body data-state="__STATE__">
+<main id="gate" hidden><section class="card gate"><h1>Who’s been by</h1>
+  <p class="oops" role="alert">__MESSAGE__</p>
+  <div id="unset" hidden><p>There’s no password yet. In Cloudflare, open the <b>ask-the-owl</b> Worker, then Settings, then Variables and Secrets. Add a secret called <b>STATS_PASSWORD</b> with at least 12 characters, and reload this page.</p></div>
+  <form id="sign" method="post" action="/stats/in" hidden>
+    <input type="text" name="username" autocomplete="username" value="ketan" hidden />
+    <label for="current-password">Password<input type="password" id="current-password" name="password" autocomplete="current-password" enterkeyhint="done" required autofocus /></label>
+    <label class="tick"><input type="checkbox" id="see" /> Show password</label>
+    <button class="btn solid" type="submit">Sign in</button>
+  </form></section></main>
+<main id="desk" hidden>
+  <header class="top"><h1>Who’s been by</h1><form method="post" action="/stats/out"><button class="btn" type="submit">Sign out</button></form></header>
+  <div class="filters">
+    <fieldset class="range"><legend hidden>Dates</legend><label><input type="radio" name="days" value="7" />7 days</label><label><input type="radio" name="days" value="30" checked />30 days</label><label><input type="radio" name="days" value="90" />90 days</label><label><input type="radio" name="days" value="365" />Year</label></fieldset>
+    <label class="tick"><input type="checkbox" id="quiet" /> Include opens with no activity <span class="soft" id="quiet-n"></span></label>
+  </div>
+  <p id="oops" role="alert" hidden></p>
+  <div id="data"></div>
+  <section class="card"><h2>Make a personal link</h2><p>Use a different link for each application or message. When it’s opened, you’ll see which one it was.</p>
+    <div class="maker"><label for="for">Who is it for?<input type="text" id="for" placeholder="Acme recruiter" autocomplete="off" maxlength="40" /></label>
+      <label for="to">Which page?<select id="to"><option value="">Home</option><option value="?time=1">Home, one-minute version</option><option value="ticketdude/">Ticketdude</option><option value="sleep-staging/">Sleep staging</option><option value="fine-tuning/">Fine-tuning</option><option value="advising-bot/">Advising bot</option><option value="animago/">AnimaGo</option><option value="match/">The game</option></select></label>
+      <output for="for to"><span id="made" class="soft">The name shows in the link, so keep it polite.</span><button class="btn solid" id="copy" type="button" hidden>Copy link</button></output></div></section>
+  <p class="foot"><button class="btn" id="csv" type="button">Download as a spreadsheet (CSV)</button><a class="btn" href="https://ketankeshav.in/privacy/?count=no" target="_blank" rel="noopener">Don’t count my own visits</a></p>
+</main>
+<div id="tip" hidden></div>
+<script nonce="__NONCE__">
+(() => {
+const $ = (s) => document.querySelector(s), state = document.body.dataset.state;
+if (state !== 'in') {
+  $('#gate').hidden = false; $(state === 'unset' ? '#unset' : '#sign').hidden = false;
+  $('#see').addEventListener('change', (e) => { $('#current-password').type = e.target.checked ? 'text' : 'password'; });
+  if (state === 'out') $('#current-password').focus();
+  return;
+}
+$('#desk').hidden = false;
+/* Everything shown came from strangers' browsers, so it only ever goes in as text. */
+const h = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'vars') for (const [a, b] of Object.entries(v)) e.style.setProperty(a, b); else if (k === 'on') for (const [a, b] of Object.entries(v)) e.addEventListener(a, b); else if (v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v); } e.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false && x !== '')); return e; };
+const lands = new Intl.DisplayNames('en', { type: 'region' }), land = (c) => { try { return c ? (c === 'T1' ? 'Tor network' : lands.of(c)) : ''; } catch { return c; } };
+const place = (v) => [v.city, v.region !== v.city && v.region, land(v.country)].filter(Boolean).join(', ') || 'Unknown place';
+const time = (s) => (s < 60 ? `${Math.round(s)} sec` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 >= 1 && s < 600 ? ` ${Math.round(s % 60)} sec` : ''}` : `${(s / 3600).toFixed(1)} hr`);
+const when = (t) => new Date(t).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+const middle = (l) => { if (!l.length) return 0; const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const tally = (list) => { const m = new Map(); for (const k of list) m.set(k, (m.get(k) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
+const secs = (v) => v.views.reduce((n, x) => n + x.secs, 0), did = (v, ...kinds) => v.events.some((e) => kinds.includes(e[2]));
+const PAGES = { '/': 'Home', '/ticketdude/': 'Ticketdude', '/sleep-staging/': 'Sleep staging', '/fine-tuning/': 'Fine-tuning', '/advising-bot/': 'Advising bot', '/animago/': 'AnimaGo', '/match/': 'The game', '/privacy/': 'Privacy' }, page = (p) => PAGES[p] ?? p;
+const PARTS = { top: 'Introduction', summary: 'Ketan in one minute', work: 'Projects', pitch: 'Play my game', experience: 'Work experience', 'open-source': 'Open source', writing: 'Writing', recommendations: 'Recommendations', certifications: 'Certifications', education: 'Education', tools: 'Skills and tools', map: 'Map', contact: 'Get in touch' }, part = (p) => PARTS[p] ?? p;
+const DID = { resume: 'Opened the resume', 'owl-resume': 'Asked the owl to email the resume', email: 'Email', phone: 'Clicked the phone number', whatsapp: 'Clicked WhatsApp', link: 'Went to', copied: 'Copied code', map: 'Opened the map', letter: 'Read a recommendation letter', theme: 'Switched to', time: 'Chose the reading time', owl: 'Opened the owl chat', asked: 'Asked the owl', job: 'Checked a job', snitch: 'Golden snitch:', game: 'The game:', demo: 'Fine-tuning demo:' };
+const QUIET = new Set(['theme', 'map', 'time']);
+const step = ([, , kind, label]) => `${DID[kind] ?? kind}${label && kind !== 'resume' ? ` ${kind === 'letter' ? `(${label})` : label}` : ''}`;
+const source = (v) => v.tag ? 'Your personal links' : v.utm ? v.utm : /(^|\.)(linkedin\.com|lnkd\.in)$/.test(v.ref) || v.browser === 'LinkedIn app' ? 'LinkedIn' : /(^|\.)google\./.test(v.ref) ? 'Google' : /(^|\.)github\.(com|io)$/.test(v.ref) ? 'GitHub' : v.ref || 'Typed in, or an app that hides it';
+
+/* Pieces */
+const tip = $('#tip');
+const hover = (el, value, label) => { const put = (x, y) => { tip.replaceChildren(h('b', {}, value), ` ${label}`); tip.hidden = false; const w = tip.offsetWidth; tip.style.left = `${Math.min(innerWidth - w - 8, Math.max(8, x - w / 2))}px`; tip.style.top = `${Math.max(8, y - 50)}px`; }; el.addEventListener('pointermove', (e) => put(e.clientX, e.clientY)); el.addEventListener('focus', () => { const r = el.getBoundingClientRect(); put(r.x + r.width / 2, r.y + 10); }); for (const e of ['pointerleave', 'blur']) el.addEventListener(e, () => { tip.hidden = true; }); return el; };
+const card = (title, note, ...body) => h('section', { class: 'card' }, h('h2', {}, title), note && h('p', {}, note), ...body);
+/** Rows of [name, number, small print]. `say` turns the number into what's printed. */
+function bars(rows, say = (n) => n.toLocaleString('en-US'), empty = 'Nothing yet.') {
+  if (!rows.length) return h('p', { class: 'none' }, empty);
+  const top = Math.max(...rows.map((r) => r[1]), 1), row = ([name, n, small]) => h('li', {}, h('span', {}, name, small && h('small', {}, `  ${small}`)), h('b', {}, say(n)), h('i', { vars: { '--w': `${(100 * n) / top}%` } }));
+  return h('div', {}, h('ol', { class: 'bars' }, rows.slice(0, 7).map(row)), rows.length > 7 && h('details', { class: 'rest' }, h('summary', {}, `Show ${rows.length - 7} more`), h('ol', { class: 'bars' }, rows.slice(7, 100).map(row))));
+}
+/** Columns of [short label, number, full label]. */
+function columns(cols, unit, ticks) {
+  const most = Math.max(...cols.map((c) => c[1]), 1), nice = [1, 2, 4, 6, 10, 20, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 500, 1000, 2000, 5000, 10000].find((x) => x >= most) ?? most;
+  const lines = nice === 1 ? [1] : [nice, nice / 2];
+  return h('div', {}, h('div', { class: 'plot' }, h('div', { class: 'area' }, lines.map((n) => h('div', { class: 'line', vars: { top: `${100 - (100 * n) / nice}%` } }, h('span', {}, n.toLocaleString('en-US')))), cols.map(([, n, full]) => hover(h('div', { class: 'col', tabindex: '0', role: 'img', 'aria-label': `${full}: ${count(n, ...unit)}` }, h('i', { vars: { '--h': `${(100 * n) / nice}%` } })), n.toLocaleString('en-US'), `${n === 1 ? unit[0] : unit[1] ?? `${unit[0]}s`}, ${full}`))), h('div', { class: 'ticks' }, ticks.map((t) => h('span', {}, t)))),
+    h('details', {}, h('summary', {}, 'See it as a table'), h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, cols.filter((c) => c[1]).map(([, n, full]) => h('tr', {}, h('th', { scope: 'row' }, full), h('td', { class: 'n' }, n.toLocaleString('en-US')))))))));
+}
+function story(v) {
+  return h('details', {}, h('summary', {}, 'What they did'), h('div', { class: 'steps' },
+    v.views.map((x) => { const parts = Object.entries(x.sections).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => `${part(k)} ${time(n)}`); return h('div', {}, h('b', {}, page(x.path)), ` for ${time(x.secs)}, scrolled ${x.depth}%`, h('ul', {}, parts.length > 0 && h('li', {}, `Longest on: ${parts.join(', ')}`), v.events.filter((e) => e[0] === x.id).map((e) => h('li', {}, step(e))))); }),
+    h('p', { class: 'soft' }, [`${v.device}, ${v.browser} on ${v.os}`, v.org && `Network: ${v.org}`, `Came from: ${source(v)}`, v.tz && `Time zone: ${v.tz.replace(/_/g, ' ')}`, v.lang && `Language: ${v.lang}`].filter(Boolean).map((t) => h('span', {}, t))),
+    h('button', { class: 'btn', type: 'button', on: { click: async (e) => { if (!confirm('Delete this visit for good?')) return; e.target.disabled = true; const r = await fetch(`/stats/forget?id=${encodeURIComponent(v.id)}`, { method: 'POST' }); if (r.ok) load(); else e.target.disabled = false; } } }, 'Delete this visit')));
+}
+const people = (v, list) => list.length && (v.net === 'company' || v.net === 'school') && h('a', { class: 'btn', target: '_blank', rel: 'noopener noreferrer', href: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`${v.name} recruiter`)}` }, 'Find recruiters there');
+const person = (v) => h('li', {}, h('div', {}, h('h3', {}, v.tag ? `“${v.tag}” link` : v.net === 'company' || v.net === 'school' ? v.name : place(v)), h('p', { class: 'soft' }, `${when(v.at)}, ${place(v)}, ${count(v.views.length, 'page')}, ${time(secs(v))}`), v.why.length > 0 && h('p', { class: 'why' }, `${v.why.join('. ')}.`)), h('div', { class: 'acts' }, people(v, v.why)), story(v));
+const roll = (list, first = 8) => h('div', {}, h('ol', { class: 'people' }, list.slice(0, first).map(person)), list.length > first && h('button', { class: 'btn', type: 'button', on: { click: (e) => e.target.replaceWith(h('ol', { class: 'people' }, list.slice(first, 300).map(person))) } }, `Show ${Math.min(list.length, 300) - first} more`));
+
+/* The page */
+let got = { visits: [], now: Date.now(), worth: 3 }, days = 30, shown = [];
+function draw() {
+  const start = got.now - days * 864e5, all = got.visits.filter((v) => $('#quiet').checked || v.real), now = (shown = all.filter((v) => v.at >= start)), before = all.filter((v) => v.at < start), still = got.visits.filter((v) => !v.real && v.at >= start).length;
+  $('#quiet-n').textContent = still ? `(${still}, often link scanners)` : '';
+  const box = $('#data');
+  if (!now.length) { box.replaceChildren(card('Nobody yet', 'Visits show up here a few minutes after someone leaves the site. Make a personal link below, send it to someone, and watch for it.')); return; }
+  const events = now.flatMap((v) => v.events), views = now.flatMap((v) => v.views), heads = (l) => new Set(l.map((v) => v.who)).size, share = (l, f) => l.filter(f).length;
+  const tile = (name, f, say = (n) => n.toLocaleString('en-US'), plain) => { const a = f(now), b = f(before); return h('div', {}, h('dt', {}, name), h('dd', {}, say(a)), h('small', {}, !before.length ? 'No earlier dates to compare' : a === b ? 'Same as before' : `${say(Math.abs(a - b))} ${plain ?? 'more'}`.replace(/more$/, a > b ? 'more than before' : 'fewer than before').replace(/longer$/, a > b ? 'longer than before' : 'shorter than before'))); };
+  const hot = now.filter((v) => v.points >= got.worth).sort((a, b) => b.points - a.points || b.at - a.at);
+
+  const buckets = [], span = days > 90 ? 7 : 1, day = new Date(got.now); day.setHours(0, 0, 0, 0);
+  for (let i = Math.ceil(days / span) - 1; i >= 0; i--) { const a = new Date(day); a.setDate(a.getDate() - i * span - (span - 1)); const b = new Date(a); b.setDate(b.getDate() + span); const s = a.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); buckets.push([s, now.filter((v) => v.at >= a && v.at < b).length, span > 1 ? `week of ${s}` : a.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })]); }
+  const hours = Array.from({ length: 24 }, (_, i) => { const s = new Date(2026, 0, 1, i).toLocaleTimeString('en-US', { hour: 'numeric' }); return [s, now.filter((v) => new Date(v.at).getHours() === i).length, s]; });
+
+  const tags = [...Map.groupBy(now.filter((v) => v.tag), (v) => v.tag)].sort((a, b) => b[1][0].at - a[1][0].at);
+  const nets = tally(now.filter((v) => v.net === 'company' || v.net === 'school').map((v) => v.name)), other = [['home', 'on home or mobile internet'], ['cloud', 'behind a VPN, cloud or security service'], ['', 'unknown']].flatMap(([n, name]) => { const c = share(now, (v) => v.net === n); return c ? [`${c.toLocaleString('en-US')} ${name}`] : []; });
+  const pages = [...Map.groupBy(views, (x) => x.path)].map(([p, l]) => [page(p), l.length, `${time(middle(l.map((x) => x.secs)))} typical, ${Math.round(middle(l.map((x) => x.depth)))}% scrolled`]).sort((a, b) => b[1] - a[1]);
+  const homes = views.filter((x) => x.path === '/'), parts = Object.keys(PARTS).map((k) => [part(k), homes.reduce((n, x) => n + (x.sections[k] ?? 0), 0) / (homes.length || 1), `seen by ${Math.round((100 * share(homes, (x) => (x.sections[k] ?? 0) >= 2)) / (homes.length || 1))}%`]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const asked = now.flatMap((v) => v.events.filter((e) => e[2] === 'asked' || e[2] === 'job').map((e) => [v, e])).slice(0, 60), KIND = { unsure: 'The owl didn’t know, so it may be worth adding to your site', sass: 'Off topic, so the owl refused', answer: 'Answered', resume: 'Asked for the resume' };
+  const FIELD = { ml: 'machine learning', full: 'full-stack', front: 'front end', back: 'back end', soft: 'software engineering', mobile: 'mobile', devops: 'DevOps', data: 'data engineering', analyst: 'analysis', qa: 'testing', security: 'security', product: 'product', design: 'design', research: 'research', niche: 'a specialist area' }; const said = asked.map(([v, e]) => { const [, kind, q] = e[3].match(/^([\w-]+): (.*)$/s) ?? [0, '', e[3]]; return h('li', {}, q, h('small', {}, `${e[2] === 'job' ? `Checked a job${FIELD[kind] ? ` in ${FIELD[kind]}` : ' outside your field'}` : KIND[kind] ?? 'Asked'}. ${place(v)}, ${when(v.at)}`)); });
+  const speed = views.map((x) => x.lcp).filter(Boolean);
+
+  box.replaceChildren(...[
+    h('dl', { class: 'card tiles' }, tile('Visitors', heads), tile('Visits', (l) => l.length), tile('Typical reading time', (l) => Math.round(middle(l.map(secs))), (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`), 'longer'), tile('Took your resume', (l) => share(l, (v) => did(v, 'resume', 'owl-resume'))), tile('Used contact details', (l) => share(l, (v) => did(v, 'email', 'phone', 'whatsapp'))), tile('Came back', (l) => share(l, (v) => v.back > 0))),
+    card('Worth a follow-up', 'The strongest signs of interest first. A network name is a clue and not proof, so write about the role and don’t mention the visit.', hot.length ? roll(hot) : h('p', { class: 'none' }, 'No strong signs yet. Personal links are the quickest way to get some.')),
+    card(span > 1 ? 'Visits each week' : 'Visits each day', '', columns(buckets, ['visit'], [buckets[0][0], buckets[buckets.length >> 1][0], buckets.at(-1)[0]])),
+    tags.length > 0 && card('Your personal links', '', h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Link'), h('th', { scope: 'col', class: 'n' }, 'Visits'), h('th', { scope: 'col' }, 'Last opened'), h('th', { scope: 'col', class: 'n' }, 'Total time'), h('th', { scope: 'col' }, 'Resume'))), h('tbody', {}, tags.map(([t, l]) => h('tr', {}, h('th', { scope: 'row' }, t), h('td', { class: 'n' }, String(l.length)), h('td', {}, when(l[0].at)), h('td', { class: 'n' }, time(l.reduce((n, v) => n + secs(v), 0))), h('td', {}, l.some((v) => did(v, 'resume', 'owl-resume')) ? 'Taken' : 'No'))))))),
+    h('div', { class: 'pair' },
+      card('Companies and schools', 'Visits from an office or campus network.', bars(nets, undefined, 'None so far. Most people browse from home or on a phone.'), other.length > 0 && h('p', { class: 'none' }, `Everyone else: ${other.join(', ')}.`)),
+      card('Where they are', 'City is approximate.', bars(tally(now.map(place)))),
+      card('Where they came from', '', bars(tally(now.map(source)))),
+      card('Pages', 'How often each one was opened.', bars(pages)),
+      card('What holds attention', 'Average time on each part of the home page.', bars(parts, time)),
+      card('Links they followed', '', bars(tally(events.filter((e) => e[2] === 'link').map((e) => e[3])))),
+      card('Asked the owl', '', said.length ? h('ol', { class: 'asked' }, said.slice(0, 12)) : h('p', { class: 'none' }, 'No questions yet.'), said.length > 12 && h('details', {}, h('summary', {}, `Show ${said.length - 12} more`), h('ol', { class: 'asked' }, said.slice(12)))),
+      card('What they tried', 'Visits that used each feature.', bars(tally(now.flatMap((v) => [...new Set(v.events.map((e) => e[2]))])).filter(([k]) => k !== 'link').map(([k, n]) => [({ resume: 'Resume', 'owl-resume': 'Resume by email', email: 'Email address', phone: 'Phone number', whatsapp: 'WhatsApp', copied: 'Copied code', map: 'Map', letter: 'Recommendation letters', theme: 'Light and dark switch', time: 'Reading time choice', owl: 'Owl chat', asked: 'Owl questions', job: 'Owl job check', snitch: 'Golden snitch', game: 'The game', demo: 'Fine-tuning demo' })[k] ?? k, n]))),
+      card('Devices', '', bars(tally(now.map((v) => `${v.device}, ${v.browser}`))), speed.length > 0 && h('p', { class: 'none' }, `Pages typically show up in ${(middle(speed) / 1000).toFixed(1)} seconds.`)),
+      card('Time of day', 'In your time zone.', columns(hours, ['visit'], ['12 AM', '6 AM', '12 PM', '6 PM', '11 PM']))),
+    card('Every visit', '', roll(now, 10)),
+    got.visits.length >= 4000 && h('p', { class: 'soft' }, 'Only the newest 4,000 visits are loaded. Pick fewer days to see full numbers.'),
+  ].filter(Boolean));
+}
+let turn = 0;
+async function load() {
+  const mine = ++turn; $('#data').classList.add('wait'); $('#oops').hidden = true;
+  try {
+    const want = Number($('[name=days]:checked').value), r = await fetch(`/stats/data?days=${want}`);
+    if (r.status === 401) { location.reload(); return; }
+    if (!r.ok) throw 0;
+    const next = await r.json(); if (mine !== turn) return;
+    got = next; days = want; draw();
+  } catch (e) { if (e) console.error(e); if (mine === turn) { $('#oops').textContent = 'The numbers didn’t load. Reload the page to try again.'; $('#oops').hidden = false; } }
+  if (mine === turn) $('#data').classList.remove('wait');
+}
+for (const r of document.querySelectorAll('[name=days]')) r.addEventListener('change', load);
+$('#quiet').addEventListener('change', draw);
+load();
+
+/* Personal links */
+const make = () => { const tag = $('#for').value.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''), to = $('#to').value; $('#copy').hidden = !tag; $('#made').className = tag ? '' : 'soft'; $('#made').textContent = tag ? `https://ketankeshav.in/${to}${to.includes('?') ? '&' : '?'}from=${tag}` : 'The name shows in the link, so keep it polite.'; $('#copy').textContent = 'Copy link'; };
+$('#for').addEventListener('input', make); $('#to').addEventListener('change', make);
+$('#copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#made').textContent); $('#copy').textContent = 'Copied'; } catch { $('#copy').textContent = 'Couldn’t copy'; } });
+$('#csv').addEventListener('click', () => {
+  // A cell that starts with = or similar would run as a formula in a spreadsheet.
+  const cell = (x) => { const s = String(x ?? ''); return `"${(/^[=+\-@\t]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`; };
+  const rows = [['When', 'City', 'Region', 'Country', 'Network', 'Kind of network', 'Personal link', 'Came from', 'Device', 'Browser', 'System', 'Seconds', 'Pages', 'Earlier days here', 'Active', 'Why it matters', 'What they did'], ...shown.map((v) => [new Date(v.at).toISOString(), v.city, v.region, land(v.country), v.org, v.net, v.tag, source(v), v.device, v.browser, v.os, secs(v), v.views.map((x) => page(x.path)).join(' > '), v.back, v.real ? 'yes' : 'no', v.why.join('; '), v.events.filter((e) => !QUIET.has(e[2])).map(step).join('; ')])];
+  const a = h('a', { href: URL.createObjectURL(new Blob([`\ufeff${rows.map((r) => r.map(cell).join(',')).join('\r\n')}`], { type: 'text/csv' })), download: `visits-${new Date().toISOString().slice(0, 10)}.csv` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+})();
+</script>
+</body>
+</html>

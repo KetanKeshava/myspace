@@ -31,6 +31,7 @@ const labels = [['topic', 'Topic'], ['urgency', 'Urgency'], ['name', 'Name'], ['
   </div>
 </div>
 <script>
+  import { note } from '../scripts/note';
   import lab from '../data/lab.json';
   const root = document.querySelector<HTMLElement>('#tuning')!;
   const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
@@ -96,7 +97,7 @@ const labels = [['topic', 'Topic'], ['urgency', 'Urgency'], ['name', 'Name'], ['
     box.value = s.message;
     show('before', s.before, { recorded: true }); show('after', s.after, { recorded: true });
   }
-  form.addEventListener('submit', (e) => { e.preventDefault(); if (ready) run(); else if (!worker) load(); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); if (ready) run(); else if (!worker) { note('demo', 'loaded the model'); load(); } });
   box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) form.requestSubmit(); });
   form.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-sample]');

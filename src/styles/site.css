@@ -392,6 +392,17 @@ main > .pitch.pitch.pitch.pitch.pitch { position: relative; display: grid; align
 .secret .shut { position: absolute; top: 0.35rem; right: 0.35rem; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 0; border-radius: 0.25rem; background: none; cursor: pointer; } .secret .shut:hover { background: #f0ddb0; }
 .secret .actions[hidden] { display: none; } .secret .btn { min-height: 2.75rem; padding: 0 1rem; }
 
+/* Plain reading pages */
+.plain { padding: clamp(3rem, 7vw, 6rem) var(--pad) 0; }
+.plain h1 { margin: 0; font-size: clamp(3.4rem, 8.6vw, 8.6rem); line-height: 0.9; }
+.plain h2 { margin: 2.6rem 0 0.7rem; font-size: clamp(1.7rem, 2.6vw, 2.3rem); }
+.plain p, .plain li { max-width: 42rem; font-size: 1.1875rem; line-height: 1.5; }
+.plain .lede { margin-top: 1.4rem; font-size: 1.375rem; }
+.plain p + p { margin-top: 0.9rem; }
+.plain ul { padding-left: 1.2rem; list-style: disc; display: grid; gap: 0.5rem; }
+.plain li::marker { color: var(--mark); }
+.plain #counting-now:empty { display: none; }
+
 /* Contact closes every page */
 .contact { margin-top: var(--gap); padding: clamp(2.5rem, 6vw, 5.5rem) var(--pad) 1.6rem; background: #f0bd45; color: #35160f; --ink: #35160f; --bg: #f0bd45; --mark: #35160f; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 6vw, 6rem); align-items: end; }
 .contact h2 { font-size: clamp(3.4rem, 8.6vw, 8.6rem); line-height: 0.86; font-weight: 400; letter-spacing: -0.02em; margin: 0; }

@@ -17,6 +17,8 @@ export interface Reply {
   topic?: string;
   /** The question had more in it than this covers, so a second opinion might do better. */
   loose?: boolean;
+  /** For a job: the field it's in, or 'other'. */
+  job?: string;
 }
 
 export const START = ['What has Ketan built?', 'Is Ketan a fit for my role?', 'What’s the experience?'];

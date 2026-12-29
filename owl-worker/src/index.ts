@@ -1,18 +1,20 @@
 /**
- * The owl's helper. It does two things the website can't do alone:
+ * The owl's helper. It does what the website can't do alone:
  *   POST /ask     reads an unusual question against the site's facts and answers, or says it can't
  *   POST /resume  emails the resume to someone who asked for it
+ *   POST /visit   keeps a short note about a visit, and /stats shows them to Ketan (see visits.ts and stats.ts)
  * The email's wording is fixed here. The model has no part in it.
  */
 import { links } from '../../src/data/site';
 import { relevant } from './facts';
+import { digest, stats, visit, type StatsEnv } from './stats';
+export { Visits } from './visits';
 
-export interface Env {
+export interface Env extends StatsEnv {
   AI: { run(model: string, input: object): Promise<unknown> };
   SENT: { get(key: string): Promise<string | null>; put(key: string, value: string, options: { expirationTtl: number }): Promise<void> };
   PACE: { limit(o: { key: string }): Promise<{ success: boolean }> };
-  MODELS: string; SITE: string; FROM: string;
-  RESEND_API_KEY?: string; TURNSTILE_SECRET?: string;
+  MODELS: string; LOCAL?: string; TURNSTILE_SECRET?: string;
 }
 const HOMES = ['https://ketankeshav.in', 'https://www.ketankeshav.in', 'http://localhost:4321', 'http://localhost:4329'];
 const DAY = 86400, PER_IP = 3, PER_DAY = 45;
@@ -22,8 +24,13 @@ export default {
     const origin = request.headers.get('origin') ?? '', path = new URL(request.url).pathname;
     const headers = { 'access-control-allow-origin': HOMES.includes(origin) ? origin : HOMES[0], 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST', 'access-control-max-age': '86400', vary: 'origin' };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
+    if (path === '/stats' || path.startsWith('/stats/')) return stats(request, env, path);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    if (request.method === 'GET' && path === '/') return reply({ owl: 'awake', email: Boolean(env.RESEND_API_KEY && env.TURNSTILE_SECRET), missing: (['RESEND_API_KEY', 'TURNSTILE_SECRET'] as const).filter((k) => !env[k]) });
+    if (request.method === 'GET' && path === '/') return reply({ owl: 'awake', email: Boolean(env.RESEND_API_KEY && env.TURNSTILE_SECRET), missing: (['RESEND_API_KEY', 'TURNSTILE_SECRET'] as const).filter((k) => !env[k]), stats: (env.STATS_PASSWORD?.trim().length ?? 0) >= 12 });
+    if (request.method === 'POST' && path === '/visit') {
+      if (!HOMES.slice(0, env.LOCAL ? undefined : 2).includes(origin)) return new Response(null, { status: 403 });
+      try { return await visit(request, env, headers); } catch (e) { console.error(path, e instanceof Error ? e.message : e); return new Response(null, { status: 204, headers }); }
+    }
     if (request.method !== 'POST' || !['/ask', '/resume'].includes(path)) return reply({ error: 'Nothing here but feathers.' }, 404);
     if (!HOMES.includes(origin)) return reply({ error: 'This owl only answers on ketankeshav.in.' }, 403);
     const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -33,6 +40,8 @@ export default {
     try { return path === '/ask' ? await ask(body, env, reply) : await resume(body, ip, env, reply); }
     catch (e) { console.error(path, e instanceof Error ? e.message : e); return reply({ error: 'That didn’t work. Please email Ketan instead.' }, 502); }
   },
+  /** Once a day: an email about visits worth following up, if there were any. */
+  async scheduled(_: unknown, env: Env): Promise<void> { await digest(env); },
 };
 type Send = (body: object, status?: number) => Response;
 

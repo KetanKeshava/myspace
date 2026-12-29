@@ -1,7 +1,7 @@
 // Runs the worker with stand-ins for the model, the mail service and the store. No accounts, nothing is sent.
 import { build } from 'esbuild';
 import assert from 'node:assert/strict';
-const { outputFiles } = await build({ entryPoints: [new URL('src/index.ts', import.meta.url).pathname], bundle: true, format: 'esm', write: false });
+const { outputFiles } = await build({ entryPoints: [new URL('src/index.ts', import.meta.url).pathname], bundle: true, format: 'esm', write: false, loader: { '.html': 'text' } });
 const { default: worker, check, greeting } = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
 
 let says, sent, human = true, pace = true, mail = 200, seen;

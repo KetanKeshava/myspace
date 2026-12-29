@@ -6,14 +6,24 @@
   "ai": { "binding": "AI" },
   // Remembers, for a day, which addresses have been sent the resume. Cloudflare creates it on the first deploy.
   "kv_namespaces": [{ "binding": "SENT" }],
-  "ratelimits": [{ "name": "PACE", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }],
+  // The visits to the site. It's a small database that lives inside the Worker, so there's nothing to set up.
+  "durable_objects": { "bindings": [{ "name": "VISITS", "class_name": "Visits" }] },
+  "exports": { "Visits": { "type": "durable-object", "storage": "sqlite" } },
+  "ratelimits": [
+    { "name": "PACE", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } },
+    { "name": "VISIT_PACE", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // The daily email about visits, at 8 in the morning in Boston, or 7 in winter.
+  "triggers": { "crons": ["0 12 * * *"] },
   "vars": {
     // Tried in order. All of them are on the free plan.
     "MODELS": "@cf/google/gemma-4-26b-a4b-it,@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "SITE": "https://ketankeshav.in",
-    "FROM": "Ketan Keshava <hello@ketankeshav.in>"
+    "FROM": "Ketan Keshava <hello@ketankeshav.in>",
+    "STATS_URL": "https://ask-the-owl.ketan-keshav7.workers.dev/stats"
   },
   // Leave anything added in the dashboard alone when deploying.
   "keep_vars": true,
-  "observability": { "enabled": true }
+  // Errors only. The log of every request would hold visitors' addresses.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

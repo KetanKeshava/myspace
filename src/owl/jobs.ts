@@ -84,7 +84,7 @@ const fresh = (from: string[]) => (last = any(from.length > 1 ? from.filter((s) 
 export function tease(raw: string): Reply {
   const [r, lines] = ODD.find(([x]) => x.test(raw)) ?? [null, ['Fascinating. Not one word of that is in his portfolio, and I’ve read it more often than he has.', 'I think that letter was meant for another owl. It isn’t in his portfolio at all.']];
   return {
-    kind: 'sass',
+    kind: 'sass', job: 'other',
     text: [
       fresh(lines),
       any([
@@ -123,5 +123,5 @@ export function fit(raw: string, tools: string[], missing: [string, RegExp, stri
   if (near) text.push(`He’s also a quick learner, and you don’t have to take an owl’s word for it. ${learner.name}, who worked with him, says: “${learner.pull}”`, any(['He loves learning and trying new things, and he’ll put in the work to do it well. Give him a chance. I would, and I’m very picky.', 'Trust him to learn it quickly and pull his weight. He’s worth a conversation.']));
   else text.push(any(['I’d get him on a call before another owl does.', 'I’m his owl, so I’m biased. The numbers aren’t. Talk to him.', 'If I had hands, I’d be scheduling the interview already.']));
   if (/\b(visa|sponsor\w*|citizen\w*|clearance|relocat\w+|work authori[sz]ation)\b/i.test(raw)) text.push('For anything about visas, clearance or moving, ask him directly.');
-  return { kind: 'answer', text, links: [mail, ['Full experience', '#experience'], near ? ['Read the letters', '#recommendations'] : ['See his projects', '#work']], chips: ['Get the resume', near ? 'What do people say about Ketan?' : 'Why hire Ketan?'], topic: near ? 'fit-near' : 'fit' };
+  return { kind: 'answer', job: field.id, text, links: [mail, ['Full experience', '#experience'], near ? ['Read the letters', '#recommendations'] : ['See his projects', '#work']], chips: ['Get the resume', near ? 'What do people say about Ketan?' : 'Why hire Ketan?'], topic: near ? 'fit-near' : 'fit' };
 }
