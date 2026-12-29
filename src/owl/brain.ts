@@ -85,7 +85,7 @@ export const topics: Topic[] = [
   { id: 'testing', strong: /\b(tests?|testing|qa|quality|cypress|playwright|coverage|reliab\w+)\b/,
     text: () => ['At KreditBee, Ketan raised test coverage from 40% to 85% with Cypress tests in CI, which cut QA time by 60%.', 'At Apnimed he owned the evaluation that every model had to pass before release.'], links: [['Full experience', '#experience']] },
   { id: 'skills', strong: /\b(skills?|skill ?set|tech(nical)? (stack|skills|background)|(what|which) (tech\w*|tools?|languages?|frameworks?)|technologies|tools|programming languages?|(can|does) (he|ketan) (code|program)|good at|expertise|speciali[sz]\w*|proficien\w+)\b/, weak: /\b(tech|stack|languages?|frameworks?|know)\b/,
-    text: () => skills.map(([shelf, tools]) => `**${shelf}**: ${tools.join(', ')}`), links: [['See the bookshelf', '#tools']], chips: ['What are the ML skills?', 'Does Ketan know Kubernetes?', 'Is Ketan a fit for my role?'] },
+    text: () => skills.map(([shelf, tools]) => `**${shelf}**: ${tools.join(', ')}`), links: [['See all the tools', '#tools']], chips: ['What are the ML skills?', 'Does Ketan know Kubernetes?', 'Is Ketan a fit for my role?'] },
   { id: 'why', strong: /\b(why (should|would|hire|ketan|him)|hire (him|ketan)|strengths?|pros|stand ?out|best (thing|qualit\w+|skill)|special|unique|different|better than|sell me|convince|superpowers?|good (engineer|developer|hire|candidate)|qualit(y|ies)|biggest achievement\w*|accomplish\w*|achievements?|impact)\b/,
     text: () => ['I’m his owl, so I’m biased. The numbers aren’t:', '**Range**: trains the model, builds the API, ships the app.', '**Scale**: features used by 10M+ people a day, and 100K+ tickets sold on his own product.', '**Results**: 3-hour reviews cut to 15 minutes, $40,000+ saved, test coverage from 40% to 85%.', '**Drive**: 25+ hackathons won and five Databricks certifications.'], links: [['What colleagues say', '#recommendations']], chips: ['Is Ketan a fit for my role?', 'What do people say about Ketan?', RESUME] },
   { id: 'weak', strong: /\b(weakness\w*|cons|flaws?|bad at|not good at|worst|fail(ed|ures?)? (at|of ketan)|red flags?|shortcomings?|struggles?|improve on)\b/,
@@ -161,7 +161,7 @@ function aboutTools(raw: string): Reply | null {
   const text: string[] = [];
   for (const t of yes.slice(0, 4)) {
     const where = [...(uses.get(t) ?? [])], light = shelf.get(t);
-    text.push(where.length ? `Yes, **${t}**. He’s used it ${where.length > 1 ? 'for' : 'on'} ${list(where.slice(0, 4))}${where.length > 4 ? ', among others' : ''}.` : light ? `**${t}** is on his shelf, but it’s one he uses less often.` : `**${t}** is one of the tools he works with.`);
+    text.push(where.length ? `Yes, **${t}**. He’s used it ${where.length > 1 ? 'for' : 'on'} ${list(where.slice(0, 4))}${where.length > 4 ? ', among others' : ''}.` : light ? `**${t}** is one he knows but uses less often.` : `**${t}** is one of the tools he works with.`);
   }
   for (const [t, , near] of no.slice(0, 3)) text.push(`**${t}** isn’t on his site, so I won’t claim it.${near ? ` The closest is ${near}.` : ''}`);
   return { kind: 'answer', text, links: [['See all the tools', '#tools']], chips: ['What are Ketan’s skills?', 'Is Ketan a fit for my role?'], topic: 'skills' };

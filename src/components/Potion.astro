@@ -1,0 +1,20 @@
+---
+// A potion bottle, one shape and color for each group of tools.
+interface Props { kind: number }
+const { kind } = Astro.props;
+const [body, level, liquid] = [
+  ['M25 26h14v14c10 4 16 12 16 23 0 13-10 21-23 21S9 76 9 63c0-11 6-19 16-23z', 58, '#c4242e'], // round flask
+  ['M26 26h12v16l18 34c2 5-1 8-6 8H14c-5 0-8-3-6-8l18-34z', 62, '#e3a52c'], // cone
+  ['M25 26h14v10h9c3 0 5 2 5 5v38c0 3-2 5-5 5H16c-3 0-5-2-5-5V41c0-3 2-5 5-5h9z', 54, '#3f8f62'], // square jar
+  ['M26 26h12v10c8 3 10 9 10 16v27c0 3-2 5-5 5H21c-3 0-5-2-5-5V52c0-7 2-13 10-16z', 50, '#4a63b8'], // tall bottle
+  ['M26 26h12v12l17 20-17 24c-2 3-10 3-12 0L9 58l17-20z', 56, '#8a4fa8'], // diamond
+  ['M25 26h14v8c12 2 19 12 19 24 0 16-11 26-26 26S6 74 6 58c0-12 7-22 19-24z', 52, '#2f93a3'], // wide globe
+][kind] as [string, number, string];
+---
+<svg class="potion" viewBox="0 0 64 90" aria-hidden="true">
+  <clipPath id={`potion-${kind}`}><path d={body} /></clipPath>
+  <path d={body} fill="#f7ecd2" fill-opacity="0.3" />
+  <g clip-path={`url(#potion-${kind})`}><path fill={liquid} d={`M0 ${level}q8-4 16 0t16 0 16 0 16 0v40H0z`} /><circle cx="24" cy={level + 12} r="3" fill="#fff" fill-opacity="0.45" /><circle cx="37" cy={level + 8} r="2" fill="#fff" fill-opacity="0.45" /><circle cx="33" cy={level + 19} r="1.8" fill="#fff" fill-opacity="0.45" /></g>
+  <path d={body} fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+  <path fill="#b07a45" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M26 10h12v12H26z" /><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M23 25h18" />
+</svg>

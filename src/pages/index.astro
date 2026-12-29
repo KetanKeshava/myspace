@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import PullRequests from '../components/PullRequests.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Potion from '../components/Potion.astro';
 import Trail from '../components/Trail.astro';
 import Owl from '../components/Owl.astro';
 import Art from '../components/Art.astro';
@@ -265,18 +266,13 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
             <p>I’m a long-time IEEE volunteer with the Bangalore Section, and have built websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE.</p>
           </div>
         </div>
-        <div class="library" id="tools">
+        <div class="toolkit" id="tools">
           <h3>Tools I work with</h3>
-          <div class="bookcase">
-            {skills.map(([shelf, tools, less = []], s) => (
-              <div class="stack-of-books">
-                <h4>{shelf}</h4>
-                <ul>{[...less, ...tools.toReversed()].map((t, i) => <li class:list={['book', `leather-${(i * 2 + s) % 5}`, i < less.length && 'thin']} style={`--w:${[94, 100, 88, 97, 91][(i * 3 + s) % 5]}%;--n:${[0, 0.6, 1, 0.3][(i + s) % 4]}`}><span>{t}</span></li>)}</ul>
-                {tools.length + less.length < 7 && s % 3 !== 1 && <svg class="light" viewBox="0 0 40 84" aria-hidden="true"><path class="flame" fill="#f0bd45" d="M20 4c8 11 9 15 9 19a9 9 0 0 1-18 0c0-4 1-8 9-19z" /><path fill="#fff3da" d="M20 17c4 5 4 7 4 9a4 4 0 0 1-8 0c0-2 0-4 4-9zM12 36h16v40H12z" /><path fill="#dcc08a" d="M12 36h16v5c0 6-5 6-5 0h-3v8c0 5-4 5-4 0v-8h-4z" /><path fill="#c9962f" d="M4 74h32v5H4zM10 79h20v5H10z" /></svg>}
-              </div>
+          <dl class="potions">
+            {skills.map(([group, tools, less], i) => (
+              <div><dt><Potion kind={i} />{group}</dt><dd>{tools.join(', ')}{less && <span>{less.join(', ')} less often</span>}</dd></div>
             ))}
-          </div>
-          <p>Thin books are the ones I use less.</p>
+          </dl>
         </div>
       </div>
     </section>
