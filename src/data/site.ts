@@ -193,7 +193,7 @@ export const essays: [string, string][] = [
 
 export const recommendations: { name: string; role: string; how: string; img: string; url: string; pull: string; full: string[]; facts?: [string, string][] }[] = [
   {
-    name: 'Lindsay Werner', role: 'Director of Graduate Student Services, Northeastern University', how: 'Supervised me from July 2024 to July 2025',
+    name: 'Lindsay Werner', role: 'Director of Graduate Student Services, Northeastern University', how: 'Supervised me from July 2024 to December 2025',
     facts: [['$40,000+', 'saved by moving the department to Adobe Sign'], ['5,000+', 'people moved over'], ['40,000', 'submissions a year']],
     img: 'lindsay', url: 'https://coe.northeastern.edu/people/werner-lindsay/',
     pull: 'An exceptional software developer who combines technical depth with strong user empathy and collaboration.',
