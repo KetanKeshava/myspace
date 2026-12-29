@@ -145,7 +145,7 @@ const FIND = [...uses.keys()].map((t) => [t, finder(t)] as const);
 /** Common things a job description asks for that the site doesn't mention, with the nearest thing it does. */
 const ABSENT: [string, RegExp, string?][] = [
   ['Rust', /\brust\b/i, 'Go and C++'], ['Ruby', /\bruby( on rails)?\b/i, 'Python and Django'], ['PHP', /\b(php|laravel)\b/i, 'Python and Node.js'], ['Kotlin', /\bkotlin\b/i, 'Android and Flutter'], ['Scala', /\bscala\b/i, 'Java and Python'], ['R', /(?<=\b(in|and|or|know|knows|with|use|Python,?) )R(?![\w'’&])/, 'Python with Pandas'],
-  ['Vue', /\bvue(\.?js)?\b/i, 'React and Angular'], ['Svelte', /\bsvelte\w*\b/i, 'React and Next.js'], ['React Native', /\breact native\b/i, 'React, and Flutter for mobile'], ['.NET', /(\.net\b|\bdotnet\b)/i, 'C# (lightly)'], ['Spring', /\bspring( ?boot)?\b/i, 'Java, and Django and FastAPI'],
+  ['Vue', /\bvue(\.?js)?\b/i, 'React and Angular'], ['Svelte', /\bsvelte\w*\b/i, 'React and Next.js'], ['React Native', /\breact native\b/i, 'React, and Flutter for mobile'], ['.NET', /(\.net\b|\bdotnet\b)/i, 'C#'], ['Spring', /\bspring( ?boot)?\b/i, 'Java, and Django and FastAPI'],
   ['TensorFlow', /\btensor ?flow\b/i, 'PyTorch'], ['Keras', /\bkeras\b/i, 'PyTorch'], ['JAX', /\bjax\b/i, 'PyTorch'], ['LangChain', /\blang ?(chain|graph)\b/i, 'retrieval systems built with ChromaDB and Hugging Face'], ['CUDA', /\bcuda\b/i, 'PyTorch'], ['MLflow', /\bmlflow\b/i, 'versioned training recipes at EY'],
   ['Spark', /\b(py)?spark\b/i, 'Databricks certifications in data engineering and ML'], ['Snowflake', /\bsnowflake\b/i, 'PostgreSQL and Databricks certifications'], ['Airflow', /\bairflow\b/i, 'Celery and custom batch pipelines'], ['dbt', /\bdbt\b/i, 'Databricks data engineering certification'], ['Power BI', /\bpower ?bi\b/i, 'Tableau'],
   ['Azure', /\bazure\b/i, 'AWS and GCP'], ['Ansible', /\bansible\b/i, 'Terraform and Packer'], ['Jenkins', /\bjenkins\b/i, 'GitHub Actions'], ['GraphQL', /\bgraph ?ql\b/i, 'REST APIs with FastAPI, Django and Node.js'], ['Elasticsearch', /\belastic ?search\b/i, 'ChromaDB'], ['Oracle', /\boracle\b/i, 'PostgreSQL and MySQL'], ['Salesforce', /\bsalesforce\b/i], ['Unity', /\bunity\b/i], ['SAP', /\bSAP\b/], ['Excel', /\bexcel\b/i, 'Pandas and Tableau'], ['COBOL', /\bcobol\b/i], ['Blockchain', /\b(blockchain|solidity|web3|crypto\w*)\b/i], ['Embedded', /\b(embedded|firmware|verilog|fpga)\b/i],
@@ -162,7 +162,7 @@ function aboutTools(raw: string): Reply | null {
   const text: string[] = [];
   for (const t of yes.slice(0, 4)) {
     const where = [...(uses.get(t) ?? [])], light = shelf.get(t);
-    text.push(where.length ? `Yes, **${t}**. He’s used it ${where.length > 1 ? 'for' : 'on'} ${list(where.slice(0, 4))}${where.length > 4 ? ', among others' : ''}.` : light ? `**${t}** is one he knows but uses less often.` : `**${t}** is one of the tools he works with.`);
+    text.push(where.length ? `Yes, **${t}**. He’s used it ${where.length > 1 ? 'for' : 'on'} ${list(where.slice(0, 4))}${where.length > 4 ? ', among others' : ''}.` : light ? `**${t}** is one he knows.` : `**${t}** is one of the tools he works with.`);
   }
   for (const [t, , near] of no.slice(0, 3)) text.push(`**${t}** isn’t on his site, so I won’t claim it.${near ? ` The closest is ${near}.` : ''}`);
   return { kind: 'answer', text, links: [['See all the tools', '#tools']], chips: ['What are Ketan’s skills?', 'Is Ketan a fit for my role?'], topic: 'skills' };

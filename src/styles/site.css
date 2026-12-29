@@ -222,14 +222,12 @@ main > section:not(.hero, .case-hero, .contact, .summary) { padding: 0 var(--pad
 .potions > div:last-child { border-bottom: 1px solid var(--line); }
 .potions dt { display: flex; align-items: center; gap: 1.1rem; font: 400 1.75rem/1.1 var(--display); }
 .potions dd { font-size: 1.25rem; line-height: 1.4; font-weight: 540; text-wrap: pretty; }
-.potions dd span { margin-left: 1rem; font-size: 1.0625rem; font-weight: 400; color: var(--soft); }
 .potion { flex: none; width: 2.6rem; }
 @media (max-width: 40rem) {
   .potions > div { grid-template-columns: minmax(0, 1fr); padding: 1rem 0 1rem 3.7rem; position: relative; }
   .potions dt { font-size: 1.5rem; }
   .potions .potion { position: absolute; left: 0; top: 1rem; }
   .potions dd { font-size: 1.125rem; }
-  .potions dd span { display: block; margin: 0.15rem 0 0; }
 }
 
 /* Experience */

@@ -275,7 +275,7 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
       <div class="heading"><h2 id="to-t">Skills and tools</h2><p>What I use to build, train and ship.</p></div>
       <dl class="potions">
         {skills.map(([group, tools, less], i) => (
-          <div><dt><Potion kind={i} />{group}</dt><dd>{tools.join(', ')}{less && <span>{less.join(', ')} less often</span>}</dd></div>
+          <div><dt><Potion kind={i} />{group}</dt><dd>{[...tools, ...(less ?? [])].join(', ')}</dd></div>
         ))}
       </dl>
     </section>

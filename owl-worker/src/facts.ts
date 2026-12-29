@@ -8,7 +8,7 @@ const facts = [
   ...roles.map((r) => `Job: ${r.title} at ${r.company}, ${r.dates}, ${r.place}. ${r.points.join(' ')} Tools: ${r.stack.join(', ')}.`),
   ...projects.map((p) => `Project: ${p.name}, ${p.line}. ${p.detail} Tools: ${p.stack.join(', ')}.`),
   ...reimagined.map((r) => `Independent concept for a Microsoft product, not Microsoft work: ${flat(r)}`),
-  ...skills.map(([shelf, tools, less]) => `Tools for ${shelf}: ${tools.join(', ')}.${less?.length ? ` Used less often: ${less.join(', ')}.` : ''}`),
+  ...skills.map(([shelf, tools, less]) => `Tools for ${shelf}: ${tools.join(', ')}.${less?.length ? ` Also knows: ${less.join(', ')}.` : ''}`),
   ...recommendations.map((r) => `Recommendation: ${flat(r)}`),
   ...failures.map((f) => `Ketan wrote a case study on Medium: ${flat(f)}`),
   `Essays on Medium: ${flat(essays)}`,

@@ -222,7 +222,7 @@ export const recommendations: { name: string; role: string; how: string; img: st
   },
 ];
 
-/** Shelf, tools, and tools I use less often. */
+/** Shelf, tools, and other languages I know. */
 export const skills: [string, string[], string[]?][] = [
   ['Languages', ['Python', 'TypeScript', 'JavaScript', 'Go', 'Java'], ['C', 'C++', 'C#']],
   ['Machine learning', ['PyTorch', 'Hugging Face Transformers', 'LLaMA', 'scikit-learn', 'OpenCV', 'YOLOv8', 'NumPy', 'Pandas']],
