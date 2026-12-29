@@ -4,8 +4,8 @@ export const meet = {
   link: '',
   minutes: 15,
   zone: 'America/Chicago', city: 'Dallas',
-  /** Monday to Friday, from 9 in the morning until 7 in the evening, in the zone above. */
-  days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], from: 9, to: 19,
+  /** Monday to Friday, from 3 in the afternoon until 8 in the evening, in the zone above. */
+  days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], from: 15, to: 20,
   /** Hours of notice needed, and how many days ahead the page looks. */
   notice: 4, ahead: 14, most: 3,
 };

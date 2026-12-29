@@ -51,9 +51,9 @@ assert.equal(greeting('www.buy.com now'), ''); assert.equal(greeting('<b>x</b>')
 const { outputFiles: [m] } = await build({ entryPoints: [new URL('../src/data/meet.ts', import.meta.url).pathname], bundle: true, format: 'esm', write: false });
 const { times, open, meet } = await import(`data:text/javascript;base64,${Buffer.from(m.contents).toString('base64')}`);
 const offered = times(Date.now()), dallas = (t) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).format(t);
-assert.ok(offered.length > 100); for (const t of offered) { const [day, hour] = dallas(t).split(', '); assert.ok(!/Sat|Sun/.test(day)); assert.ok(+hour >= 9 && +hour < 19, dallas(t)); }
-// The clocks change on 14 March 2027. Nine in the morning has to stay nine in the morning.
-for (const t of times(Date.UTC(2027, 2, 10))) assert.ok(+dallas(t).split(', ')[1] >= 9 && +dallas(t).split(', ')[1] < 19);
+assert.ok(offered.length >= 80); for (const t of offered) { const [day, hour] = dallas(t).split(', '); assert.ok(!/Sat|Sun/.test(day)); assert.ok(+hour >= 15 && +hour < 20, dallas(t)); }
+// The clocks change on 14 March 2027. Three in the afternoon has to stay three in the afternoon.
+for (const t of times(Date.UTC(2027, 2, 10))) assert.ok(+dallas(t).split(', ')[1] >= 15 && +dallas(t).split(', ')[1] < 20);
 const call = { name: 'Priya Shah', email: 'priya@example.com', about: 'An ML role <b>on my team</b>', times: [offered[3], offered[20]], tz: 'Asia/Kolkata', token: 't' };
 env = fresh(); assert.equal((await post('/meet', call))[0], 200); assert.equal(sent.length, 2);
 assert.equal(sent[0].reply_to, 'priya@example.com'); assert.match(sent[0].text, /calendar\.google\.com/); assert.match(sent[0].text, /add=priya%40example\.com/); assert.ok(!sent[0].html.includes('<b>on')); assert.match(sent[0].text, /For them: .*(GMT\+5:30|IST)/);

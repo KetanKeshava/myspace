@@ -47,7 +47,7 @@ const person = {
     <a class="skip" href="#main">Skip to content</a>
     <slot />
     <Map />
-    {path !== 'match/' && <Flutter />}
+    {path !== 'match/' && path !== 'book/' && <Flutter />}
     <script>import '../scripts/main'; import '../scripts/visits';</script>
   </body>
 </html>
