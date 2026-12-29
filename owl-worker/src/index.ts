@@ -23,7 +23,7 @@ export default {
     const headers = { 'access-control-allow-origin': HOMES.includes(origin) ? origin : HOMES[0], 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST', 'access-control-max-age': '86400', vary: 'origin' };
     const reply = (body: object, status = 200) => Response.json(body, { status, headers });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    if (request.method === 'GET' && path === '/') return reply({ owl: 'awake', email: Boolean(env.RESEND_API_KEY && env.TURNSTILE_SECRET) });
+    if (request.method === 'GET' && path === '/') return reply({ owl: 'awake', email: Boolean(env.RESEND_API_KEY && env.TURNSTILE_SECRET), missing: (['RESEND_API_KEY', 'TURNSTILE_SECRET'] as const).filter((k) => !env[k]) });
     if (request.method !== 'POST' || !['/ask', '/resume'].includes(path)) return reply({ error: 'Nothing here but feathers.' }, 404);
     if (!HOMES.includes(origin)) return reply({ error: 'This owl only answers on ketankeshav.in.' }, 403);
     const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';

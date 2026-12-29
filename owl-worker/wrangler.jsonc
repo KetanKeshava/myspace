@@ -13,5 +13,7 @@
     "SITE": "https://ketankeshav.in",
     "FROM": "Ketan Keshava <hello@ketankeshav.in>"
   },
+  // Leave anything added in the dashboard alone when deploying.
+  "keep_vars": true,
   "observability": { "enabled": true }
 }

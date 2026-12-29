@@ -50,8 +50,11 @@ const say = (reply: Reply & { ai?: boolean }) => {
 const hello: Reply = { kind: 'answer', text: ['Hoo there. I’m Ketan’s owl.', 'Ask me about his work, projects or skills. I can check him against a job description too, or get you his résumé.'], chips: [...START, RESUME] };
 
 /* The résumé: by email when there's a helper to send it, and as a download either way. */
-function resume() {
-  if (!owl.turnstile) { say({ kind: 'resume', text: ['Here it is. No feathers attached.'], links: [['Download the résumé', PDF], ['Email Ketan', `mailto:${links.email}?subject=${encodeURIComponent('I saw your résumé')}`]] }); return; }
+let ready: Promise<boolean> | undefined;
+/** Only offer to send email when the helper says it can. */
+const canSend = () => (ready ??= !owl.turnstile || !owl.api ? Promise.resolve(false) : fetch(`${owl.api}/`, { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).then((r: { email?: boolean }) => r.email === true).catch(() => false));
+async function resume() {
+  if (!(await canSend())) { say({ kind: 'resume', text: ['Here it is. No feathers attached.'], links: [['Download the résumé', PDF], ['Email Ketan', `mailto:${links.email}?subject=${encodeURIComponent('I saw your résumé')}`]] }); return; }
   const el = say({ kind: 'resume', text: ['I’ll fly it over. Where to?'], links: [['Or download it now', PDF]] });
   const f = ($<HTMLTemplateElement>('#owl-form').content.cloneNode(true) as DocumentFragment).querySelector('form')!, oops = $<HTMLElement>('.oops', f), send = $<HTMLButtonElement>('button', f);
   let widget: string | undefined;
@@ -61,7 +64,7 @@ function resume() {
     e.preventDefault();
     const data = new FormData(f), email = String(data.get('email')).trim(), token = String(data.get('cf-turnstile-response') ?? '');
     oops.textContent = '';
-    if (!token) { oops.textContent = 'Still checking that you’re human. Give it a second and try again.'; return; }
+    if (!token) { oops.textContent = 'I need to know you’re human first. Tick the box if there is one, or give it a second and try again.'; return; }
     send.disabled = true; send.textContent = 'Sending…';
     let problem = 'That didn’t send. You can download the résumé above instead.';
     try {
@@ -105,8 +108,8 @@ async function ask(q: string) {
   await wait(Math.max(0, 420 - (performance.now() - started)));
   dots.remove(); busy = false;
   state.memory = { topic: reply.topic ?? state.memory.topic, job: reply.kind === 'job' };
-  if (reply.kind === 'resume') { state.offered = true; resume(); return; }
-  if (reply.kind === 'answer' && reply.topic && ++state.answers >= 3 && !state.offered) { state.offered = true; reply = { ...reply, text: [...reply.text, owl.turnstile ? 'By the way, I can email you his résumé if that’s useful.' : 'By the way, I have his résumé if that’s useful.'], chips: [RESUME, ...(reply.chips ?? []).filter((c) => c !== RESUME)] }; }
+  if (reply.kind === 'resume') { state.offered = true; await resume(); return; }
+  if (reply.kind === 'answer' && reply.topic && ++state.answers >= 3 && !state.offered) { state.offered = true; reply = { ...reply, text: [...reply.text, (await canSend()) ? 'By the way, I can email you his résumé if that’s useful.' : 'By the way, I have his résumé if that’s useful.'], chips: [RESUME, ...(reply.chips ?? []).filter((c) => c !== RESUME)] }; }
   say(reply);
 }
 
