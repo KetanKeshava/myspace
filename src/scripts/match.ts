@@ -88,7 +88,7 @@ function show(name: string | null) {
 }
 const say = (s: string) => { live.textContent = s; };
 function begin(round: number) {
-  if (!round) tell('game', 'started');
+  if (!round) { tell('game', 'started'); stage.dispatchEvent(new Event('match-start')); }
   paced = 0; Object.assign(g, { state: 'play', round, clock: 0, intro: 2.1, ending: 0, rings: [], irons: [], notes: [], sparks: [], cloth: null, quiet: 0, nextRing: 0, nextIron: 1.5, lastY: H * 0.4, shake: 0 });
   g.deck = [...banners[round]]; g.gold.on = false; keys.clear(); drag = null;
   if (!round) Object.assign(g, { score: 0, streak: 0, best: 0, hoops: 0, hits: 0, caught: 0 });

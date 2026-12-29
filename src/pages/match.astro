@@ -29,6 +29,7 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
         <h1>The Seeker’s Match</h1>
         <p class="lede">Fly the hoops, dodge the iron balls, catch the golden one. It takes about two minutes, and the crowd will tell you about me.</p>
         <p class="dare" id="dare" hidden></p>
+        <p class="dare" id="to-beat" hidden></p>
         <p class="actions"><button class="btn gold" id="play" type="button">Take off</button><button class="btn" id="play-loud" type="button">Take off with music</button></p>
         <p class="how"><span class="for-mouse">Move your mouse to fly, or use the arrow keys.</span><span class="for-touch">Drag your finger anywhere to fly.</span></p>
       </div>
@@ -54,6 +55,11 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
             <h2 id="en-t" tabindex="-1" data-focus>You caught it in <span id="end-time">30</span> seconds</h2>
             <dl><div><dt>points</dt><dd id="end-score">0</dd></div><div><dt>hoops</dt><dd id="end-hoops">0</dd></div><div><dt>longest streak</dt><dd id="end-streak">0</dd></div></dl>
             <p id="end-best"></p>
+            <form class="sign-up" id="sign-up" novalidate hidden>
+              <label for="flyer">Put your name on the leaderboard</label>
+              <div><input id="flyer" name="flyer" maxlength="18" autocomplete="nickname" enterkeyhint="done" spellcheck="false" aria-describedby="sign-says" /><button class="btn solid" type="submit">Add me</button></div>
+              <p id="sign-says" role="status">Everyone can see it. A first name is plenty.</p>
+            </form>
             <ul class="deck">{kinds.map((k) => <li><MatchCard kind={k} small /></li>)}</ul>
             <p class="actions"><button class="btn" type="button" data-again>Play again</button><button class="btn" type="button" id="challenge">Challenge a colleague</button><button class="btn" type="button" data-leave>Leave the match</button></p>
           </div>
@@ -77,6 +83,11 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
       </div>
     </section>
 
+<section class="flyers" id="leaderboard" aria-labelledby="fl-t" hidden>
+      <div><h2 id="fl-t">The best flyers so far</h2><p class="lede" id="flyers-say"></p><p class="actions"><button class="btn solid" type="button" id="have-a-go">Have a go</button></p></div>
+      <table><thead><tr><th scope="col"><span class="sr">Place</span></th><th scope="col">Name</th><th scope="col">Points</th><th scope="col">Caught it in</th></tr></thead><tbody></tbody></table>
+    </section>
+
     <section class="spoilers" aria-labelledby="sp-t">
       <h2 id="sp-t">Rather not fly?</h2>
       <p class="lede">Here’s some of what the crowd is holding up.</p>
@@ -85,5 +96,5 @@ const kinds = ['ketan', 'ticket', 'sleep'] as const;
     </section>
     <Footer />
   </main>
-  <script>import '../scripts/match-owl'; import '../scripts/match';</script>
+  <script>import '../scripts/match-owl'; import '../scripts/board'; import '../scripts/match';</script>
 </Base>

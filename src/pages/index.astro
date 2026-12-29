@@ -107,6 +107,11 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
           <div class="cover-art"><Art kind="fox" /></div>
         </a>
       </div>
+      <a class="lead" data-tone="sleep" href={`${base}/sleep-game/`}>
+        <strong>Beat my sleep model</strong>
+        <span>Read a real night of sleep from a watch. Then see who came closer to the sleep lab: you, or a model I trained on public data.</span>
+        <u>Play a night</u>
+      </a>
       <div class="concepts">
         <div class="lessons-head"><h3>Microsoft product concepts</h3><p>Five working prototypes, each built around one idea. Independent concepts, not affiliated with Microsoft.</p></div>
         <ul>
@@ -197,6 +202,11 @@ const cover = (slug: string) => ({ href: `${base}/${slug}/`, style: `view-transi
         <div class="heading"><h2 id="os-t">Open source contributions</h2><p>Fixing things in tools other people rely on.</p></div>
         <p class="tally"><b data-count="prs">{oss.prs.length}</b> pull requests to <b data-count="projects">{Object.keys(repos).length}</b> projects. <b data-count="merged">{count('merged')}</b> merged so far, <b data-count="open">{count('open')}</b> in review.</p>
       </div>
+      <a class="lead" href={`${base}/open-source/`}>
+        <strong>The password that went to the wrong server</strong>
+        <span>I fixed a security bug in curl, one of the most used tools on the internet. Its founder’s reply: “Thanks, merged!”</span>
+        <u>Read the stories behind my fixes</u>
+      </a>
       <ul class="wall">{wall.map((w) => <li><a href={w.url} data-repo={w.repo} data-merged={w.merged ? '' : undefined} style={`--s:${w.size}`}>{w.name}</a></li>)}</ul>
       <p class="key">The bigger the name, the more GitHub stars it has. <span>Gold</span> means my change is merged.</p>
       <PullRequests prs={merged} repos={repos} />

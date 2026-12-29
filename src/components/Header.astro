@@ -4,11 +4,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const onHome = Astro.url.pathname.replace(/\/$/, '') === base;
 const home = onHome ? '' : `${base}/`;
 const items = [['work', 'Projects'], ['experience', 'Experience'], ['open-source', 'Open source'], ['writing', 'Writing'], ['certifications', 'Certifications'], ['tools', 'Skills'], ['contact', 'Contact']];
+// Which section a page of its own belongs to.
+const here = onHome ? '' : ({ privacy: '', 404: '', for: '', 'open-source': 'open-source', book: 'contact' } as Record<string, string>)[Astro.url.pathname.replace(/\/$/, '').split('/').pop()!.replace('.html', '')] ?? 'work';
 const href = (id: string) => (id === 'contact' ? '#contact' : `${home}#${id}`);
 ---
 <header class="top">
   <a class="home" href={`${home}#top`}>Ketan<i> Keshava</i></a>
-  <nav class="menu" aria-label="Main">{items.map(([id, name]) => <a href={href(id)} aria-current={!onHome && !/\/(privacy|404|for)\/?$/.test(Astro.url.pathname) && id === 'work' ? 'true' : undefined}>{name}</a>)}</nav>
+  <nav class="menu" aria-label="Main">{items.map(([id, name]) => <a href={href(id)} aria-current={id === here ? 'true' : undefined}>{name}</a>)}</nav>
   <button class="map-link" type="button" data-map aria-haspopup="dialog" aria-label="Open the map of this site" title="Map of this site">
     <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20" /></svg>
     <span aria-hidden="true">Map</span>

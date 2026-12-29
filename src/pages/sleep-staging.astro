@@ -27,6 +27,7 @@ const parts: [string, string][] = [
   ['Clinician portal', 'React and TypeScript, with real-time sync, audit tracking and filtering'],
   ['Mobile', 'Flutter for iOS and Android, with real-time snore detection and on-device ML'],
 ];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <Base title="Sleep staging at Apnimed, by Ketan Keshava" description="How Ketan Keshava built a production sleep-staging service: noisy wearable data, eight versioned models, release gating and 34,335 recordings." path="sleep-staging/">
   <Header />
@@ -34,6 +35,7 @@ const parts: [string, string][] = [
     <CaseHero slug="sleep-staging" tone="sleep" name="Sleep staging" lede="Turning a night of noisy wearable data into sleep stages a clinician can read."
       stats={[['< 2 s', 'per full night, on CPU'], ['8', 'versioned models'], ['34,335', 'recordings scored']]}>
       <p>At Apnimed I built and owned the production inference service, the preprocessing in front of it, and the evaluation that decided which models could ship.</p>
+      <p slot="actions" class="actions"><a class="btn" href={`${base}/sleep-game/`}>Try reading a night yourself</a></p>
       <div slot="art"><Art kind="hypnogram" /><p class="small">One night, with REM sleep marked. Illustrative, not patient data.</p></div>
     </CaseHero>
 

@@ -30,6 +30,9 @@ npm run dev
 - A golden snitch lives on every page (`src/scripts/flutter.ts`). What it says when caught is in `src/data/secrets.ts`.
 - The owl on the home page answers questions about me. What it knows and how it decides is in `src/owl/brain.ts`, and `src/scripts/owl.ts` runs the window. `owl-worker/` is its optional helper for unusual questions and for emailing my resume.
 - The music is played live by the browser (`src/scripts/match-music.ts`): an original waltz, and Grieg's "In the Hall of the Mountain King" for the chase.
+- `src/pages/open-source.astro` tells the stories behind the merged pull requests, with two small demos (`TwoDoors.astro` and `Toppings.astro`).
+- `src/pages/book.astro` asks for a call. The hours I'm free are in `src/data/meet.ts`. Put a booking link there and the button goes to it instead.
+- `src/pages/sleep-game.astro` is Beat my sleep model. The model behind it is in `sleep/`.
 - `src/scripts/main.ts` runs the theme switch, the reading-time picker and the live pull request status.
 - `src/styles/site.css` has both color themes and the project colors at the top.
 

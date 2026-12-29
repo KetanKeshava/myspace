@@ -1,0 +1,86 @@
+---
+import '../styles/sleep-game.css';
+import data from '../data/nights.json';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CaseHero from '../components/CaseHero.astro';
+import Next from '../components/Next.astro';
+const { overall } = data;
+const percent = (n: number) => `${Math.round(n * 100)}%`;
+const lanes = [['wake', 'Awake'], ['rem', 'REM'], ['light', 'Light'], ['deep', 'Deep']];
+const paper = 'https://doi.org/10.1093/sleep/zsz180', source = 'https://physionet.org/content/sleep-accel/1.0.0/', code = 'https://github.com/KetanKeshava/myspace/tree/main/sleep';
+---
+<Base title="Beat my sleep model, by Ketan Keshava" description="Read a real night of sleep from a smartwatch, mark the stages, and see whether you or my model comes closer to the sleep lab." path="sleep-game/">
+  <Header />
+  <main id="main" class="sleeping">
+    <CaseHero slug="sleep-game" tone="sleep" name="Beat my sleep model" lede="Here’s a real night of sleep, recorded by a watch. Can you read it better than my model can?">
+      <p>A sleep lab watched the same night with electrodes and wrote down what really happened. You and the model both get the watch’s two lines, and nothing else.</p>
+      <p slot="actions" class="actions"><a class="btn solid" href="#play">Start</a></p>
+      <dl slot="art" class="tips">
+        <div class="wake"><dt>Awake</dt><dd>The arm moves a lot and the heart speeds up.</dd></div>
+        <div class="rem"><dt>REM</dt><dd>The body is still but the heart is restless. This is when most dreams happen, mostly toward morning.</dd></div>
+        <div class="light"><dt>Light</dt><dd>Everything in between, and about half the night.</dd></div>
+        <div class="deep"><dt>Deep</dt><dd>Very still, with a slow, even heart. Mostly in the first few hours.</dd></div>
+      </dl>
+    </CaseHero>
+
+    <section class="night" id="play" data-tone="sleep" aria-labelledby="play-t">
+      <header>
+        <h2 id="play-t" tabindex="-1">Night of the <span id="which">hare</span></h2>
+        <p id="how">Drag across the four rows to draw the night. It all starts as light sleep.</p>
+      </header>
+      <div class="chart" id="chart">
+        <div class="read" aria-hidden="true"><span id="read">Move over the chart to read it</span></div>
+        <div class="row pulse"><div class="tag"><b>Heart rate</b><small id="beats"></small></div><div class="plot"><svg id="heart" preserveAspectRatio="none" aria-hidden="true"><path /></svg></div></div>
+        <div class="row moves"><div class="tag"><b>Movement</b></div><div class="plot"><svg id="move" preserveAspectRatio="none" aria-hidden="true"><path /></svg></div></div>
+        <div class="row lanes" id="yours">
+          <div class="tag four">{lanes.map(([k, n]) => <b class={k}>{n}</b>)}</div>
+          <div class="plot"><div id="paint" role="slider" tabindex="0" aria-labelledby="play-t" aria-describedby="keys" aria-orientation="horizontal" aria-valuemin="1" aria-valuemax="96" aria-valuenow="1"><svg preserveAspectRatio="none" aria-hidden="true" /></div></div>
+        </div>
+        <div class="row lanes after" data-who="model" hidden><div class="tag"><b>My model</b></div><div class="plot"><svg preserveAspectRatio="none" aria-hidden="true" /></div></div>
+        <div class="row lanes after" data-who="lab" hidden><div class="tag"><b>Sleep lab</b></div><div class="plot"><svg preserveAspectRatio="none" aria-hidden="true" /></div></div>
+        <div class="row hours"><div class="tag"></div><div class="plot" id="hours" aria-hidden="true"></div></div>
+        <i class="cross" id="cross" hidden></i>
+      </div>
+      <p class="fine" id="keys">With a keyboard: left and right move five minutes, up and down change the stage, and holding Shift carries the stage along with you.</p>
+      <div class="actions" id="doing">
+        <button class="btn solid" type="button" id="check">Check my night</button>
+        <button class="btn" type="button" id="undo" disabled>Undo</button>
+      </div>
+      <div class="result" id="result" hidden>
+        <h3 tabindex="-1" id="verdict"></h3>
+        <dl class="versus"><div><dt>You</dt><dd id="you"></dd></div><div><dt>My model</dt><dd id="it"></dd></div></dl>
+        <p id="why"></p>
+        <table><caption>How much of each stage was found</caption><thead><tr><th scope="col">Stage</th><th scope="col">In this night</th><th scope="col">You</th><th scope="col">Model</th></tr></thead><tbody>{lanes.map(([k, n]) => <tr data-stage={k}><th scope="row">{n}</th><td /><td /><td /></tr>)}</tbody></table>
+        <p id="everyone" hidden></p>
+        <div class="actions"><button class="btn solid" type="button" id="another">Try another night</button><button class="btn" type="button" id="again">Draw this one again</button></div>
+      </div>
+      <p class="sr" id="said" role="status"></p>
+      <noscript><p>The game needs JavaScript. The story of the model is below.</p></noscript>
+    </section>
+
+    <section class="band" aria-labelledby="good-t">
+      <div class="two">
+        <h2 id="good-t">How good is it, really?</h2>
+        <div class="prose">
+          <p>Across all 31 nights, the model agrees with the lab {percent(overall.agrees)} of the time. Always answering “light” would score {percent(overall.light)}, so that’s the number to beat, not zero.</p>
+          <p>It’s best at REM and light sleep, where it finds about three quarters of what’s there. It’s worst at noticing when someone is awake but lying still: it finds only {percent(overall.found[0])} of that. From the wrist, a person staring at the ceiling looks a lot like a person asleep.</p>
+          <p>It never saw the nights it’s scored on. I trained 31 versions, each with one night left out, and the answers here come from the version that hadn’t seen yours.</p>
+        </div>
+      </div>
+      <dl class="made">
+        <div><dt>The nights</dt><dd>31 people, each wearing an Apple Watch in a sleep lab at the University of Michigan</dd></div>
+        <div><dt>What it reads</dt><dd>Arm movement and heart rate, one answer every 30 seconds</dd></div>
+        <div><dt>The model</dt><dd>A small convolutional network in PyTorch that looks about an hour either side</dd></div>
+        <div><dt>Score beyond chance</dt><dd>Cohen’s kappa of {overall.kappa.toFixed(2)}, for four stages</dd></div>
+      </dl>
+      <p class="links"><a href={code}>The code</a><a href={source}>The data</a><a href={paper}>The study behind it</a></p>
+      <p class="fine credit">I built this on my own time from public data. It’s separate from my work at Apnimed and uses nothing from there, and it isn’t medical advice. It contains information from <a href={source}>Motion and heart rate from a wrist-worn wearable and labeled sleep from polysomnography</a> by Olivia Walch (PhysioNet, 2019), made available under the <a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution License</a>. The five nights in the game are a shortened version of it, under the same license.</p>
+    </section>
+
+    <Next slug="sleep-staging" tone="sleep" name="Sleep staging" line="The production version of this problem, at Apnimed" />
+    <Footer />
+  </main>
+</Base>
+<script>import '../scripts/sleep-game';</script>

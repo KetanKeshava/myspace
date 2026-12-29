@@ -46,4 +46,23 @@ env = fresh(); assert.equal((await post('/resume', { ...who, website: 'spam' }))
 env = fresh(); mail = 500; assert.equal((await post('/resume', who))[0], 502); assert.equal(seen.size, 0, 'a failed send can be tried again');
 env = fresh(); delete env.RESEND_API_KEY; assert.equal((await post('/resume', who))[0], 503);
 assert.equal(greeting('www.buy.com now'), ''); assert.equal(greeting('<b>x</b>'), ''); assert.equal(greeting('José'), 'José'); assert.equal(greeting('O’Neil'), 'O’Neil');
+
+/* Asking for a call. Every time offered has to be one the page would offer. */
+const { outputFiles: [m] } = await build({ entryPoints: [new URL('../src/data/meet.ts', import.meta.url).pathname], bundle: true, format: 'esm', write: false });
+const { times, open, meet } = await import(`data:text/javascript;base64,${Buffer.from(m.contents).toString('base64')}`);
+const offered = times(Date.now()), dallas = (t) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).format(t);
+assert.ok(offered.length > 100); for (const t of offered) { const [day, hour] = dallas(t).split(', '); assert.ok(!/Sat|Sun/.test(day)); assert.ok(+hour >= 9 && +hour < 19, dallas(t)); }
+// The clocks change on 14 March 2027. Nine in the morning has to stay nine in the morning.
+for (const t of times(Date.UTC(2027, 2, 10))) assert.ok(+dallas(t).split(', ')[1] >= 9 && +dallas(t).split(', ')[1] < 19);
+const call = { name: 'Priya Shah', email: 'priya@example.com', about: 'An ML role <b>on my team</b>', times: [offered[3], offered[20]], tz: 'Asia/Kolkata', token: 't' };
+env = fresh(); assert.equal((await post('/meet', call))[0], 200); assert.equal(sent.length, 2);
+assert.equal(sent[0].reply_to, 'priya@example.com'); assert.match(sent[0].text, /calendar\.google\.com/); assert.match(sent[0].text, /add=priya%40example\.com/); assert.ok(!sent[0].html.includes('<b>on')); assert.match(sent[0].text, /For them: .*(GMT\+5:30|IST)/);
+assert.deepEqual(sent[1].to, ['priya@example.com']); assert.ok(!JSON.stringify(sent[1]).includes('on my team'), 'their copy carries none of what was typed'); assert.match(sent[1].text, /^Hi Priya,/);
+assert.equal((await post('/meet', call))[0], 429); assert.equal(sent.length, 2);
+for (const bad of [{ times: [] }, { times: [offered[0] + 60000] }, { times: [Date.now() - 864e5] }, { times: ['x'] }, { times: [offered.at(-1) + 90 * 864e5] }, { name: '' }, { email: 'no' }]) { env = fresh(); assert.equal((await post('/meet', { ...call, ...bad }))[0], 400, JSON.stringify(bad)); assert.equal(sent.length, 0); }
+env = fresh(); assert.equal((await post('/meet', { ...call, tz: 'Nowhere/Real' }))[0], 200);
+env = fresh(); human = false; assert.equal((await post('/meet', call))[0], 403); assert.equal(sent.length, 0);
+env = fresh(); assert.equal((await post('/meet', { ...call, website: 'spam' }))[0], 200); assert.equal(sent.length, 0);
+env = fresh(); mail = 500; assert.equal((await post('/meet', call))[0], 502); assert.equal(seen.size, 0);
+env = fresh(); assert.equal((await post('/meet', call))[0], 200); assert.equal((await post('/resume', { ...who, email: call.email }))[0], 200, 'a call and a resume don’t block each other');
 console.log('All good.');

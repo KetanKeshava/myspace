@@ -35,6 +35,17 @@ export async function forOne(request: Request, env: StatsEnv, code: string, head
   return Response.json({ company, role, note, picks, tools, quote }, { headers: h });
 }
 
+/* The game's leaderboard and the sleep model's record. Anyone can read them. */
+export async function play(request: Request, env: StatsEnv, path: string, reply: (body: object, status?: number) => Response): Promise<Response> {
+  const ip = request.headers.get('cf-connecting-ip') ?? '', posting = request.method === 'POST';
+  if (!posting && (request.method !== 'GET' || !['/board', '/slept'].includes(path))) return reply({ error: 'Nothing here but feathers.' }, 404);
+  if (!(await (path === '/score' ? env.PACE : env.VISIT_PACE).limit({ key: path + ip })).success) return reply({ error: 'Slow down a little. Try again in a minute.' }, 429);
+  let body: unknown;
+  if (posting) try { const raw = await request.text(); body = raw ? JSON.parse(raw.slice(0, 2000)) : {}; if (!body || typeof body !== 'object') throw 0; } catch { return reply({ error: 'That didn’t arrive in one piece.' }, 400); }
+  const r = await store(env, path, posting ? { body, ip, ua: request.headers.get('user-agent') ?? '' } : undefined), said = await r.json() as object;
+  return reply(said, 'error' in said ? 400 : 200);
+}
+
 /* Signing in */
 const bytes = (s: string) => new TextEncoder().encode(s);
 async function sign(secret: string, message: string) {
@@ -85,6 +96,7 @@ export async function stats(request: Request, env: StatsEnv, path: string): Prom
     return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   }
   if (path === '/stats/page/drop' && request.method === 'POST') return reply(store(env, `/drop?code=${encodeURIComponent(url.searchParams.get('code') ?? '')}`, {}));
+  if (path === '/stats/score/drop' && request.method === 'POST') return reply(store(env, `/unscore?id=${Number(url.searchParams.get('id')) || 0}`, {}));
   if (path === '/stats/forget' && request.method === 'POST') return reply(store(env, `/forget?id=${encodeURIComponent(url.searchParams.get('id') ?? '')}`, {}));
   return new Response(null, { status: 404 });
 }

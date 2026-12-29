@@ -2,6 +2,7 @@
 import { alone, mentionsHim, RESUME, sass, START, think, unsure, type Memory, type Reply } from '../owl/brain';
 import { owl } from '../data/owl';
 import { links } from '../data/site';
+import { api, canSend, human } from './human';
 import { note } from './note';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -10,7 +11,6 @@ const $ = <T extends Element>(s: string, root: ParentNode = document) => root.qu
 const button = $<HTMLButtonElement>('#ask-owl'), chat = $<HTMLDialogElement>('#owl-chat'), log = $<HTMLElement>('.log', chat), form = $<HTMLFormElement>('.ask', chat), box = $<HTMLTextAreaElement>('#owl-q');
 const phone = matchMedia('(max-width: 40rem), (max-height: 30rem)');
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-const api = (path: string, body: object) => fetch(owl.api + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
 
 type Line = { you: string } | { owl: Reply & { ai?: boolean } };
 interface Saved { lines: Line[]; memory: Memory; answers: number; offered: boolean; open: boolean }
@@ -51,16 +51,12 @@ const say = (reply: Reply & { ai?: boolean }) => {
 const hello: Reply = { kind: 'answer', text: ['Hoo there. I’m Ketan’s owl.', 'Ask me about his work, projects or skills. I can check him against a job description too, or get you his resume.'], chips: [...START, RESUME] };
 
 /* The resume: by email when there's a helper to send it, and as a download either way. */
-let ready: Promise<boolean> | undefined;
-/** Only offer to send email when the helper says it can. */
-const canSend = () => (ready ??= !owl.turnstile || !owl.api ? Promise.resolve(false) : fetch(`${owl.api}/`, { signal: AbortSignal.timeout(5000) }).then((r) => r.json()).then((r: { email?: boolean }) => r.email === true).catch(() => false));
 async function resume() {
   if (!(await canSend())) { say({ kind: 'resume', text: ['Here it is. No feathers attached.'], links: [['Download the resume', PDF], ['Email Ketan', `mailto:${links.email}?subject=${encodeURIComponent('I saw your resume')}`]] }); return; }
   const el = say({ kind: 'resume', text: ['I’ll fly it over. Where to?'], links: [['Or download it now', PDF]] });
   const f = ($<HTMLTemplateElement>('#owl-form').content.cloneNode(true) as DocumentFragment).querySelector('form')!, oops = $<HTMLElement>('.oops', f), send = $<HTMLButtonElement>('button', f);
-  let widget: string | undefined;
   el.append(f); follow(); f.querySelector('input')!.focus({ preventScroll: true });
-  void turnstile().then((t) => { widget = t?.render($<HTMLElement>('.check', f), { sitekey: owl.turnstile, theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', size: 'flexible', appearance: 'interaction-only' }); });
+  const check = human($<HTMLElement>('.check', f));
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
     const data = new FormData(f), email = String(data.get('email')).trim(), token = String(data.get('cf-turnstile-response') ?? '');
@@ -74,18 +70,9 @@ async function resume() {
       problem = ((await res.json()) as { error?: string }).error ?? problem;
     } catch { /* keep the message above */ }
     oops.textContent = problem; send.disabled = false; send.textContent = 'Email me the resume';
-    (window as { turnstile?: Turnstile }).turnstile?.reset(widget);
+    check.again();
   });
 }
-interface Turnstile { render(el: HTMLElement, options: object): string; reset(id?: string): void }
-let loading: Promise<Turnstile | undefined> | undefined;
-const turnstile = () => (loading ??= new Promise((done) => {
-  const s = document.createElement('script');
-  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
-  s.onload = () => done((window as { turnstile?: Turnstile }).turnstile); s.onerror = () => done(undefined);
-  document.head.append(s);
-}));
-
 let busy = false;
 async function ask(q: string) {
   q = q.trim();

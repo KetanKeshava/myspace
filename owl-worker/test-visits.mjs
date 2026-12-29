@@ -97,3 +97,28 @@ assert.deepEqual((await match('Plumber\nFix pipes')).best, []);
 await ask(`/stats/page/drop?code=${page.code}`, { method: 'POST', headers: inside }); assert.equal((await look(page.code))[0], 404);
 { const { outputFiles: o } = await build({ stdin: { contents: "export { points } from './src/data/points'; export { suit } from './src/owl/brain'; export { REASONS } from './src/owl/jobs';", resolveDir: new URL('..', import.meta.url).pathname }, bundle: true, format: 'esm', write: false }); const { points, REASONS } = await import(`data:text/javascript;base64,${Buffer.from(o[0].contents).toString('base64')}`); assert.deepEqual(Object.keys(points).sort(), Object.keys(REASONS).sort(), 'the page and the owl know the same reasons'); }
 console.log('Company pages are good.');
+
+/* The leaderboard */
+env = fresh();
+const { called } = await import(`data:text/javascript;base64,${Buffer.from((await build({ entryPoints: [new URL('src/board.ts', import.meta.url).pathname], bundle: true, format: 'esm', write: false })).outputFiles[0].contents).toString('base64')}`);
+for (const good of ['Priya', 'José', 'Anne-Marie', 'O’Neil', 'Sam K.', '李雷', 'Nazir', 'Shital', 'Fukuda', 'Wankhede', 'Dickson', 'Cassandra', 'Team 7', 'Randi']) assert.equal(called(good), good);
+for (const bad of ['', 'x', 'F u c k', 'sh1t', '$hit', 'a55 h0le', 'www.buy.com', 'buy.now', '<b>x</b>', 'x'.repeat(19), '12345', 'a\u202eb', null, {}]) assert.equal(called(bad), '', String(bad));
+const send = async (path, body, origin = 'https://ketankeshav.in') => { const r = await worker.fetch(new Request(`https://owl.test${path}`, { method: 'POST', headers: { origin, 'cf-connecting-ip': '9.9.9.9', 'user-agent': CHROME }, body: JSON.stringify(body) }), env); return [r.status, await r.json()]; };
+const see = async (path) => (await worker.fetch(new Request(`https://owl.test${path}`), env)).json();
+/** Starts a match and pretends it began a while ago. */
+const flown = async (ago = 95) => { const [, { round }] = await send('/round', {}); db.prepare('UPDATE rounds SET at = at - ? WHERE id = ?').run(ago * 1000, round); return round; };
+const good = { name: 'Priya', score: 620, time: 21.4, hoops: 34, streak: 11 };
+assert.deepEqual(await see('/board'), { top: [] });
+{ const round = await flown(), [status, r] = await send('/score', { ...good, round }); assert.equal(status, 200); assert.equal(r.place, 1); assert.equal(r.top[0].name, 'Priya'); assert.equal(r.top[0].who, undefined); assert.equal((await send('/score', { ...good, round }))[0], 400, 'a match counts once'); }
+for (const cheat of [{ score: 99999 }, { score: 5000 }, { score: 620.5 }, { score: '620' }, { streak: 50 }, { hoops: 300 }, { time: 0 }, { time: 80 }, { name: 'sh1t' }, { round: 'made-up' }]) assert.equal((await send('/score', { ...good, round: await flown(), ...cheat }))[0], 400, JSON.stringify(cheat));
+assert.equal((await send('/score', { ...good, round: await flown(5) }))[0], 400, 'nobody finishes in five seconds');
+{ const r = (await send('/score', { ...good, name: 'Sam', score: 700, round: await flown() }))[1]; assert.equal(r.place, 1); }
+{ const r = (await send('/score', { ...good, name: 'priya', score: 400, round: await flown() }))[1]; assert.equal(r.place, 2, 'your own better score doesn’t push you down'); assert.equal(r.top.length, 2); assert.equal(r.top[1].score, 620); }
+assert.equal((await send('/round', {}, 'https://evil.example'))[0], 403); assert.equal((await send('/score', good, 'http://localhost:4329'))[0], 403); assert.equal((await send('/board', {}))[0], 200);
+for (let n = 0; n < 17; n++) await send('/score', { ...good, name: `P${n + 10}`, round: await flown() }); assert.equal((await send('/score', { ...good, name: 'More', round: await flown() }))[0], 400, 'twenty a day'); assert.equal((await see('/board')).top.length, 10);
+assert.ok(!JSON.stringify(rows('scores')).includes('9.9.9.9'));
+{ const cookie = (await signIn('correct horse battery'))[1].split(';')[0], sam = rows('scores').find((s) => s.name === 'Sam').id; assert.equal((await ask(`/stats/score/drop?id=${sam}`, { method: 'POST' })).status, 401); assert.equal((await ask(`/stats/score/drop?id=${sam}`, { method: 'POST', headers: { cookie } })).status, 200); assert.ok(!rows('scores').some((s) => s.name === 'Sam')); assert.ok((await (await ask('/stats/data', { headers: { cookie } })).json()).scores.length > 5); }
+/* The sleep model's record */
+assert.deepEqual(await see('/slept'), { n: 0, won: 0 }); assert.deepEqual((await send('/slept', { night: 'owl', mine: 71, model: 66 }))[1], { n: 1, won: 1 }); assert.deepEqual((await send('/slept', { night: 'owl', mine: 50, model: 66 }))[1], { n: 2, won: 1 });
+for (const bad of [{ night: 'x y', mine: 1, model: 1 }, { night: 'owl', mine: 101, model: 1 }, { night: 'owl', mine: 1.5, model: 1 }, {}]) assert.equal((await send('/slept', bad))[1].n, 2);
+console.log('The board is good.');

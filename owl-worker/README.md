@@ -4,6 +4,9 @@ A small Cloudflare Worker that runs on free plans. The owl on the home page work
 
 - `POST /ask` gives a language model the question and the matching facts from the site. It must answer from those facts, say it doesn't know, or call the question off-topic. Answers with numbers that aren't in the facts are thrown away.
 - `POST /resume` checks for a human, then sends a fixed email with the PDF from the live site attached. One a day per address, three a day per visitor, 45 a day in total. Addresses are remembered for a day, as hashes.
+- `POST /meet` takes the times someone picked on `/book/` and emails them to me with a calendar link for each. The visitor gets a copy with fixed wording. Once a day per address.
+- `POST /round`, `POST /score` and `GET /board` run the game's leaderboard. A match gets a number when it starts, and a score needs that number and has to be possible. The game runs in the player's browser, so a determined cheat can still get in: remove them on `/stats`.
+- `POST /slept` adds one result from the sleep game to a total, with nothing about the person.
 - `POST /visit` keeps a note about a visit: pages, reading time, clicks, rough place, network name and device. No cookies, no addresses. They're kept for a year in a small database inside the Worker.
 - `/stats` shows the visits to whoever has the password. A daily email lists the ones worth following up, if there were any.
 - `GET /for` returns what's on a page made for one company, given the code in its link. The pages are made on `/stats` and kept in the same database, so no company name is ever in this repository.

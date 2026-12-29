@@ -122,3 +122,17 @@
 @media (min-width: 761px) and (min-height: 621px) { #match:not(.full) { height: calc(100svh - 10.5rem); } #match + .spoilers { margin-top: 2.4rem; } .opening h1 { font-size: clamp(3.4rem, min(10vw, 13svh), 9.5rem); } }
 @media (max-width: 560px) and (min-height: 601px) and (max-height: 700px) { .opening { gap: 0.8rem; } .opening h1 { font-size: 3.1rem; } .opening .how { display: none; } }
 @media (max-width: 560px) and (max-height: 600px) { .opening { padding-bottom: 2.6rem; } }
+
+/* The leaderboard */
+.sign-up { display: grid; gap: 0.45rem; padding: 1rem 1.1rem; border: 2px solid #b98a3c; border-radius: 0.375rem; background: #fffaf0; } .sign-up[hidden] { display: none; }
+.sign-up label { font-weight: 640; } .sign-up div { display: flex; gap: 0.5rem; } .sign-up.done :is(label, div) { display: none; } .sign-up.done p { font-weight: 640; font-size: 1.1875rem; }
+.sign-up input { flex: 1; min-width: 0; min-height: 3rem; padding: 0 0.8rem; border: 2px solid #35160f; border-radius: 0.375rem; background: #fff; font-size: 1.0625rem; } .sign-up input[aria-invalid='true'] { border-color: #a3161d; }
+.sign-up p { font-size: 1rem; line-height: 1.35; }
+.flyers { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.8rem clamp(2rem, 6vw, 6rem); align-items: start; scroll-margin-top: 5rem; } .flyers[hidden] { display: none; }
+.flyers > div { display: grid; gap: 1.1rem; }
+.flyers table { width: 100%; border-collapse: collapse; font-size: 1.1875rem; font-variant-numeric: tabular-nums; } .flyers.empty table { display: none; }
+.flyers :is(th, td) { padding: 0.65rem 1rem 0.65rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; } .flyers :is(td, thead th):nth-child(n + 3) { text-align: right; } .flyers tr > :last-child { padding-right: 0; }
+.flyers thead th { color: var(--soft); font-size: 1rem; } .flyers tbody th { width: 60%; font-weight: 640; overflow-wrap: anywhere; } .flyers tbody td:first-child { width: 2.4rem; font: 400 1.5rem/1 var(--display); color: var(--mark); }
+.flyers tbody tr:first-child { font-size: 1.4rem; } .flyers .mine > * { color: var(--mark); }
+@media (max-width: 760px) { .flyers { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 761px) and (min-height: 621px) { #match:not(.full) + .flyers, #match + .flyers[hidden] + .spoilers { margin-top: 2.4rem; } }

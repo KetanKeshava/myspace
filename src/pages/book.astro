@@ -1,0 +1,50 @@
+---
+import '../styles/book.css';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { meet } from '../data/meet';
+import { links } from '../data/site';
+---
+<Base title="Book 15 minutes with Ketan Keshava" description="Pick a few times that suit you and I’ll send a calendar invite for one of them." path="book/">
+  <Header />
+  <main id="main">
+    <section class="book" aria-labelledby="bo-t">
+      <div class="book-say">
+        <h1 id="bo-t">Book {meet.minutes} minutes</h1>
+        <p class="lede">Hiring, building something, or curious about a project? Pick up to three times.</p>
+        <ol class="next-up">
+          <li>You choose the times.</li>
+          <li>I pick one and send you a calendar invite.</li>
+          <li>We talk for {meet.minutes} minutes, by video or phone.</li>
+        </ol>
+        <p class="soft">Rather write? <a href={`mailto:${links.email}`}>{links.email}</a></p>
+      </div>
+      <form class="slip" id="book" novalidate data-email={links.email}>
+        <fieldset class="days"><legend>Pick a day</legend><div id="days"></div></fieldset>
+        <fieldset class="times"><legend>Pick a time <small id="zone"></small></legend><div id="times"></div></fieldset>
+        <div class="picked" id="picked" role="status"></div>
+        <div class="pair">
+          <p class="field"><label for="b-name">Your name</label><input id="b-name" name="name" autocomplete="name" maxlength="60" enterkeyhint="next" required aria-invalid="false" data-error="e-name" /><span class="error" id="e-name">Please enter your name.</span></p>
+          <p class="field"><label for="b-email">Your email</label><input id="b-email" name="email" type="email" autocomplete="email" maxlength="120" enterkeyhint="next" autocorrect="off" autocapitalize="none" spellcheck="false" required aria-invalid="false" data-error="e-email" /><span class="error" id="e-email">Please enter an email address like you@example.com.</span></p>
+        </div>
+        <p class="field"><label for="b-about">What’s it about? <small>Optional</small></label><textarea id="b-about" name="about" rows="3" maxlength="800"></textarea></p>
+        <label class="sr" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+        <div class="check"></div>
+        <p class="error wrong" id="wrong" role="alert"></p>
+        <p class="actions"><button class="btn solid" type="submit">Ask for a call</button></p>
+        <p class="fine">Your details are used only to set up this call.</p>
+      </form>
+      <div class="slip sent" id="sent" hidden>
+        <svg viewBox="0 0 120 84" aria-hidden="true"><path fill="#fffaf0" stroke="#b98a3c" stroke-width="2.500" d="M3 3h114v78H3z" /><path fill="none" stroke="#b98a3c" stroke-width="2.500" d="m3 3 57 41L117 3" /><circle cx="60" cy="50" r="14" fill="#a3161d" /><path fill="none" stroke="#f0bd45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="m53 50 5 5 9-10" /></svg>
+        <h2 tabindex="-1">On its way to me</h2>
+        <p>I’ll pick one of these and send you an invite.</p>
+        <ul id="sent-times"></ul>
+        <p>There’s a copy in your inbox. If you don’t see it, look in spam.</p>
+      </div>
+      <noscript><p>The form needs JavaScript. You can write to <a href={`mailto:${links.email}`}>{links.email}</a> instead.</p></noscript>
+    </section>
+    <Footer />
+  </main>
+</Base>
+<script>import '../scripts/book';</script>

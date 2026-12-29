@@ -1,0 +1,129 @@
+---
+import '../styles/stories.css';
+import oss from '../data/contributions.json';
+import { links } from '../data/site';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CaseHero from '../components/CaseHero.astro';
+import Next from '../components/Next.astro';
+import TwoDoors from '../components/TwoDoors.astro';
+import Toppings from '../components/Toppings.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const repos = oss.repos as Record<string, { stars: number }>;
+const stars = (repo: string) => { const n = repos[repo]?.stars ?? 0; return n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n); };
+const merged = oss.prs.filter((p) => p.state === 'merged');
+// The ones told in full, then a line each for the rest. Anything merged later joins the list by itself.
+const told = ['curl/curl', 'uber-go/nilaway', 'uutils/coreutils', 'neomjs/neo', 'OWASP/DockSec'];
+const lines: Record<string, string> = {
+  'LearningCircuit/local-deep-research': 'A phone test was looking for a button in a part of the page that no longer existed, so it had stopped testing anything. I pointed it at the button’s new home and made it check the layout again.',
+  'Django-CRM/Django-CRM': 'Two small helpers decide what people read on screen, and neither had a test. Now both do, including one odd case with a minus sign in front of a zero.',
+  'mxsm/rocketmq-rust': 'The documentation for one function described the wrong behavior in three places. I read the code and corrected it.',
+};
+const others = merged.filter((p) => !told.includes(p.repo));
+const pr = (repo: string) => merged.find((p) => p.repo === repo)?.url ?? `https://github.com/${repo}`;
+const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
+---
+<Base title="Open source stories, by Ketan Keshava" description="How a one-line command could send your password to the wrong server, and other bugs I’ve fixed in tools people rely on." path="open-source/">
+  <Header />
+  <main id="main" class="stories">
+    <CaseHero back={["Open source", "open-source"]} slug="open-source" tone="ticket" name="Bugs I’ve fixed" lede="In tools that other people rely on, explained without the jargon.">
+      <p>Open source means anyone can read the code, find what’s wrong and offer a repair. The people who run the project check it, and if it’s good enough they take it. They’ve taken {merged.length} of mine so far.</p>
+      <p slot="actions" class="actions"><a class="btn solid" href="#curl">Start with curl</a><a class="btn" href={`${base}/#open-source`}>All {oss.prs.length} pull requests</a></p>
+      <figure slot="art" class="patch">
+        <pre aria-label="Part of the fix in curl: the old line that checked only for errors is removed, and the new one also covers skipped requests and clears the old address"><code><span class="gone">- if(result) {'{'}</span><span>+ if(result || !*added) {'{'}</span><span>+   state->urlnode = NULL;</span></code></pre>
+        <figcaption>From the fix in curl. The last line means “forget the old address”.</figcaption>
+      </figure>
+    </CaseHero>
+
+    <section class="tale" id="curl" aria-labelledby="curl-t">
+      <header><p class="where">curl <small>{stars('curl/curl')} stars</small></p><h2 id="curl-t">The password that went to the wrong server</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>curl is the tool computers use to fetch things from the internet. It’s been around since the 1990s, and it’s inside phones, cars, TVs and most servers.</p>
+          <p>You can ask it for two things in one command. If the first couldn’t be saved, curl skipped it and moved on. But it forgot to change the address. So the second request, with its password, went to the <em>first</em> server. The second server got nothing, and curl still finished as if everything had worked.</p>
+        </div>
+        <div class="prose">
+          <p>Someone reported it on December 26. I got the same result on my own machine, found that curl cleared the old address after an error but not after a skip, and made it do both. I added two tests that fail without the fix. One of curl’s existing tests had only been passing because of this bug, so I corrected that too.</p>
+          <p>The next day <a href="https://github.com/bagder">Daniel Stenberg</a>, who started curl and still leads it, confirmed the bug was a security vulnerability, rated low, and took the fix.</p>
+        </div>
+      </div>
+      <TwoDoors />
+      <figure class="word"><blockquote>“Thanks, merged!”</blockquote><figcaption>Daniel Stenberg, founder of curl</figcaption></figure>
+      <p class="links"><a href="https://github.com/curl/curl/issues/24691">The report</a><a href={pr('curl/curl')}>My fix</a><a href="https://github.com/curl/curl/commit/8c2ce186a6">The change in curl</a></p>
+    </section>
+
+    <section class="tale" id="nilaway" aria-labelledby="nil-t">
+      <header><p class="where">NilAway, by Uber <small>{stars('uber-go/nilaway')} stars</small></p><h2 id="nil-t">Teaching a safety check when to stay quiet</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>NilAway reads Go code and warns you about crashes before they happen. A tool like that is only useful if people believe it, and it was raising alarms about code that was perfectly safe.</p>
+          <p>If you check how long a list is before you cut a piece from it, nothing can go wrong. NilAway didn’t notice the check. I taught it to.</p>
+        </div>
+        <div class="prose">
+          <p>The hard part was the exceptions. What if the list changes between the check and the cut? What if the check is inside a loop? Reviewers found cases I’d missed, and each one became a test. The final version has about 50 of them, and many are there to prove it still warns when it should.</p>
+          <p>It took four days and several rounds of review. The people who run it merged it on December 29.</p>
+        </div>
+      </div>
+      <div class="spot">
+        <pre aria-label="Go code that was wrongly flagged"><code>if n &lt;= cap(list) {'{'}      <i>// is it long enough?</i>
+    return list[:n]      <i>// then this is safe</i>
+{'}'}</code></pre>
+        <dl><div><dt>Before</dt><dd class="bad">“list” could be empty here</dd></div><div><dt>After</dt><dd>No warning</dd></div></dl>
+      </div>
+      <p class="links"><a href="https://github.com/uber-go/nilaway/issues/596">The report</a><a href={pr('uber-go/nilaway')}>My fix and the review</a></p>
+    </section>
+
+    <section class="tale" id="coreutils" aria-labelledby="core-t">
+      <header><p class="where">uutils coreutils <small>{stars('uutils/coreutils')} stars</small></p><h2 id="core-t">Two old words, and one I took back out</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>This project is rebuilding the basic commands of Linux in a safer language, Rust. The new ones have to behave exactly like the old ones, or scripts that have worked for decades will break.</p>
+          <p>Two old names for connection speeds, <code>exta</code> and <code>extb</code>, were missing. I added them. I’d also added a third command, <code>speed</code>, but a reviewer pointed out that it relied on code they were about to replace.</p>
+        </div>
+        <div class="prose">
+          <p>So I took it out and sent only the part that was ready. It was merged the day after. A smaller change that fits a project’s plans beats a bigger one that doesn’t.</p>
+        </div>
+      </div>
+      <div class="spot">
+        <pre aria-label="In the terminal"><code>$ stty exta</code></pre>
+        <dl><div><dt>Before</dt><dd class="bad">invalid argument ‘exta’</dd></div><div><dt>After</dt><dd>Speed set to 19200</dd></div></dl>
+      </div>
+      <p class="links"><a href="https://github.com/uutils/coreutils/issues/17873">The report</a><a href={pr('uutils/coreutils')}>My fix</a></p>
+    </section>
+
+    <section class="tale" id="neo" aria-labelledby="neo-t">
+      <header><p class="where">Neo.mjs <small>{stars('neomjs/neo')} stars</small></p><h2 id="neo-t">The box you couldn’t untick</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>Neo.mjs is a framework for building web apps. When an app told a form which boxes should be ticked, it ticked the new ones and left the old ones on. Whatever you’d chosen before went out with your next order.</p>
+          <p>The code only ever said “turn this on”. I changed it to say “on if it’s in the list, off if it isn’t”, and wrote three tests. It was merged the same day.</p>
+        </div>
+        <Toppings />
+      </div>
+      <p class="links"><a href="https://github.com/neomjs/neo/issues/24829">The report</a><a href={pr('neomjs/neo')}>My fix</a></p>
+    </section>
+
+    <section class="tale" id="docksec" aria-labelledby="dock-t">
+      <header><p class="where">DockSec, by OWASP <small>{stars('OWASP/DockSec')} stars</small></p><h2 id="dock-t">A label on the box</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>DockSec checks software containers for security problems, and other programs read its results. If one field changed its name, those programs could break without anyone knowing why.</p>
+        </div>
+        <div class="prose">
+          <p>I gave the results a version number and published a full description of what’s in them, so other programs can check what they’re reading. Seven tests compare real output with that description, and fail if somebody changes it by accident.</p>
+        </div>
+      </div>
+      <p class="links"><a href="https://github.com/OWASP/DockSec/issues/253">The request</a><a href={pr('OWASP/DockSec')}>My change</a></p>
+    </section>
+
+    {others.length > 0 && <section class="tale short" aria-labelledby="rest-t">
+      <h2 id="rest-t">Smaller repairs</h2>
+      <ul>{others.map((p) => <li><h3><a href={p.url}>{p.repo.split('/')[1]}</a></h3><p>{lines[p.repo] ?? tidy(p.title)}</p></li>)}</ul>
+      <p class="links"><a href={links.github}>More on GitHub</a></p>
+    </section>}
+
+    <Next slug="sleep-game" tone="sleep" name="Beat my sleep model" line="Read a real night of sleep, and see who does better" />
+    <Footer />
+  </main>
+</Base>

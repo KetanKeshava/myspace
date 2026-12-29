@@ -2,6 +2,8 @@
  * Who's been reading the site. Every page sends one short note about a visit (see src/scripts/visits.ts), and this keeps them.
  * No cookies and no IP addresses: the address is used once, to tell two visitors apart on the same day, and never stored.
  */
+import { Board } from './board';
+
 export interface Sql { exec(query: string, ...values: unknown[]): { toArray(): Record<string, unknown>[] } }
 interface State { storage: { sql: Sql } }
 export interface Visit { id: string; at: number; seen: number; who: string; country: string; region: string; city: string; org: string; net: Net; device: string; browser: string; os: string; lang: string; tz: string; width: number; ref: string; tag: string; utm: string; back: number; real: number }
@@ -58,6 +60,7 @@ export function reasons(v: Visit, views: View[], events: Event[], made = ''): { 
   if (!v.real) return { points: 0, why: [], org };
   if (v.tag) out.push([4, made ? `Opened the page you made for ${made}` : `Opened your “${v.tag}” link`]);
   if (has('owl-resume')) out.push([5, 'Asked the owl to email your resume']);
+  if (has('call')) out.push([6, 'Asked you for a call']);
   if (has('resume')) out.push([4, 'Opened your resume']);
   if (has('email', 'phone', 'whatsapp')) out.push([4, 'Copied or clicked your contact details']);
   if (events.some((e) => e[2] === 'job' && !e[3].startsWith('other:'))) out.push([4, 'Checked a job against you with the owl']);
@@ -77,9 +80,9 @@ const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16)
 
 /** One small database holds everything. The Worker is the only thing that can reach it. */
 export class Visits {
-  sql: Sql;
+  sql: Sql; board: Board;
   constructor(state: State) {
-    this.sql = state.storage.sql;
+    this.sql = state.storage.sql; this.board = new Board(this.sql);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS visits (id TEXT PRIMARY KEY, at INTEGER, seen INTEGER, who TEXT, country TEXT, region TEXT, city TEXT, org TEXT, net TEXT, device TEXT, browser TEXT, os TEXT, lang TEXT, tz TEXT, width INTEGER, ref TEXT, tag TEXT, utm TEXT, back INTEGER, real INTEGER, mailed INTEGER DEFAULT 0) WITHOUT ROWID`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS visits_at ON visits (at)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS views (visit TEXT, id TEXT, at INTEGER, path TEXT, secs INTEGER, depth INTEGER, lcp INTEGER, theme TEXT, sections TEXT, PRIMARY KEY (visit, id)) WITHOUT ROWID');
@@ -88,7 +91,12 @@ export class Visits {
     this.sql.exec('CREATE TABLE IF NOT EXISTS notes (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID');
   }
   async fetch(request: Request): Promise<Response> {
-    const url = new URL(request.url);
+    const url = new URL(request.url), posted = request.method === 'POST';
+    if (url.pathname === '/board') return Response.json({ top: this.board.top() });
+    if (url.pathname === '/round') return Response.json({ round: this.board.start() });
+    if (url.pathname === '/score') { const { body, ip, ua } = await request.json() as { body: Record<string, unknown>; ip: string; ua: string }; return Response.json(this.board.add(body, await this.who(ip, ua, Date.now()))); }
+    if (url.pathname === '/slept') return Response.json(posted ? this.board.slept((await request.json() as { body: Record<string, unknown> }).body) : this.board.sleepers());
+    if (url.pathname === '/unscore') { this.board.drop(Number(url.searchParams.get('id'))); return Response.json({ ok: true }); }
     if (url.pathname === '/add') return Response.json({ kept: await this.add(await request.json()) });
     if (url.pathname === '/list') return Response.json(this.list(Number(url.searchParams.get('since')) || 0));
     if (url.pathname === '/forget') { this.forget([url.searchParams.get('id') ?? '']); return Response.json({ ok: true }); }
@@ -148,7 +156,7 @@ export class Visits {
     const names = new Map(this.pages().map((p) => [p.code, p.company]));
     return visits.map((v) => { const made = names.get(v.tag) ?? '', a = (views.get(v.id) ?? []).sort((x, y) => x.at - y.at), b = events.get(v.id) ?? []; return { ...v, views: a.map(({ visit: _, ...x }) => x), events: b, ...reasons(v, a, b, made), made, org: v.org, name: clean(v.org) }; });
   }
-  list(since: number) { return { now: Date.now(), worth: WORTH, pages: this.pages(), visits: this.gather('at >= ?', since) }; }
+  list(since: number) { return { now: Date.now(), worth: WORTH, scores: this.board.top(50), sleepers: this.board.sleepers(), pages: this.pages(), visits: this.gather('at >= ?', since) }; }
   forget(ids: string[]) { for (const id of ids) for (const [table, col] of [['events', 'visit'], ['views', 'visit'], ['visits', 'id']]) this.sql.exec(`DELETE FROM ${table} WHERE ${col} = ?`, id); }
   /** For the daily email: finished visits that haven't been in one yet. Old visits are cleared out at the same time. */
   fresh() {

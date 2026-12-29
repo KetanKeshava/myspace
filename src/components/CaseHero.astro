@@ -1,10 +1,10 @@
 ---
-interface Props { slug: string; tone: string; name: string; lede: string; stats?: string[][] }
-const { slug, tone, name, lede, stats } = Astro.props;
+interface Props { slug: string; tone: string; name: string; lede: string; stats?: string[][]; back?: [string, string] }
+const { slug, tone, name, lede, stats, back = ['All work', 'work'] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 <section class="case-hero" data-tone={tone} style={`view-transition-name: cover-${slug}`} aria-labelledby="t">
-  <a class="back" href={`${base}/#work`}>All work</a>
+  <a class="back" href={`${base}/#${back[1]}`}>{back[0]}</a>
   <h1 id="t">{name}</h1>
   <div class="case-text">
     <p class="lede">{lede}</p>

@@ -1,0 +1,46 @@
+/* Beat my sleep model. The chart is night blue in both themes, so the four stage colors are checked once, against #1d2549. */
+.sleeping { --wake: #cd8d18; --rem: #b73c59; --light: #3ea9ce; --deep: #5662ca; }
+.sleeping .case-hero h1 { font-size: clamp(3.2rem, 9.5vw, 9.5rem); }
+.tips { display: grid; gap: 1.1rem; }
+.tips div { padding-left: 1.1rem; border-left: 0.5rem solid var(--c); }
+.tips dt { font-weight: 680; font-size: 1.25rem; }
+.wake { --c: var(--wake); } .rem { --c: var(--rem); } .light { --c: var(--light); } .deep { --c: var(--deep); }
+
+.sleeping .night { display: grid; gap: 1.4rem; padding-block: clamp(2.5rem, 6vw, 5rem); scroll-margin-top: 3.5rem; border-top: 2px solid var(--line); }
+.night h2, .night h3 { outline: none; }
+.night header { display: grid; gap: 0.6rem; } .night .nudge { font-weight: 640; color: var(--mark); }
+.chart { --side: clamp(4.4rem, 9vw, 8rem); position: relative; display: grid; gap: 0.9rem; }
+.read { min-height: 1.6em; padding-left: calc(var(--side) + 0.9rem); font-variant-numeric: tabular-nums; }
+.row { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); gap: 0.9rem; }
+.row[hidden] { display: none; }
+.tag { display: grid; align-content: center; font-size: clamp(0.9375rem, 1.3vw, 1.0625rem); line-height: 1.2; } .tag b { font-weight: 600; } .tag small { font-size: 0.875rem; }
+.plot { position: relative; min-width: 0; } .plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pulse .plot { height: clamp(5.5rem, 13vw, 9rem); } .moves .plot { height: clamp(3rem, 7vw, 5rem); border-bottom: 1px solid var(--line); }
+.pulse path { fill: none; stroke: var(--p-ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.moves path { fill: none; stroke: var(--p-ink); stroke-width: 0.7; opacity: 0.85; }
+.lanes .plot { height: 12rem; border-radius: 0.375rem; background: repeating-linear-gradient(rgb(236 230 211 / 0.09) 0 calc(25% - 2px), transparent calc(25% - 2px) 25%); }
+.four { grid-template-rows: repeat(4, 1fr); align-items: center; } .four b { padding-left: 0.6rem; border-left: 0.35rem solid var(--c); }
+.lanes rect { fill: var(--c); } .lanes .off { opacity: 0.3; }
+.joins { fill: none; stroke: var(--p-ink); stroke-width: 1.5; opacity: 0.55; vector-effect: non-scaling-stroke; }
+#paint { height: 100%; cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: inherit; }
+#paint:focus-visible { outline: 3px solid var(--p-pop); outline-offset: 4px; }
+.done #paint { cursor: default; touch-action: auto; } .done .lanes .plot { height: 7.5rem; } .done .four { font-size: 0.875rem; }
+.hours .plot { height: 1.5rem; font-size: 0.9375rem; font-variant-numeric: tabular-nums; } .hours span { position: absolute; translate: -50% 0; } .hours span::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: 0.5rem; border-left: 1px solid; opacity: 0.5; }
+.cross { position: absolute; inset-block: 2.2rem 1.5rem; width: 0; border-left: 1px solid var(--p-pop); pointer-events: none; } .cross[hidden] { display: none; }
+.night .fine { max-width: 46rem; } @media (hover: none) and (pointer: coarse) { #keys { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+.result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem clamp(2rem, 6vw, 6rem); align-items: start; padding-top: 1.6rem; border-top: 2px solid var(--line); }
+.result[hidden], #doing[hidden] { display: none; }
+.result h3 { grid-column: 1 / -1; font: 400 clamp(2.8rem, 6.5vw, 5.6rem)/1 var(--display); letter-spacing: -0.02em; } .won h3 { color: var(--p-pop); }
+.versus { display: flex; gap: clamp(2rem, 5vw, 4rem); } .versus dd { font: 400 clamp(3.4rem, 7vw, 6rem)/1 var(--display); }
+.result table { grid-column: 2; grid-row: 2 / span 3; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .result caption { padding-bottom: 0.6rem; text-align: left; font-weight: 640; }
+.result th, .result td { padding: 0.55rem 0.5rem 0.55rem 0; border-top: 1px solid var(--line); text-align: left; font-weight: 400; } .result thead th { border: 0; font-size: 0.9375rem; } .result tbody th { font-weight: 600; }
+.result .actions { margin: 0; }
+.made { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.6rem clamp(1.5rem, 3vw, 3rem); margin-top: clamp(2.5rem, 5vw, 4rem); } .made div { padding-top: 0.9rem; border-top: 2px solid var(--ink); } .made dt { font-weight: 640; } .made dd { margin-top: 0.3rem; color: var(--soft); }
+.sleeping .links { margin-top: 2rem; } .credit { max-width: 60rem; margin-top: 1.5rem; }
+
+@media (max-width: 820px) {
+  .chart { --side: 4.3rem; } .row { gap: 0.5rem; } .tag { font-size: 0.875rem; } .tag small { font-size: 0.8125rem; } .four b { padding-left: 0.4rem; border-left-width: 0.3rem; }
+  .read { padding-left: 0; min-height: 3em; } .lanes .plot { height: 13rem; }
+  .result { grid-template-columns: minmax(0, 1fr); } .result table { grid-column: 1; grid-row: auto; }
+}

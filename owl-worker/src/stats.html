@@ -79,9 +79,10 @@ dialog { width: min(46rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5r
   <p id="oops" role="alert" hidden></p>
   <section class="card" id="made-list" hidden><h2>Pages you’ve made</h2><p>Each one opens with the company’s name and your three best matches for the role.</p><ol class="people"></ol></section>
   <div id="data"></div>
+  <section class="card" id="board" hidden><h2>The games</h2><p id="slept"></p><p>Names are typed in by players. Remove any you don’t want on your site.</p><ol class="people"></ol></section>
   <section class="card"><h2>Make a personal link</h2><p>Use a different link for each application or message. When it’s opened, you’ll see which one it was.</p>
     <div class="maker"><label for="for">Who is it for?<input type="text" id="for" placeholder="Acme recruiter" autocomplete="off" maxlength="40" /></label>
-      <label for="to">Which page?<select id="to"><option value="">Home</option><option value="?time=1">Home, one-minute version</option><option value="ticketdude/">Ticketdude</option><option value="sleep-staging/">Sleep staging</option><option value="fine-tuning/">Fine-tuning</option><option value="advising-bot/">Advising bot</option><option value="animago/">AnimaGo</option><option value="match/">The game</option></select></label>
+      <label for="to">Which page?<select id="to"><option value="">Home</option><option value="?time=1">Home, one-minute version</option><option value="ticketdude/">Ticketdude</option><option value="sleep-staging/">Sleep staging</option><option value="fine-tuning/">Fine-tuning</option><option value="advising-bot/">Advising bot</option><option value="animago/">AnimaGo</option><option value="open-source/">Open source stories</option><option value="sleep-game/">Beat my sleep model</option><option value="book/">Book a call</option><option value="match/">The game</option></select></label>
       <output for="for to"><span id="made" class="soft">The name shows in the link, so keep it polite.</span><button class="btn solid" id="copy" type="button" hidden>Copy link</button></output></div></section>
   <p class="foot"><button class="btn" id="csv" type="button">Download as a spreadsheet (CSV)</button><a class="btn" href="https://ketankeshav.in/privacy/?count=no" target="_blank" rel="noopener">Don’t count my own visits</a></p>
 </main>
@@ -124,7 +125,7 @@ const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n ==
 const middle = (l) => { if (!l.length) return 0; const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const tally = (list) => { const m = new Map(); for (const k of list) m.set(k, (m.get(k) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
 const secs = (v) => v.views.reduce((n, x) => n + x.secs, 0), did = (v, ...kinds) => v.events.some((e) => kinds.includes(e[2]));
-const PAGES = { '/': 'Home', '/ticketdude/': 'Ticketdude', '/sleep-staging/': 'Sleep staging', '/fine-tuning/': 'Fine-tuning', '/advising-bot/': 'Advising bot', '/animago/': 'AnimaGo', '/match/': 'The game', '/for/': 'The page you made', '/privacy/': 'Privacy' }, page = (p) => PAGES[p] ?? p;
+const PAGES = { '/': 'Home', '/ticketdude/': 'Ticketdude', '/sleep-staging/': 'Sleep staging', '/fine-tuning/': 'Fine-tuning', '/advising-bot/': 'Advising bot', '/animago/': 'AnimaGo', '/match/': 'The game', '/open-source/': 'Open source stories', '/sleep-game/': 'Beat my sleep model', '/book/': 'Book a call', '/for/': 'The page you made', '/privacy/': 'Privacy' }, page = (p) => PAGES[p] ?? p;
 const PARTS = { top: 'Introduction', summary: 'Ketan in one minute', work: 'Projects', pitch: 'Play my game', experience: 'Work experience', 'open-source': 'Open source', writing: 'Writing', recommendations: 'Recommendations', certifications: 'Certifications', education: 'Education', tools: 'Skills and tools', map: 'Map', contact: 'Get in touch', hello: 'Greeting and note', reasons: 'Three reasons', 'asked-for': 'Tools', word: 'Recommendation', onward: 'More links' }, part = (p) => PARTS[p] ?? p;
 const DID = { resume: 'Opened the resume', 'owl-resume': 'Asked the owl to email the resume', email: 'Email', phone: 'Clicked the phone number', whatsapp: 'Clicked WhatsApp', link: 'Went to', copied: 'Copied code', map: 'Opened the map', letter: 'Read a recommendation letter', theme: 'Switched to', time: 'Chose the reading time', owl: 'Opened the owl chat', asked: 'Asked the owl', job: 'Checked a job', snitch: 'Golden snitch:', game: 'The game:', demo: 'Fine-tuning demo:' };
 const QUIET = new Set(['theme', 'map', 'time']);
@@ -161,7 +162,7 @@ const roll = (list, first = 8) => h('div', {}, h('ol', { class: 'people' }, list
 /* The page */
 let got = { pages: [], visits: [], now: Date.now(), worth: 3 }, days = 30, shown = [];
 function draw() {
-  pagesMade();
+  pagesMade(); board();
   const start = got.now - days * 864e5, all = got.visits.filter((v) => $('#quiet').checked || v.real), now = (shown = all.filter((v) => v.at >= start)), before = all.filter((v) => v.at < start), still = got.visits.filter((v) => !v.real && v.at >= start).length;
   $('#quiet-n').textContent = still ? `(${still}, often link scanners)` : '';
   const box = $('#data');
@@ -183,7 +184,7 @@ function draw() {
   const speed = views.map((x) => x.lcp).filter(Boolean);
 
   box.replaceChildren(...[
-    h('dl', { class: 'card tiles' }, tile('Visitors', heads), tile('Visits', (l) => l.length), tile('Typical reading time', (l) => Math.round(middle(l.map(secs))), (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`), 'longer'), tile('Took your resume', (l) => share(l, (v) => did(v, 'resume', 'owl-resume'))), tile('Used contact details', (l) => share(l, (v) => did(v, 'email', 'phone', 'whatsapp'))), tile('Came back', (l) => share(l, (v) => v.back > 0))),
+    h('dl', { class: 'card tiles' }, tile('Visitors', heads), tile('Visits', (l) => l.length), tile('Typical reading time', (l) => Math.round(middle(l.map(secs))), (s) => (s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`), 'longer'), tile('Took your resume', (l) => share(l, (v) => did(v, 'resume', 'owl-resume'))), tile('Used contact details', (l) => share(l, (v) => did(v, 'email', 'phone', 'whatsapp', 'call'))), tile('Came back', (l) => share(l, (v) => v.back > 0))),
     card('Worth a follow-up', 'The strongest signs of interest first. A network name is a clue and not proof, so write about the role and don’t mention the visit.', hot.length ? roll(hot) : h('p', { class: 'none' }, 'No strong signs yet. Personal links are the quickest way to get some.')),
     card(span > 1 ? 'Visits each week' : 'Visits each day', '', columns(buckets, ['visit'], [buckets[0][0], buckets[buckets.length >> 1][0], buckets.at(-1)[0]])),
     tags.length > 0 && card('Your personal links', '', h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Link'), h('th', { scope: 'col', class: 'n' }, 'Visits'), h('th', { scope: 'col' }, 'Last opened'), h('th', { scope: 'col', class: 'n' }, 'Total time'), h('th', { scope: 'col' }, 'Resume'))), h('tbody', {}, tags.map(([t, l]) => h('tr', {}, h('th', { scope: 'row' }, l[0].made ? `${l[0].made} (its own page)` : t), h('td', { class: 'n' }, String(l.length)), h('td', {}, when(l[0].at)), h('td', { class: 'n' }, time(l.reduce((n, v) => n + secs(v), 0))), h('td', {}, l.some((v) => did(v, 'resume', 'owl-resume')) ? 'Taken' : 'No'))))))),
@@ -195,7 +196,7 @@ function draw() {
       card('What holds attention', 'Average time on each part of the home page.', bars(parts, time)),
       card('Links they followed', '', bars(tally(events.filter((e) => e[2] === 'link').map((e) => e[3])))),
       card('Asked the owl', '', said.length ? h('ol', { class: 'asked' }, said.slice(0, 12)) : h('p', { class: 'none' }, 'No questions yet.'), said.length > 12 && h('details', {}, h('summary', {}, `Show ${said.length - 12} more`), h('ol', { class: 'asked' }, said.slice(12)))),
-      card('What they tried', 'Visits that used each feature.', bars(tally(now.flatMap((v) => [...new Set(v.events.map((e) => e[2]))])).filter(([k]) => k !== 'link').map(([k, n]) => [({ resume: 'Resume', 'owl-resume': 'Resume by email', email: 'Email address', phone: 'Phone number', whatsapp: 'WhatsApp', copied: 'Copied code', map: 'Map', letter: 'Recommendation letters', theme: 'Light and dark switch', time: 'Reading time choice', owl: 'Owl chat', asked: 'Owl questions', job: 'Owl job check', snitch: 'Golden snitch', game: 'The game', demo: 'Fine-tuning demo' })[k] ?? k, n]))),
+      card('What they tried', 'Visits that used each feature.', bars(tally(now.flatMap((v) => [...new Set(v.events.map((e) => e[2]))])).filter(([k]) => k !== 'link').map(([k, n]) => [({ resume: 'Resume', 'owl-resume': 'Resume by email', email: 'Email address', phone: 'Phone number', whatsapp: 'WhatsApp', copied: 'Copied code', map: 'Map', letter: 'Recommendation letters', theme: 'Light and dark switch', time: 'Reading time choice', owl: 'Owl chat', asked: 'Owl questions', job: 'Owl job check', snitch: 'Golden snitch', game: 'The game', demo: 'Fine-tuning demo', call: 'Asked for a call', board: 'Leaderboard', sleep: 'Sleep chart game', bug: 'Open source demos' })[k] ?? k, n]))),
       card('Devices', '', bars(tally(now.map((v) => `${v.device}, ${v.browser}`))), speed.length > 0 && h('p', { class: 'none' }, `Pages typically show up in ${(middle(speed) / 1000).toFixed(1)} seconds.`)),
       card('Time of day', 'In your time zone.', columns(hours, ['visit'], ['12 AM', '6 AM', '12 PM', '6 PM', '11 PM']))),
     card('Every visit', '', roll(now, 10)),
@@ -229,6 +230,13 @@ function pagesMade() {
       h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', on: { click: (e) => copied(e.target, at(p.code), 'Copy link') } }, 'Copy link'), h('a', { class: 'btn', href: `${at(p.code)}&count=no`, target: '_blank', rel: 'noopener' }, 'See it'), h('button', { class: 'btn', type: 'button', on: { click: () => edit(p) } }, 'Edit'),
         h('button', { class: 'btn', type: 'button', on: { click: async () => { if (!confirm(`Delete the page for ${p.company}? Its link will stop working.`)) return; await fetch(`/stats/page/drop?code=${encodeURIComponent(p.code)}`, { method: 'POST' }); load(); } } }, 'Delete')));
   }));
+}
+function board() {
+  const z = got.sleepers ?? { n: 0, won: 0 }, some = Boolean(got.scores?.length);
+  $('#board').hidden = !some && !z.n; $('#board p:nth-of-type(2)').hidden = !some;
+  $('#slept').textContent = z.n ? `Sleep model: beaten ${z.won} of ${z.n} times.` : '';
+  $('#board ol').replaceChildren(...(got.scores ?? []).map((s, i) => h('li', {}, h('div', {}, h('h3', {}, `${i + 1}. ${s.name}`), h('p', { class: 'soft' }, `${s.score} points, caught it in ${s.time} seconds, ${when(s.at)}`)),
+    h('div', { class: 'acts' }, h('button', { class: 'btn', type: 'button', on: { click: async () => { if (!confirm(`Remove ${s.name} from the leaderboard?`)) return; await fetch(`/stats/score/drop?id=${s.id}`, { method: 'POST' }); load(); } } }, 'Remove')))));
 }
 const maker = $('#maker'); let kit = null, editing = '', noted = false;
 const opening = () => `I’m interested in ${$('#m-role').value.trim() ? `the ${$('#m-role').value.trim()} role` : 'working with you'}, and I made this page so you don’t have to dig. It has the three things I’d bring with me.`;

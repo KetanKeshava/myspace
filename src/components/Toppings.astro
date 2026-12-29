@@ -1,0 +1,27 @@
+---
+// The Neo.mjs bug: a form is told which boxes to tick, and the old ones used to stay ticked.
+const boxes = ['Basil', 'Olives', 'Chilli'];
+---
+<div class="toppings" id="toppings">
+  <p>Tell the form what you want. Both start with olives.</p>
+  <div class="actions">{[['Basil'], ['Chilli'], []].map((v) => <button class="btn" type="button" data-set={v.join()}>{v.length ? `Only ${v[0].toLowerCase()}` : 'No toppings'}</button>)}</div>
+  <div class="orders">{['Before', 'After'].map((when) => (
+    <fieldset data-when={when.toLowerCase()}><legend>{when}</legend>{boxes.map((b) => <label><input type="checkbox" disabled checked={b === 'Olives'} value={b} /> {b}</label>)}<p role="status"></p></fieldset>
+  ))}</div>
+</div>
+<script>
+  import { note } from '../scripts/note';
+  const box = document.querySelector<HTMLElement>('#toppings')!; let told = false;
+  box.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-set]'); if (!b) return;
+    const want = b.dataset.set!.split(',').filter(Boolean);
+    if (!told) { told = true; note('bug', 'ran the form demo'); }
+    for (const f of box.querySelectorAll<HTMLElement>('fieldset')) {
+      const old = f.dataset.when === 'before', all = [...f.querySelectorAll<HTMLInputElement>('input')];
+      // Before the fix a box could only ever be switched on.
+      for (const i of all) i.checked = want.includes(i.value) || (old && i.checked);
+      const got = all.filter((i) => i.checked).map((i) => i.value), right = got.length === want.length;
+      const p = f.querySelector('p')!; p.textContent = right ? 'What you asked for' : 'Not what you asked for'; p.classList.toggle('bad', !right);
+    }
+  });
+</script>

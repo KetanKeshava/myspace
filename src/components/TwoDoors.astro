@@ -1,0 +1,45 @@
+---
+// The curl bug, acted out. One command asks for two things from two servers. The first can't be saved, so it's skipped, and the second goes astray.
+---
+<div class="doors" id="doors" data-state="ready">
+  <div class="doors-top">
+    <h3>Try it: send the second letter</h3>
+    <fieldset class="choices"><legend class="sr">Which version of curl</legend>
+      <label><input type="radio" name="curl" value="before" checked /><span>Before my fix</span></label>
+      <label><input type="radio" name="curl" value="after" /><span>After</span></label>
+    </fieldset>
+  </div>
+  <pre aria-label="The command"><code>curl --etag-save /no/such/folder/etag https://first.example <b>--next</b> \
+     -u user:secret -d private=1 https://second.example</code></pre>
+  <div class="street" aria-hidden="true">
+    <div class="sender"><svg viewBox="0 0 90 60"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M3 3h84v54H3z" /><path fill="none" stroke="var(--mark)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="m14 20 11 9-11 9M34 40h20" /></svg><span>You</span></div>
+    {[['near', 'first.example'], ['far', 'second.example']].map(([k, name]) => (
+      <div class={`house ${k}`}>
+        <svg viewBox="0 0 120 130"><path class="wall" d="M12 52h96v74H12z" /><path class="roof" d="M4 54 60 8l56 46z" /><path class="way" d="M44 126V86a16 16 0 0 1 32 0v40z" /><circle class="knob" cx="69" cy="104" r="2.6" /><path class="pane" d="M22 66h16v18H22zM82 66h16v18H82z" /></svg>
+        <span>{name}</span>
+      </div>
+    ))}
+    <div class="post"><svg viewBox="0 0 84 56"><path fill="#fbf1d6" stroke="#b98a3c" stroke-width="2" d="M2 2h80v52H2z" /><path fill="none" stroke="#b98a3c" stroke-width="2" d="m2 2 40 28L82 2" /><circle cx="42" cy="32" r="10" fill="#a3161d" /></svg><i>user:secret</i></div>
+  </div>
+  <p class="actions"><button class="btn solid" type="button" data-send>Send it</button></p>
+  <dl class="told" role="status">
+    <div><dt>first.example got</dt><dd data-one>–</dd></div><div><dt>second.example got</dt><dd data-two>–</dd></div><div><dt>curl finished with</dt><dd data-told>–</dd></div>
+  </dl>
+</div>
+<script>
+  import { note } from '../scripts/note';
+  const box = document.querySelector<HTMLElement>('#doors')!, say = (k: string, t: string, bad = false) => { const d = box.querySelector<HTMLElement>(`[data-${k}]`)!; d.textContent = t; d.classList.toggle('bad', bad); };
+  const version = () => box.querySelector<HTMLInputElement>('[name=curl]:checked')!.value, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let turn = 0, told = false;
+  function rest() { turn++; box.dataset.state = 'ready'; for (const k of ['one', 'two', 'told']) say(k, '–'); }
+  async function send() {
+    rest(); const mine = turn, before = version() === 'before';
+    void box.offsetWidth; box.dataset.state = before ? 'wrong' : 'right';
+    if (!told) { told = true; note('bug', 'ran the curl demo'); }
+    if (!calm.matches) await new Promise((r) => setTimeout(r, 1500));
+    if (mine !== turn) return;
+    say('one', before ? 'Your password and data' : 'Nothing. It was skipped.', before); say('two', before ? 'Nothing at all' : 'Your password and data', before); say('told', before ? '“Success”, though it wasn’t' : '“Success”', before);
+  }
+  box.querySelector('[data-send]')!.addEventListener('click', send);
+  box.addEventListener('change', rest);
+</script>
