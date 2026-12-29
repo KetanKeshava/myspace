@@ -10,7 +10,7 @@
       "language": "Erlang"
     },
     "curl/curl": {
-      "stars": 43916,
+      "stars": 43915,
       "language": "C"
     },
     "uutils/coreutils": {
@@ -30,11 +30,11 @@
       "language": "Java"
     },
     "zellij-org/zellij": {
-      "stars": 36907,
+      "stars": 36910,
       "language": "Rust"
     },
     "LearningCircuit/local-deep-research": {
-      "stars": 9914,
+      "stars": 9915,
       "language": "Python"
     },
     "OWASP/DockSec": {
@@ -42,7 +42,7 @@
       "language": "Python"
     },
     "neomjs/neo": {
-      "stars": 3366,
+      "stars": 3367,
       "language": "JavaScript"
     },
     "Django-CRM/Django-CRM": {
@@ -66,7 +66,7 @@
       "language": "Python"
     },
     "googleapis/release-please": {
-      "stars": 7922,
+      "stars": 7923,
       "language": "TypeScript"
     }
   },
@@ -125,7 +125,7 @@
       "title": "tool_operate: reset the URL state when moving to the next config",
       "url": "https://github.com/curl/curl/pull/24697",
       "date": "2026-12-26",
-      "state": "closed"
+      "state": "merged"
     },
     {
       "repo": "istio/istio",

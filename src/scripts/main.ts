@@ -85,7 +85,9 @@ if (oss) new IntersectionObserver(async (entries, io) => {
     if (!res.ok) return;
     const { items } = await res.json() as { items: { html_url: string; state: string; repository_url: string; pull_request: { merged_at: string | null } }[] };
     if (!items?.length) return;
-    const state = (i: (typeof items)[number]) => (i.pull_request.merged_at ? 'merged' : i.state === 'open' ? 'open' : 'closed');
+    const tagOf = (i: (typeof items)[number]) => oss.querySelector<HTMLElement>(`a[href="${CSS.escape(i.html_url)}"] .state`);
+    // The build knows about changes that were committed by hand. GitHub's own answer for those is only "closed".
+    const state = (i: (typeof items)[number]) => (i.pull_request.merged_at || (i.state !== 'open' && tagOf(i)?.dataset.state === 'merged') ? 'merged' : i.state === 'open' ? 'open' : 'closed');
     const set = (k: string, v: number) => { const el = oss.querySelector(`[data-count="${k}"]`); if (el) el.textContent = String(v); };
     set('prs', items.length);
     set('projects', new Set(items.map((i) => i.repository_url)).size);
@@ -93,7 +95,7 @@ if (oss) new IntersectionObserver(async (entries, io) => {
     set('open', items.filter((i) => state(i) === 'open').length);
     for (const i of items) {
       if (state(i) === 'merged') oss.querySelector(`[data-repo="${CSS.escape(i.repository_url.split('/repos/')[1])}"]`)?.setAttribute('data-merged', '');
-      const tag = oss.querySelector<HTMLElement>(`a[href="${CSS.escape(i.html_url)}"] .state`);
+      const tag = tagOf(i);
       if (tag) { tag.dataset.state = state(i); tag.textContent = tag.dataset.state === 'open' ? 'In review' : tag.dataset.state === 'merged' ? 'Merged' : 'Closed'; }
     }
   } catch { /* the snapshot stays */ }

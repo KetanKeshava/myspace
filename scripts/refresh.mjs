@@ -34,6 +34,14 @@ async function contributions() {
     state: i.pull_request.merged_at ? 'merged' : i.state === 'open' ? 'open' : 'closed',
   }));
   if (!prs.length) throw new Error('no pull requests returned');
+  // Some projects, curl among them, commit an accepted change by hand, so GitHub calls the pull request closed.
+  // It counts as merged when the project's main branch has a commit by me that names it.
+  for (const p of prs.filter((p) => p.state === 'closed')) {
+    const landed = await get(`https://api.github.com/search/commits?q=repo:${p.repo}+author:KetanKeshava+${p.number}`, headers).then((r) => r.json())
+      .then((r) => r.items.some((c) => new RegExp(`(#|/pull/)${p.number}\\b`).test(c.commit.message)))
+      .catch(() => previous.prs?.some((o) => o.url === p.url && o.state === 'merged'));
+    if (landed) p.state = 'merged';
+  }
   const names = [...new Set(prs.map((p) => p.repo))];
   const repos = { ...previous.repos };
   for (let i = 0; i < names.length; i += 6) {
