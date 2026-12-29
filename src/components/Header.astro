@@ -3,7 +3,7 @@ import Social from './Social.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const onHome = Astro.url.pathname.replace(/\/$/, '') === base;
 const home = onHome ? '' : `${base}/`;
-const items = [['work', 'Work'], ['experience', 'Experience'], ['open-source', 'Open source'], ['writing', 'Writing'], ['contact', 'Contact']];
+const items = [['work', 'Projects'], ['experience', 'Experience'], ['open-source', 'Open source'], ['writing', 'Writing'], ['certifications', 'Certifications'], ['tools', 'Skills'], ['contact', 'Contact']];
 const href = (id: string) => (id === 'contact' ? '#contact' : `${home}#${id}`);
 ---
 <header class="top">

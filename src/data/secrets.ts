@@ -10,6 +10,8 @@ export const secrets: Record<string, string> = {
   writing: 'The costliest failure I’ve written about came to £10 billion.',
   recommendations: 'One of these letters mentions $40,000. See if you can find it.',
   certifications: 'Five Databricks exams passed, Machine Learning Professional among them.',
+  education: 'I’ve won more than 25 hackathons, and I’m still not tired of them.',
+  tools: 'Every bottle in this list is drawn with code. Please don’t drink them.',
   contact: 'Email is the quickest way to reach me, and you’re right next to it.',
   ticketdude: 'More than 75,000 people have walked through a door with one of these tickets.',
   'sleep-staging': 'I’ve charted the sleep in 34,335 recordings. The computer needed about 31 hours.',
