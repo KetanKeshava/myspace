@@ -49,7 +49,8 @@ function count() {
   const body = () => JSON.stringify({ v: view, s: visit!.s, p: path, r: visit!.r, t: visit!.t, u: visit!.u, b: visit!.b, ln: navigator.language, tz, w: innerWidth, th: document.documentElement.dataset.theme, sec: secs, dp: depth, lcp: Math.round(lcp), act, se: sections, ev: events });
   const view = id();
 
-  /* The browser holds the latest note and sends it when the reader leaves, or after two minutes away. */
+  /* The browser holds the latest note and sends it when the reader leaves. Closing a private window throws held notes
+     away, so one also goes out a few seconds in, every so often after that, and when the reader looks at another tab. */
   type Later = (url: string, init: RequestInit & { activateAfter?: number }) => { readonly activated: boolean };
   const later: Later = (globalThis as { fetchLater?: Later }).fetchLater ?? ((url, init) => {
     let timer = 0, gone = false;
@@ -59,15 +60,19 @@ function count() {
     init.signal?.addEventListener('abort', drop);
     return { get activated() { return gone; } };
   });
-  let held: AbortController | null = null, off = false;
+  let held: AbortController | null = null, note: { readonly activated: boolean } | null = null, due = 0, off = false;
   addEventListener('site-uncounted', () => { off = true; held?.abort(); });
-  function queue() {
+  function queue(now = false) {
     const text = body();
-    if (off || text === sent) return;
-    held?.abort(); held = new AbortController(); sent = text; keep();
+    if (off || (text === sent && (!now || note?.activated))) return;
+    // One that's already on its way is left alone. One that's waiting is replaced, but keeps its turn.
+    if (note?.activated || !due) due = performance.now() + (secs < 10 ? 4000 : 15000); else held?.abort();
+    if (now) due = 0;
+    held = new AbortController(); sent = text; keep();
     // Plain text, so the browser needn't ask permission first while the page is closing.
-    try { later(`${owl.api}/visit`, { method: 'POST', body: text, credentials: 'omit', signal: held.signal, activateAfter: 120000 }); } catch { /* over the browser's limit: the next one will do */ }
+    try { note = later(`${owl.api}/visit`, { method: 'POST', body: text, credentials: 'omit', signal: held.signal, activateAfter: Math.max(0, due - performance.now()) }); } catch { note = null; /* over the browser's limit: the next one will do */ }
   }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) queue(true); });
 
   /* Time only counts while the page is in front and someone has touched it in the last minute. */
   setInterval(() => {

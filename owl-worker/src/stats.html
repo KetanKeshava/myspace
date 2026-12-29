@@ -169,7 +169,7 @@ function draw() {
   const start = got.now - days * 864e5, all = got.visits.filter((v) => $('#quiet').checked || v.real), now = (shown = all.filter((v) => v.at >= start)), before = all.filter((v) => v.at < start), still = got.visits.filter((v) => !v.real && v.at >= start).length;
   $('#quiet-n').textContent = still ? `(${still}, often link scanners)` : '';
   const box = $('#data');
-  if (!now.length) { box.replaceChildren(card('Nobody yet', 'Visits show up here a few minutes after someone leaves the site. Make a page for a company or a personal link, send it to someone, and watch for it.')); return; }
+  if (!now.length) { box.replaceChildren(card('Nobody yet', 'Visits show up here within half a minute. Refresh the page to see new ones. Make a page for a company or a personal link, send it to someone, and watch for it.')); return; }
   const events = now.flatMap((v) => v.events), views = now.flatMap((v) => v.views), heads = (l) => new Set(l.map((v) => v.who)).size, share = (l, f) => l.filter(f).length;
   const tile = (name, f, say = (n) => n.toLocaleString('en-US'), plain) => { const a = f(now), b = f(before); return h('div', {}, h('dt', {}, name), h('dd', {}, say(a)), h('small', {}, !before.length ? 'No earlier dates to compare' : a === b ? 'Same as before' : `${say(Math.abs(a - b))} ${plain ?? 'more'}`.replace(/more$/, a > b ? 'more than before' : 'fewer than before').replace(/longer$/, a > b ? 'longer than before' : 'shorter than before'))); };
   const hot = now.filter((v) => v.points >= got.worth).sort((a, b) => b.points - a.points || b.at - a.at);
