@@ -9,6 +9,10 @@ const href = (id: string) => (id === 'contact' ? '#contact' : `${home}#${id}`);
 <header class="top">
   <a class="home" href={`${home}#top`}>Ketan<i> Keshava</i></a>
   <nav class="menu" aria-label="Main">{items.map(([id, name]) => <a href={href(id)} aria-current={!onHome && id === 'work' ? 'true' : undefined}>{name}</a>)}</nav>
+  <button class="map-link" type="button" data-map aria-haspopup="dialog" aria-label="Open the map of this site" title="Map of this site">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5zM9 4v13.5M15 6.5V20" /></svg>
+    <span aria-hidden="true">Map</span>
+  </button>
   <Social />
   <button id="theme" class="icon" type="button" aria-label="Lumos, switch to light mode" title="Lumos (light mode)">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" /></svg>

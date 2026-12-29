@@ -3,7 +3,7 @@ import '../styles/owl.css';
 import OwlBird from './OwlBird.astro';
 ---
 <button class="ask-owl" id="ask-owl" type="button" aria-haspopup="dialog" aria-controls="owl-chat" aria-expanded="false" hidden>
-  <OwlBird /><span>Ask the Owl</span>
+  <span class="bubble">Ask me about Ketan</span><span class="disc"><OwlBird /></span>
 </button>
 <dialog class="owl-chat" id="owl-chat" aria-labelledby="owl-title">
   <header>

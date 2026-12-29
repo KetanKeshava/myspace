@@ -142,7 +142,12 @@ box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey &&
 
 for (const line of state.lines) show(line);
 button.hidden = false;
-const arrive = () => button.classList.toggle('away', scrollY < 80);
+let hush = 0;
+const arrive = () => {
+  const away = scrollY < 80 && innerWidth <= 640;
+  button.classList.toggle('away', away);
+  if (!away && !hush) hush = window.setTimeout(() => button.classList.add('quiet'), 7000);
+};
 arrive(); addEventListener('scroll', arrive, { passive: true });
 // Following a link to another page and coming back shouldn't lose the conversation.
 if (state.open && !phone.matches) open(false);

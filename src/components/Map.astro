@@ -1,5 +1,5 @@
 ---
-// A map of the site. It opens from the footer, or by typing the first words of the oath anywhere.
+// A map of the site. It opens from the header, the footer and the home page. Typing the first words of the oath works too.
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const onHome = Astro.url.pathname.replace(/\/$/, '') === base;
 const home = onHome ? '' : `${base}/`;
@@ -22,7 +22,7 @@ const rooms = [
     {rooms.map(([k, href, room, what]) => <a href={href} style={`grid-area:${k}`}><strong>{room}</strong><span>{what}</span></a>)}
     <svg aria-hidden="true"></svg>
   </div>
-  <form method="dialog"><button class="btn" type="submit">Mischief managed</button><p>A fan’s tribute, not affiliated with J.K. Rowling or Warner Bros.</p></form>
+  <form method="dialog"><button class="btn" type="submit">Fold it up</button><p>A fan’s tribute, not affiliated with J.K. Rowling or Warner Bros.</p></form>
 </dialog>
 <script>
   const map = document.querySelector<HTMLDialogElement>('#map')!;
