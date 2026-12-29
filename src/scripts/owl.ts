@@ -51,7 +51,7 @@ const hello: Reply = { kind: 'answer', text: ['Hoo there. I’m Ketan’s owl.',
 
 /* The résumé: by email when there's a helper to send it, and as a download either way. */
 function resume() {
-  if (!owl.api) { say({ kind: 'resume', text: ['Here it is. No feathers attached.'], links: [['Download the résumé', PDF], ['Email Ketan', `mailto:${links.email}?subject=${encodeURIComponent('I saw your résumé')}`]] }); return; }
+  if (!owl.turnstile) { say({ kind: 'resume', text: ['Here it is. No feathers attached.'], links: [['Download the résumé', PDF], ['Email Ketan', `mailto:${links.email}?subject=${encodeURIComponent('I saw your résumé')}`]] }); return; }
   const el = say({ kind: 'resume', text: ['I’ll fly it over. Where to?'], links: [['Or download it now', PDF]] });
   const f = ($<HTMLTemplateElement>('#owl-form').content.cloneNode(true) as DocumentFragment).querySelector('form')!, oops = $<HTMLElement>('.oops', f), send = $<HTMLButtonElement>('button', f);
   let widget: string | undefined;
@@ -104,7 +104,7 @@ async function ask(q: string) {
   dots.remove(); busy = false;
   state.memory = { topic: reply.topic ?? state.memory.topic, job: reply.kind === 'job' };
   if (reply.kind === 'resume') { state.offered = true; resume(); return; }
-  if (reply.kind === 'answer' && reply.topic && ++state.answers >= 3 && !state.offered) { state.offered = true; reply = { ...reply, text: [...reply.text, owl.api ? 'By the way, I can email you his résumé if that’s useful.' : 'By the way, I have his résumé if that’s useful.'], chips: [RESUME, ...(reply.chips ?? []).filter((c) => c !== RESUME)] }; }
+  if (reply.kind === 'answer' && reply.topic && ++state.answers >= 3 && !state.offered) { state.offered = true; reply = { ...reply, text: [...reply.text, owl.turnstile ? 'By the way, I can email you his résumé if that’s useful.' : 'By the way, I have his résumé if that’s useful.'], chips: [RESUME, ...(reply.chips ?? []).filter((c) => c !== RESUME)] }; }
   say(reply);
 }
 
