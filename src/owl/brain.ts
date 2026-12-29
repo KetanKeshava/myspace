@@ -14,6 +14,8 @@ export interface Reply {
   chips?: string[];
   /** What it was about, so "what was it built with?" makes sense next. */
   topic?: string;
+  /** The question had more in it than this covers, so a second opinion might do better. */
+  loose?: boolean;
 }
 
 export const START = ['What has Ketan built?', 'Is Ketan a fit for my role?', 'What’s the experience?'];
@@ -213,6 +215,8 @@ export const unsure = (): Reply => ({ kind: 'unsure', text: ['That’s about Ket
 const HIM = /\b(ketan\w*|keshava?|he|him|his|he's|the candidate|this (guy|person|candidate|engineer|developer))\b/;
 const plain = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
 
+/** Words that don't change what a question is about. */
+const FILLER = new Set('about after also anything been before best can could describe does doing done else ever experience explain from getting give good have here how into just know known like long made make many more most much name need other please really right share should show some something tell than that their them there these they thing things this used using very want were what when where which while with worked working works would your kind sort type stuff info information details candidate person engineer developer role roles work skill skills happened built build model models live tuned llms apps tests write relocate relocating agents'.split(' '));
 /** Catch-all topics give way to anything more specific in the same question. */
 const BROAD = new Set(['who', 'projects', 'experience', 'skills']);
 export interface Memory { topic?: string; job?: boolean }
@@ -241,7 +245,11 @@ export function think(raw: string, memory: Memory = {}): Reply | null {
   const scored = topics.map((t) => { const s = q.match(new RegExp(t.strong ?? /$^/, 'g')) ?? [], w = t.weak ? q.match(new RegExp(t.weak, 'g')) ?? [] : []; return { t, n: s.length * 10 + s.join('').length * 0.4 + (w.length && !s.length ? 3 : 0) + (s.length ? (BROAD.has(t.id) ? -9 : t.stack ? 4 : 0) : 0) }; }).sort((a, b) => b.n - a.n)[0];
   const tool = aboutTools(raw);
   if (tool && !(scored.n >= 10 && ['certs', 'projects', 'oss', 'ey', 'apnimed', 'gupshup', 'kreditbee', 'ticketdude', 'advising', 'animago', 'tuning', 'gcp', 'report-llm', 'sleep', 'private'].includes(scored.t.id))) return tool;
-  if (scored.n >= 2 || (scored.n >= 3 && about)) { const { t } = scored; return { kind: 'answer', text: t.text(), links: t.links, chips: t.chips, topic: t.id }; }
+  if (scored.n >= 2 || (scored.n >= 3 && about)) { const { t } = scored;
+    const rest = q.replace(new RegExp(t.strong ?? /$^/, 'g'), ' ').replace(new RegExp(t.weak ?? /$^/, 'g'), ' ').replace(/\b(ketan|keshava?)('s)?\b/g, ' ');
+    const extra = (rest.match(/[a-z]{4,}/g) ?? []).filter((w) => !FILLER.has(w));
+    return { kind: 'answer', text: t.text(), links: t.links, chips: t.chips, topic: t.id, loose: extra.length > 0 && !['private', 'nosy', 'weak'].includes(t.id) };
+  }
   return null;
 }
 /** With nobody to ask, a question that names Ketan gets an honest "I don't know", and anything else gets a no. */

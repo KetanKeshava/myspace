@@ -92,11 +92,13 @@ async function ask(q: string) {
   const dots = make('p', 'them wait'); dots.setAttribute('aria-hidden', 'true'); dots.append(make('i'), make('i'), make('i')); log.append(dots); follow();
   const started = performance.now();
   let reply: (Reply & { ai?: boolean }) | null = think(q, state.memory);
-  if (!reply && owl.api && q.length <= 400) {
+  if ((!reply || reply.loose) && owl.api && q.length <= 400) {
+    const own = reply;
     try {
       const res = await api('/ask', { question: q });
       const { kind, text } = (await res.json()) as { kind?: string; text?: string };
-      if (res.ok) reply = kind === 'answer' && text ? { kind: 'answer', text: text.split(/\n+/), ai: true, links: [['Email Ketan', `mailto:${links.email}`]] } : kind === 'off' && !mentionsHim(q) ? sass() : unsure();
+      if (res.ok && (!own || kind === 'answer')) reply = kind === 'answer' && text ? { kind: 'answer', text: text.split(/\n+/), ai: true, topic: own?.topic, links: own?.links ?? [['Email Ketan', `mailto:${links.email}`]], chips: own?.chips } : kind === 'off' && !mentionsHim(q) ? sass() : unsure();
+      else if (res.ok && own && kind === 'unknown') reply = { ...own, text: ['That exact detail isn’t on his site, but here’s what is.', ...own.text] };
     } catch { /* the owl copes alone */ }
   }
   reply ??= alone(q);
