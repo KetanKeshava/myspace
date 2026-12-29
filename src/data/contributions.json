@@ -2,15 +2,15 @@
   "updated": "2026-12-29",
   "repos": {
     "openssl/openssl": {
-      "stars": 31812,
+      "stars": 31816,
       "language": "C"
     },
     "erlang/otp": {
-      "stars": 12350,
+      "stars": 12351,
       "language": "Erlang"
     },
     "curl/curl": {
-      "stars": 43915,
+      "stars": 43922,
       "language": "C"
     },
     "uutils/coreutils": {
@@ -18,27 +18,27 @@
       "language": "Rust"
     },
     "TryGhost/Ghost": {
-      "stars": 56108,
+      "stars": 56110,
       "language": "TypeScript"
     },
     "istio/istio": {
-      "stars": 38650,
+      "stars": 38652,
       "language": "Go"
     },
     "quarkusio/quarkus": {
-      "stars": 16072,
+      "stars": 16070,
       "language": "Java"
     },
     "zellij-org/zellij": {
-      "stars": 36910,
+      "stars": 36918,
       "language": "Rust"
     },
     "LearningCircuit/local-deep-research": {
-      "stars": 9915,
+      "stars": 9916,
       "language": "Python"
     },
     "OWASP/DockSec": {
-      "stars": 538,
+      "stars": 540,
       "language": "Python"
     },
     "neomjs/neo": {
@@ -50,7 +50,7 @@
       "language": "Python"
     },
     "mxsm/rocketmq-rust": {
-      "stars": 1608,
+      "stars": 1609,
       "language": "Rust"
     },
     "uber-go/nilaway": {
@@ -58,7 +58,7 @@
       "language": "Go"
     },
     "maziyarpanahi/openmed": {
-      "stars": 6328,
+      "stars": 6330,
       "language": "Python"
     },
     "graphistry/pygraphistry": {
@@ -66,7 +66,7 @@
       "language": "Python"
     },
     "googleapis/release-please": {
-      "stars": 7923,
+      "stars": 7926,
       "language": "TypeScript"
     }
   },
@@ -133,7 +133,7 @@
       "title": "istio-cni: log updates for deleted pods at debug level",
       "url": "https://github.com/istio/istio/pull/63613",
       "date": "2026-12-26",
-      "state": "open"
+      "state": "merged"
     },
     {
       "repo": "quarkusio/quarkus",

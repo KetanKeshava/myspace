@@ -9,19 +9,50 @@ import CaseHero from '../components/CaseHero.astro';
 import Next from '../components/Next.astro';
 import TwoDoors from '../components/TwoDoors.astro';
 import Toppings from '../components/Toppings.astro';
+import Alarms from '../components/Alarms.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const repos = oss.repos as Record<string, { stars: number }>;
 const stars = (repo: string) => { const n = repos[repo]?.stars ?? 0; return n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n); };
 const merged = oss.prs.filter((p) => p.state === 'merged');
-// The ones told in full, then a line each for the rest. Anything merged later joins the list by itself.
-const told = ['curl/curl', 'uber-go/nilaway', 'uutils/coreutils', 'neomjs/neo', 'OWASP/DockSec'];
+// The ones told in full: section, pull request, title.
+const told: [string, string, number, string][] = [
+  ['curl', 'curl/curl', 24697, 'The password that went to the wrong server'],
+  ['istio', 'istio/istio', 63613, 'The alarm that kept ringing for nothing'],
+  ['nilaway', 'uber-go/nilaway', 610, 'Teaching a safety check when to stay quiet'],
+  ['coreutils', 'uutils/coreutils', 17877, 'Two old words, and one I took back out'],
+  ['neo', 'neomjs/neo', 24853, 'The box you couldn’t untick'],
+  ['research', 'LearningCircuit/local-deep-research', 11686, 'The test that had stopped testing'],
+  ['docksec', 'OWASP/DockSec', 305, 'A label on the box'],
+  ['crm', 'Django-CRM/Django-CRM', 1096, 'Minus nothing'],
+  ['rocketmq', 'mxsm/rocketmq-rust', 15939, 'The instructions were wrong'],
+];
+const title = Object.fromEntries(told.map(([id, , , t]) => [id, t]));
+// A line each for the rest. When one of these is merged it moves up to "Smaller repairs" by itself.
 const lines: Record<string, string> = {
-  'LearningCircuit/local-deep-research': 'A phone test was looking for a button in a part of the page that no longer existed, so it had stopped testing anything. I pointed it at the button’s new home and made it check the layout again.',
-  'Django-CRM/Django-CRM': 'Two small helpers decide what people read on screen, and neither had a test. Now both do, including one odd case with a minus sign in front of a zero.',
-  'mxsm/rocketmq-rust': 'The documentation for one function described the wrong behavior in three places. I read the code and corrected it.',
+  'openssl/openssl#34782': 'OpenSSL would make you a security key so large that it then refused to use it. My change says no at the start.',
+  'erlang/otp#12543': 'If a message can only ever contain one letter, that letter takes up no space at all. Erlang couldn’t handle that. My change lets it.',
+  'erlang/otp#12542': 'Asked for the characters from a space to a 9, Erlang also let in some that don’t belong, and packed the message wrongly. My change keeps them out.',
+  'curl/curl#24716': 'When curl emptied a queue, it held on to memory it was meant to give back. My change returns it.',
+  'uutils/coreutils#18022': 'One command treated a backslash as an instruction where the original treats it as a plain character. My change makes them agree.',
+  'uutils/coreutils#17876': 'Two settings couldn’t be used together with the option that lists them all. My change allows it.',
+  'uutils/coreutils#17875': 'When a copy failed, the message didn’t say which step went wrong. My change does.',
+  'TryGhost/Ghost#34416': 'Paying members who switched plan were shown “14 days free”, then charged straight away. My change hides the offer from people who won’t get it.',
+  'quarkusio/quarkus#59632': 'An error that came without a message caused a second error, which hid the first. My change lets the app’s own answer through.',
+  'zellij-org/zellij#6220': 'Pictures sent by chafa, which draws images in a terminal, didn’t show up. My change lets them through.',
+  'graphistry/pygraphistry#2992': 'One kind of text search wasn’t available on one of the engines you can choose. My change adds it.',
+  'maziyarpanahi/openmed#6271': 'If a date was left hidden, nothing told you why. My change adds the reason to the tool’s own health check.',
+  'maziyarpanahi/openmed#6269': 'A damaged model file looked the same as a good one. My change records a fingerprint for each file and checks it.',
+  'maziyarpanahi/openmed#6268': 'Saved results couldn’t be loaded back in. My change reads them, and refuses any that don’t add up.',
+  'googleapis/release-please#3017': 'A note with angle brackets in it could stop parts of a project from being released. My change makes those notes safe.',
 };
-const others = merged.filter((p) => !told.includes(p.repo));
-const pr = (repo: string) => merged.find((p) => p.repo === repo)?.url ?? `https://github.com/${repo}`;
+const names: Record<string, string> = { 'erlang/otp': 'Erlang', 'openssl/openssl': 'OpenSSL', 'uber-go/nilaway': 'NilAway', 'neomjs/neo': 'Neo.mjs', 'istio/istio': 'Istio', 'LearningCircuit/local-deep-research': 'Local Deep Research', 'mxsm/rocketmq-rust': 'RocketMQ in Rust', 'uutils/coreutils': 'uutils coreutils', 'quarkusio/quarkus': 'Quarkus', 'zellij-org/zellij': 'Zellij', 'maziyarpanahi/openmed': 'OpenMed', 'graphistry/pygraphistry': 'PyGraphistry' };
+const nameOf = (repo: string) => names[repo] ?? repo.split('/')[1];
+type PR = (typeof oss.prs)[number];
+const key = (p: PR) => `${p.repo}#${p.number}`;
+const known = new Set(told.map(([, repo, n]) => `${repo}#${n}`));
+const others = merged.filter((p) => !known.has(key(p)));
+const waiting = oss.prs.filter((p) => p.state === 'open').sort((a, b) => repos[b.repo].stars - repos[a.repo].stars);
+const pr = (repo: string) => { const t = told.find(([, r]) => r === repo)!; return `https://github.com/${repo}/pull/${t[2]}`; };
 const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '');
 ---
 <Base title="Open source stories, by Ketan Keshava" description="How a one-line command could send your password to the wrong server, and other bugs I’ve fixed in tools people rely on." path="open-source/">
@@ -36,8 +67,12 @@ const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Ex
       </figure>
     </CaseHero>
 
+    <section class="shelf" aria-label="The stories">
+      <ol>{told.map(([id, repo, , t]) => <li><a href={`#${id}`}><strong>{t}</strong><span>{nameOf(repo)}, {stars(repo)} stars</span></a></li>)}</ol>
+    </section>
+
     <section class="tale" id="curl" aria-labelledby="curl-t">
-      <header><p class="where">curl <small>{stars('curl/curl')} stars</small></p><h2 id="curl-t">The password that went to the wrong server</h2></header>
+      <header><p class="where">curl <small>{stars('curl/curl')} stars</small></p><h2 id="curl-t">{title.curl}</h2></header>
       <div class="tale-text">
         <div class="prose">
           <p>curl is the tool computers use to fetch things from the internet. It’s been around since the 1990s, and it’s inside phones, cars, TVs and most servers.</p>
@@ -53,8 +88,24 @@ const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Ex
       <p class="links"><a href="https://github.com/curl/curl/issues/24691">The report</a><a href={pr('curl/curl')}>My fix</a><a href="https://github.com/curl/curl/commit/8c2ce186a6">The change in curl</a></p>
     </section>
 
+    <section class="tale" id="istio" aria-labelledby="is-t">
+      <header><p class="where">Istio <small>{stars('istio/istio')} stars</small></p><h2 id="is-t">{title.istio}</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>A big online service is really a lot of small programs talking to each other. Istio looks after the traffic between them, and writes a log of anything that seems wrong.</p>
+          <p>Some of those programs live for only a few seconds. They do one job and disappear. Now and then Istio got news about one that had already gone, and logged a warning. Nothing was wrong, and there was nothing to do.</p>
+        </div>
+        <div class="prose">
+          <p>If an alarm keeps ringing for nothing, people stop listening to it. So I moved that message out of the warnings, to where Istio already kept the others like it.</p>
+          <p>The repair was a single word. The work was making sure it was safe to change. Two reviewers approved it, and it was merged on December 29, three days after I sent it.</p>
+        </div>
+      </div>
+      <Alarms />
+      <p class="links"><a href="https://github.com/istio/istio/issues/63610">The report</a><a href={pr('istio/istio')}>My fix</a></p>
+    </section>
+
     <section class="tale" id="nilaway" aria-labelledby="nil-t">
-      <header><p class="where">NilAway, by Uber <small>{stars('uber-go/nilaway')} stars</small></p><h2 id="nil-t">Teaching a safety check when to stay quiet</h2></header>
+      <header><p class="where">NilAway, by Uber <small>{stars('uber-go/nilaway')} stars</small></p><h2 id="nil-t">{title.nilaway}</h2></header>
       <div class="tale-text">
         <div class="prose">
           <p>NilAway reads Go code and warns you about crashes before they happen. A tool like that is only useful if people believe it, and it was raising alarms about code that was perfectly safe.</p>
@@ -75,7 +126,7 @@ const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Ex
     </section>
 
     <section class="tale" id="coreutils" aria-labelledby="core-t">
-      <header><p class="where">uutils coreutils <small>{stars('uutils/coreutils')} stars</small></p><h2 id="core-t">Two old words, and one I took back out</h2></header>
+      <header><p class="where">uutils coreutils <small>{stars('uutils/coreutils')} stars</small></p><h2 id="core-t">{title.coreutils}</h2></header>
       <div class="tale-text">
         <div class="prose">
           <p>This project is rebuilding the basic commands of Linux in a safer language, Rust. The new ones have to behave exactly like the old ones, or scripts that have worked for decades will break.</p>
@@ -93,7 +144,7 @@ const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Ex
     </section>
 
     <section class="tale" id="neo" aria-labelledby="neo-t">
-      <header><p class="where">Neo.mjs <small>{stars('neomjs/neo')} stars</small></p><h2 id="neo-t">The box you couldn’t untick</h2></header>
+      <header><p class="where">Neo.mjs <small>{stars('neomjs/neo')} stars</small></p><h2 id="neo-t">{title.neo}</h2></header>
       <div class="tale-text">
         <div class="prose">
           <p>Neo.mjs is a framework for building web apps. When an app told a form which boxes should be ticked, it ticked the new ones and left the old ones on. Whatever you’d chosen before went out with your next order.</p>
@@ -104,8 +155,28 @@ const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Ex
       <p class="links"><a href="https://github.com/neomjs/neo/issues/24829">The report</a><a href={pr('neomjs/neo')}>My fix</a></p>
     </section>
 
+    <section class="tale" id="research" aria-labelledby="ldr-t">
+      <header><p class="where">Local Deep Research <small>{stars('LearningCircuit/local-deep-research')} stars</small></p><h2 id="ldr-t">{title.research}</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>This research assistant has a test that makes sure one of its buttons fits on a small phone. Then the page was redesigned and the button moved. The test kept looking in the old place, and failed before it had checked anything.</p>
+          <p>I taught it to find the button by its name, the way a person would, so it can move again without breaking the test.</p>
+        </div>
+        <div class="prose">
+          <p>Then I tested the test. I stretched the button until it was too wide for the screen, to be sure the test would notice. It did.</p>
+          <p>The owner ran it on three phone sizes and merged it the same day.</p>
+        </div>
+      </div>
+      <div class="spot">
+        <pre aria-label="What the test looks for"><code>find a button called
+“change PDF storage”</code></pre>
+        <dl><div><dt>Before</dt><dd class="bad">Looked in a place that was gone</dd></div><div><dt>After</dt><dd>Finds it, measures it, taps it</dd></div></dl>
+      </div>
+      <p class="links"><a href="https://github.com/LearningCircuit/local-deep-research/issues/11671">The report</a><a href={pr('LearningCircuit/local-deep-research')}>My fix</a></p>
+    </section>
+
     <section class="tale" id="docksec" aria-labelledby="dock-t">
-      <header><p class="where">DockSec, by OWASP <small>{stars('OWASP/DockSec')} stars</small></p><h2 id="dock-t">A label on the box</h2></header>
+      <header><p class="where">DockSec, by OWASP <small>{stars('OWASP/DockSec')} stars</small></p><h2 id="dock-t">{title.docksec}</h2></header>
       <div class="tale-text">
         <div class="prose">
           <p>DockSec checks software containers for security problems, and other programs read its results. If one field changed its name, those programs could break without anyone knowing why.</p>
@@ -117,9 +188,51 @@ const tidy = (t: string) => t.replace(/^\[ISSUE #\d+\]\s*/i, '').replace(/^\p{Ex
       <p class="links"><a href="https://github.com/OWASP/DockSec/issues/253">The request</a><a href={pr('OWASP/DockSec')}>My change</a></p>
     </section>
 
+    <section class="tale" id="crm" aria-labelledby="crm-t">
+      <header><p class="where">Django-CRM <small>{stars('Django-CRM/Django-CRM')} stars</small></p><h2 id="crm-t">{title.crm}</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>Sales teams use this to keep track of customers and score them. Two small pieces of code decide what people read on screen, and neither had a test. I wrote tests for both.</p>
+        </div>
+        <div class="prose">
+          <p>One of them turned up something odd: a score of zero was shown as “minus zero”. The job was to add tests, so I didn’t slip in a change nobody had asked for. I wrote down what it does today, told the team, and offered to fix it.</p>
+        </div>
+      </div>
+      <div class="spot">
+        <pre aria-label="How scores are shown"><code>10 points    <i>shows</i>  +10
+-5 points    <i>shows</i>  −5
+ 0 points    <i>shows</i>  −0</code></pre>
+        <dl><div><dt>Before</dt><dd class="bad">No tests, so nobody knew</dd></div><div><dt>After</dt><dd>Tested and reported</dd></div></dl>
+      </div>
+      <p class="links"><a href="https://github.com/Django-CRM/Django-CRM/issues/1053">The request</a><a href={pr('Django-CRM/Django-CRM')}>My tests</a></p>
+    </section>
+
+    <section class="tale" id="rocketmq" aria-labelledby="ro-t">
+      <header><p class="where">RocketMQ in Rust <small>{stars('mxsm/rocketmq-rust')} stars</small></p><h2 id="ro-t">{title.rocketmq}</h2></header>
+      <div class="tale-text">
+        <div class="prose">
+          <p>RocketMQ passes messages between programs, and some have to wait until a set time. One function keeps its place in the line. Its instructions said it runs after a message has been delivered.</p>
+        </div>
+        <div class="prose">
+          <p>It also runs before. Anyone who trusted the instructions would have got it wrong. I followed the code, checked each claim against it, and replaced the explanation. The owner’s review was one line: “LGTM!”, short for “looks good to me”.</p>
+        </div>
+      </div>
+      <div class="spot">
+        <pre aria-label="Part of the new explanation"><code>A message that is not due can record
+its current offset before delivery.</code></pre>
+        <dl><div><dt>Before</dt><dd class="bad">“Called after delivering”</dd></div><div><dt>After</dt><dd>Says what the code does</dd></div></dl>
+      </div>
+      <p class="links"><a href="https://github.com/mxsm/rocketmq-rust/issues/15925">The report</a><a href={pr('mxsm/rocketmq-rust')}>My change</a></p>
+    </section>
+
     {others.length > 0 && <section class="tale short" aria-labelledby="rest-t">
       <h2 id="rest-t">Smaller repairs</h2>
-      <ul>{others.map((p) => <li><h3><a href={p.url}>{p.repo.split('/')[1]}</a></h3><p>{lines[p.repo] ?? tidy(p.title)}</p></li>)}</ul>
+      <ul>{others.map((p) => <li><h3><a href={p.url}>{nameOf(p.repo)}</a></h3><p>{lines[key(p)] ?? tidy(p.title)}</p></li>)}</ul>
+    </section>}
+
+    {waiting.length > 0 && <section class="tale short" id="waiting" aria-labelledby="wait-t">
+      <header><h2 id="wait-t">Still being checked</h2><p class="soft aside">Sent, but not accepted yet. The people who run each project have the last word.</p></header>
+      <ul>{waiting.map((p) => <li><h3><a href={p.url} aria-label={`${nameOf(p.repo)}, pull request ${p.number}`}>{nameOf(p.repo)}</a></h3><p>{lines[key(p)] ?? tidy(p.title)}</p></li>)}</ul>
       <p class="links"><a href={links.github}>More on GitHub</a></p>
     </section>}
 

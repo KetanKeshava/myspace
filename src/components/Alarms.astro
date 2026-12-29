@@ -1,0 +1,20 @@
+---
+// The Istio fix: a log full of warnings that meant nothing, with one that did.
+const times = ['09:00:04', '09:00:09', '09:00:15', '09:00:21', '09:00:22', '09:00:38', '09:00:41', '09:00:57', '09:01:03', '09:01:12', '09:01:18', '09:01:26'];
+const real = 7;
+---
+<div class="alarms" id="alarms" data-clear>
+  <div class="doors-top">
+    <h3>Spot the real problem</h3>
+    <fieldset class="choices"><legend class="sr">Which version of Istio</legend>
+      <label><input type="radio" name="log" value="before" checked /><span>Before my fix</span></label>
+      <label><input type="radio" name="log" value="after" /><span>After</span></label>
+    </fieldset>
+  </div>
+  <ol>{times.map((t, i) => <li class={i === real ? 'real' : 'noise'}><span>{t}</span> <b>warn</b> {i === real ? 'disk almost full' : 'update event skipped - pod no longer exists'}</li>)}</ol>
+  <p class="soft">A made-up log. The repeated line is the real message from Istio.</p>
+</div>
+<script>
+  import { note } from '../scripts/note';
+  document.querySelector('#alarms')!.addEventListener('change', () => note('bug', 'ran the log demo'), { once: true });
+</script>
