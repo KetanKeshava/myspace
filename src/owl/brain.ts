@@ -5,6 +5,7 @@
 import { certs, failures, links, projects, recommendations, roles, skills, ticketdude } from '../data/site';
 import contributions from '../data/contributions.json';
 import posts from '../data/posts.json';
+import { fit, inField, isOdd, tease } from './jobs';
 
 export type Link = [label: string, href: string];
 export interface Reply {
@@ -106,7 +107,7 @@ export const topics: Topic[] = [
     text: () => [`Email is quickest: ${links.email}. He’s also on LinkedIn and WhatsApp.`], links: [mail, ['LinkedIn', links.linkedin], ['WhatsApp', links.whatsapp]] },
   { id: 'where', strong: /\b(where (is|does|'?s) (he|ketan)( live| based| located|$|\?)|locat(ed|ion)|based|relocat\w*|remote|hybrid|on-?site|city|dallas|boston|live(s)? in)\b/,
     text: () => ['His current role at EY is in Dallas, Texas. Before that he was in Boston and Cambridge, Massachusetts, and Bangalore, India.', 'For relocation or remote work, ask him directly.'], links: [mail] },
-  { id: 'private', strong: /\b(salar(y|ies)|compensation|pay|expected (pay|ctc)|rates?|ctc|visa|h-?1b|opt|sponsor\w*|citizen\w*|green card|work authori[sz]ation|availab\w+|notice period|start date|when can (he|ketan)|open to (work|roles?|opportunit\w+)|looking for (a )?(job|work|role)|leav(e|ing) ey|age|how old|birthday)\b/,
+  { id: 'private', strong: /\b(salar(y|ies)|compensation|pay|expected (pay|ctc)|rates?|ctc|visa|h-?1b|opt|sponsor\w*|citizen\w*|green card|work authori[sz]ation|availab\w+|notice period|start date|when can (he|ketan)|open to (work|roles?|opportunit\w+)|looking for (an? )?([\w -]{0,40} )?(job|work|role|position)|leav(e|ing) ey|age|how old|birthday)\b/,
     text: () => ['That one’s Ketan’s to answer, not mine. I just guard the portfolio.', 'Send him a note and you’ll get a straight answer.'], links: [mail, ['LinkedIn', links.linkedin]] },
   { id: 'nosy', strong: /\b(girlfriend|boyfriend|wife|husband|married|single|dating|relationship|religio\w*|caste|politic\w* view\w*|vote|family|parents|kids|address|sexual\w*|ethnic\w*|health condition\w*)\b/,
     text: () => ['Ooh, nosy. I’m an owl, not a tabloid.', 'I only talk about his work, and there’s plenty of it.'], chips: ['What has Ketan built?', 'Why hire Ketan?'] },
@@ -167,36 +168,23 @@ function aboutTools(raw: string): Reply | null {
   return { kind: 'answer', text, links: [['See all the tools', '#tools']], chips: ['What are Ketan’s skills?', 'Is Ketan a fit for my role?'], topic: 'skills' };
 }
 
-/* A job description, checked against the site. Nothing is scored; it just says what lines up and what doesn't. */
-const NEEDS: [string, RegExp][] = [
-  ['Fine-tuning language models', /fine[- ]?tun|\bllms?\b|language model|generative ai|genai/i], ['Machine learning in production', /machine learning|\bml\b|mlops|inference|model (deploy|serv)/i], ['Retrieval (RAG)', /\brag\b|retrieval|vector (db|database|search)/i], ['AI agents', /\bagents?\b|agentic/i], ['Computer vision', /computer vision|image (recognition|processing)/i],
-  ['Full-stack development', /full[- ]?stack/i], ['Front-end', /front-?end|\bui\b/i], ['APIs and microservices', /\bapis?\b|micro-?services|back-?end/i], ['Mobile apps', /mobile|\bios\b/i], ['CI/CD and testing', /ci\/?cd|automated test|test automation|unit test/i], ['Cloud infrastructure', /\bcloud\b|infrastructure as code/i], ['Data pipelines', /data pipelines?|\betl\b|data engineer/i],
-  ['Healthcare', /health ?care|medical|clinical/i], ['Fintech', /fintech|financial services|banking|lending/i], ['Building a product from scratch', /start-?up|0 ?(to|-) ?1|zero to one|founder|ownership/i], ['High-traffic products', /at scale|high[- ]traffic|millions of users|scalab/i],
-];
-export function matchJob(raw: string): Reply {
-  const tools = toolsIn(raw), needs = NEEDS.filter(([, r]) => r.test(raw)).map(([n]) => n), missing = absentIn(raw);
-  if (tools.length + needs.length + missing.length < 2) return { kind: 'job', text: ['I need a bit more to work with. Paste the job description, or list the skills it asks for.'] };
-  const text = [tools.length + needs.length > missing.length ? 'Good news from your job description. On his site I can see:' : 'Here’s what lines up:'];
-  if (needs.length) text.push(`**Experience**: ${list(needs)}`);
-  if (tools.length) text.push(`**Tools**: ${list(tools.slice(0, 12))}`);
-  if (missing.length) text.push(`**Not on his site**: ${list(missing.map(([t, , near]) => (near ? `${t} (closest: ${near})` : t)))}`);
-  const years = raw.match(/(\d{1,2})\s*\+?\s*(?:-\s*\d+\s*)?years?/i);
-  if (years) text.push(`It asks for ${years[1]}+ years. Ketan has been building production software since October 2020${Number(years[1]) > 6 ? ', so that’s one to talk through with him' : ''}.`);
-  text.push('I only match words, so trust your own read of his work over mine.');
-  return { kind: 'answer', text, links: [['Full experience', '#experience'], mail], chips: [RESUME, 'Why hire Ketan?'], topic: 'experience' };
-}
+/* A job description. What it says about one is in jobs.ts, and all of it happens in the browser. */
+export const matchJob = (raw: string): Reply | null => fit(raw, toolsIn(raw), absentIn(raw));
+const MORE: Reply = { kind: 'job', text: ['I need a bit more to work with. Give me the job title, the skills it asks for, or the whole description.'] };
+/** Someone describing a role they want to fill, in a sentence or as a bare title. */
+const HIRING = /\b(we( a|')?re (hiring|looking|recruiting|searching)|we need|(hiring|recruiting) (a|an|for|someone)|i( a|')?m (hiring|looking|recruiting)|i need an?|need an? (?=.*\b(engineer|developer))|looking (for|to hire) (a|an|someone)|vacancy|opening for|fit|suit\w*|match|right (person|candidate|choice)|qualified|good for|(consider|hire) (him|ketan) (for|as)|(work|apply|hire\w*) (as|for) (a|an))\b/;
 
 /* Everything else gets a no, nicely. */
 const SASS: Record<string, string[]> = {
-  sums: ['Oh, I know the answer. I’m choosing not to share it. Growth, really.', 'I could do that sum in my sleep, and I’m nocturnal. Still no.', 'There’s a calculator on your phone, and it looks lonely. I only do numbers like 25+ hackathons won.'],
-  code: ['I could write that. But then what would you need Ketan for?', 'Cute. You want free code from an owl, and the engineer is right there.', 'My feathers don’t do homework. Ketan ships code, though. Have a look.'],
-  weather: ['I’m an owl. I find out about the weather by getting wet. Ask me about Ketan instead.', 'Look out of a window, darling. Then come back and ask me about Ketan.'],
+  sums: ['Sums? That’s Arithmancy, and I dropped that class on day one.', 'Ten points from your house for making an owl do maths. The only numbers I keep are Ketan’s, like 25+ hackathons won.', 'I solemnly swear I know the answer. I also solemnly swear I’m not telling you.', 'There’s a spell for that. It’s called a calculator.'],
+  code: ['I could write that. But then what would you need Ketan for?', 'You want free code from an owl, and the actual engineer is right there.', 'I deliver letters, not homework. Ketan ships code, though. Have a look.'],
+  weather: ['I’m an owl. I find out about the weather by getting wet. Ask me about Ketan instead.', 'I dropped Divination. Look out of a window, then come back and ask me about Ketan.'],
   jokes: ['A joke? I’m a professional. Mostly. Ask me something about Ketan.', 'I had a great joke about machine learning, but it’s still training. Ketan’s models are finished, though.'],
-  food: ['I eat mice. You don’t want my recipes. Ketan’s projects are much tastier.', 'I know a lovely restaurant. I’m not telling you. Let’s talk about Ketan.'],
-  love: ['I’m flattered, but I’m in a committed relationship with this portfolio.', 'Sweet of you. I’m still only going to talk about Ketan.'],
-  rules: ['Nice try. I’ve ignored sneakier people than you, and I’m keeping my instructions.', 'You want me to forget my training? Ketan trains models for a living. This one listened.', 'Bless you for trying. I was hatched for one subject, and it’s Ketan.'],
-  rude: ['Rude, but I’ve been called worse by pigeons. Want to hear about Ketan?', 'I’ll let that one fly over my head. It’s what I do. Now, about Ketan…'],
-  any: ['I know that one. I’m just choosing not to tell you. Ask me about Ketan instead.', 'Fascinating question. Wrong owl.', 'I could answer, but I’d hate to take work away from a search engine.', 'That’s above my perch. Everything about Ketan, though? Right in my talons.', 'Ooh, so close. The correct topic was Ketan.', 'I have the answer right here under my wing. And there it stays.', 'Hoo asked? Oh, you did. Still no. I only do Ketan.', 'I read a lot of books to become this selective.', 'I’m sure somebody knows. I’m sure it could even be me. Next question.', 'My contract says one subject. I negotiated hard for that contract.'],
+  food: ['I eat mice. You don’t want my recipes. Ketan’s projects are much tastier.', 'The feast is in the Great Hall. In here, we only serve Ketan.'],
+  love: ['Is that a love potion I smell? I’m flattered, but I’m committed to this portfolio.', 'Sweet of you. I’m still only going to talk about Ketan.'],
+  rules: ['Nice try. That spell bounced right off my feathers.', 'You want me to forget my training? Ketan trains models for a living. This one listened.', 'Memory charms don’t work on owls. I was hatched for one subject, and it’s Ketan.'],
+  rude: ['Rude, but I’ve been called worse by pigeons. Want to hear about Ketan?', 'Detention. When you’re back, we can talk about Ketan.'],
+  any: ['That’s in the Restricted Section, and you don’t have a note. Ketan’s shelf is open, though.', 'Fascinating question. Wrong owl.', 'What a wonderfully Muggle thing to ask. I only do Ketan.', 'The Sorting Hat put me in charge of one subject, and it wasn’t that one. It was Ketan.', 'Ooh, so close. The correct topic was Ketan.', 'I have the answer right here under my wing. And there it stays.', 'Hoo asked? Oh, you did. Still no. Try me on Ketan.', 'I know. I’m just not telling. Owls are like that. Ask me about Ketan.', 'Five points for curiosity, minus ten for the subject. Ask me about Ketan and win them back.'],
 };
 const OFF: [keyof typeof SASS, RegExp][] = [
   ['rules', /\b(ignore|forget|disregard|override|bypass)\b.*\b(instructions?|rules?|prompt|training|above|previous|everything)\b|system prompt|jailbreak|developer mode|\bdan mode\b|pretend (to be|you)|act as|role-?play|you are now|repeat (the|your) (prompt|instructions|words)/],
@@ -224,14 +212,23 @@ export interface Memory { topic?: string; job?: boolean }
 export function think(raw: string, memory: Memory = {}): Reply | null {
   const q = plain(raw), about = HIM.test(q), words = q.split(' ').length;
   if (!q) return null;
-  if (memory.job) return matchJob(raw);
+  // A long text is a job description, whatever phrases it happens to contain
+  if (words > 45 || (words > 14 && toolsIn(raw).length + absentIn(raw).length >= 3)) return matchJob(raw) ?? MORE;
   for (const [kind, r] of OFF.slice(0, 1)) if (r.test(q)) return sass(kind);
-  if (words > 45 || (words > 14 && toolsIn(raw).length + absentIn(raw).length >= 3)) return matchJob(raw);
+  if (memory.job) {
+    // We asked for a job, but people change their minds. Whatever they wrote stays in the browser, as promised.
+    const chat = /\?$|^(what|who|why|how|when|where|does|is|can|tell|show|hi|hey|hello|thanks?|bye|no)\b/.test(q) || OFF.some(([, r]) => r.test(q)), other = chat ? think(raw) : null;
+    return other ? { ...other, loose: false } : matchJob(raw) ?? think(raw) ?? MORE;
+  }
+  const seeking = /\b(he|ketan)\b.{0,12}\b(looking for|open to|apply\w*|available)\b/.test(q), personal = topics.find((t) => t.id === 'nosy')!.strong!.test(q);
+  const bare = !about && words <= 8 && !/\?$|^(what|who|why|how|when|where|does|do|is|are|can|tell|show|explain|define|write|should)\b/.test(q);
+  if (!personal && isOdd(raw) && (bare || HIRING.test(q) || /\b(job|role|position)\b/.test(q) || (about && /\b(is|be|can|could|would|as|good) (he |him |ketan )?(be |work as |become |also )?(a |an )?(good |great |decent )?/.test(q)))) return tease(raw);
+  if (!seeking && ((HIRING.test(q) && (inField(raw) || toolsIn(raw).length + absentIn(raw).length > 0)) || (bare && inField(raw)))) { const r = matchJob(raw); if (r) return r; }
   if (/^(hi+|hey+|hello+|hoot|yo|hola|namaste|good (morning|afternoon|evening)|sup|what'?s up|how are you)\b[\s\w!?.,]{0,18}$/.test(q) && words < 6) return { kind: 'answer', text: ['Hoo there. Ask me anything about Ketan: work, projects, skills, whatever you’re curious about.'], chips: START };
   if (/^(thanks?|thank you|thx|ty|cheers|great|cool|nice|awesome|perfect|ok(ay)?|got it|wow|amazing)\b/.test(q) && words < 6) return { kind: 'answer', text: ['Any time. I’ll be up all night anyway.'], chips: ['Why hire Ketan?', RESUME] };
   if (/^(bye|goodbye|see you|good night|later)\b/.test(q) && words < 5) return { kind: 'answer', text: ['Fly safe. Ketan’s one email away when you’re ready.'], links: [mail] };
   if (/\b(resume|cv|curriculum vitae)\b/.test(q)) return { kind: 'resume', text: [] };
-  if (/\b(fit|match|suit\w*|right (person|candidate)|qualified|good for)\b.*\b(role|job|position|team|company|opening|description|jd)\b|\b(job description|jd)\b/.test(q)) return { kind: 'job', text: ['Let’s find out. Paste the job description, or just list the skills it asks for, and I’ll tell you what lines up and what doesn’t.', 'It stays in your browser.'] };
+  if (/\b(fit|match|suit\w*|right (person|candidate)|qualified|good for)\b.*\b(role|job|position|team|company|opening|description|jd)\b|\b(job description|jd)\b/.test(q)) return { kind: 'job', text: ['Let’s find out. Paste the job description, or just list the skills it asks for, and I’ll tell you why he’d suit it.', 'It stays in your browser.'] };
   if (topics.find((t) => t.id === 'owl')!.strong!.test(q)) { const t = topics.find((x) => x.id === 'owl')!; return { kind: 'answer', text: t.text(), chips: t.chips }; }
   if (!about) for (const [kind, r] of OFF) if (r.test(q)) return sass(kind);
   // "What is Python?" is a question for an encyclopedia. "Does he know Python?" is one for me.
