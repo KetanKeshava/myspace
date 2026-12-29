@@ -226,7 +226,7 @@ export const recommendations: { name: string; role: string; how: string; img: st
     ],
   },
   {
-    name: 'Dr. Aditya Pai H', role: 'Associate Professor, Dayananda Sagar University', how: 'My undergraduate professor, who mentored our drone project', img: 'pai',
+    name: 'Dr. Aditya Pai H', role: 'Associate Professor, Dayananda Sagar University', how: 'My undergraduate professor, who mentored our drone project', img: 'pai', url: 'https://www.linkedin.com/in/dr-aditya-pai-h-2a757921/',
     facts: [['Third place', 'at TCS EngiNX 2019'], ['₹100,000', 'prize for our team of four']],
     pull: 'A great team player.',
     full: [
