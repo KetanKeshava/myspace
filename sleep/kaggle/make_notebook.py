@@ -101,7 +101,7 @@ for i in range(4):
 ax.set_xticks(range(4), STAGES); ax.set_yticks(range(4), STAGES); ax.set_xlabel('Model'); ax.set_ylabel('Sleep lab'); plt.show()'''),
 md('''Being awake is the hardest thing to spot, because lying still with your eyes open looks a lot like light sleep from the wrist.
 
-The average also hides how different people are. Some nights are read well, and one badly. The last line below shows how much of that night the watch missed.'''),
+The average also hides how different people are. Most nights are read well, but two do worse than always saying "light". The line under the chart shows how much of the lowest one the watch missed.'''),
 code('''each = pd.Series({p: (nights[p][1] == guesses[p].argmax(1))[nights[p][1] >= 0].mean() for p in nights}).sort_values()
 fig, ax = plt.subplots(figsize=(7, 7), constrained_layout=True)
 ax.barh(each.index, each, height=.7, color='#5662ca'); ax.axvline((lab == 1)[scored].mean(), color='#333333', lw=1, ls='--')
