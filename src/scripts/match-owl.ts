@@ -1,5 +1,6 @@
 /** The scorecard: the message to Ketan, the challenge link and the sound buttons. */
 import { sound } from './match-sound';
+import { note } from './note';
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const stage = $('#match'), form = $<HTMLFormElement>('#owl'), text = $<HTMLTextAreaElement>('#owl-text'), state = $('#owl-state');
 let result = { score: 0, time: 0, streak: 0, hoops: 0 }, edited = false;
@@ -14,12 +15,12 @@ form.addEventListener('change', (e) => { if ((e.target as HTMLElement).matches('
 const fly = () => { form.classList.remove('sent'); void form.offsetWidth; form.classList.add('sent'); };
 const copy = async (value: string) => { try { await navigator.clipboard.writeText(value); return true; } catch { return false; } };
 form.addEventListener('submit', (e) => {
-  e.preventDefault(); fly();
+  e.preventDefault(); fly(); note('email', 'wrote to you from the match');
   location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(SUBJECT[topic()])}&body=${encodeURIComponent(text.value)}`;
   state.textContent = `Your email app should be open. If it isn’t, write to ${form.dataset.email}.`;
 });
-$('#owl-whatsapp').addEventListener('click', () => { fly(); open(`${form.dataset.whatsapp}?text=${encodeURIComponent(text.value)}`, '_blank', 'noopener'); });
-$('#owl-copy').addEventListener('click', async () => { state.textContent = (await copy(text.value)) ? `Copied. Send it to ${form.dataset.email}.` : `Couldn’t copy. Write to ${form.dataset.email}.`; });
+$('#owl-whatsapp').addEventListener('click', () => { fly(); note('whatsapp', 'from the match'); open(`${form.dataset.whatsapp}?text=${encodeURIComponent(text.value)}`, '_blank', 'noopener'); });
+$('#owl-copy').addEventListener('click', async () => { note('email', 'copied a message in the match'); state.textContent = (await copy(text.value)) ? `Copied. Send it to ${form.dataset.email}.` : `Couldn’t copy. Write to ${form.dataset.email}.`; });
 
 stage.addEventListener('match-end', (e) => {
   result = (e as CustomEvent<typeof result>).detail;
@@ -35,6 +36,7 @@ const dare = Math.min(Math.max(Math.floor(Number(new URLSearchParams(location.se
 if (dare) { const p = $('#dare'); p.hidden = false; p.textContent = `Someone scored ${dare} points and thinks you can’t beat it.`; }
 $('#challenge').addEventListener('click', async (e) => {
   const button = e.currentTarget as HTMLElement, url = `${location.origin}${location.pathname}?beat=${result.score}`, line = `I scored ${result.score} in The Seeker’s Match. Beat that:`;
+  note('game', 'made a challenge link');
   if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text: line, url }); } catch { /* closed */ } return; }
   button.textContent = (await copy(`${line} ${url}`)) ? 'Link copied' : 'Couldn’t copy the link';
   setTimeout(() => { button.textContent = 'Challenge a colleague'; }, 2200);

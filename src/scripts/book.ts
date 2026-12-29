@@ -34,6 +34,7 @@ function draw() {
   }));
   full3();
 }
+let begun = false;
 /** Three is plenty. The rest switch off until one is taken back. */
 function full3() { for (const i of slots.querySelectorAll('input')) i.disabled = picked.size >= meet.most && !i.checked; }
 function chosen(): number[] { return [...picked].sort((a, b) => a - b); }
@@ -44,7 +45,7 @@ function tell() {
   }) : [make('span', 'soft', 'Nothing picked yet')]));
 }
 days.addEventListener('change', draw);
-slots.addEventListener('change', (e) => { const i = e.target as HTMLInputElement, t = Number(i.value); if (i.checked) picked.add(t); else picked.delete(t); wrong.textContent = ''; full3(); tell(); });
+slots.addEventListener('change', (e) => { const i = e.target as HTMLInputElement, t = Number(i.value); if (i.checked) picked.add(t); else picked.delete(t); wrong.textContent = ''; full3(); tell(); if (picked.size && !begun) { begun = true; note('booking', 'picked a time'); } });
 
 /* The fields only complain once someone has had a chance to fill them in. */
 const fields = [...form.querySelectorAll<HTMLInputElement>('[data-error]')];

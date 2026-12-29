@@ -20,12 +20,14 @@ const make = (w: number, h: number) => Object.assign(document.createElement('can
 function say(state: string, head: string, text: string) { box.dataset.state = state; title.textContent = head; said.textContent = text; }
 
 /* ---------- The photo ---------- */
+// Which sort of photo was tried, never what's in it.
+let theirs = false; const told = new Set<string>();
 function put(img: CanvasImageSource, w: number, h: number, credit?: (typeof data.samples)[number]) {
   const k = Math.min(1, 1024 / Math.max(w, h));
   photo.width = lift.width = Math.max(1, Math.round(w * k)); photo.height = lift.height = Math.max(1, Math.round(h * k));
   const c = ctx(photo); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, photo.width, photo.height);
   stage.style.setProperty('--w', String(photo.width)); stage.style.setProperty('--h', String(photo.height));
-  $('first').hidden = true;
+  $('first').hidden = true; theirs = !credit;
   $('credit').replaceChildren(...(credit ? ['Photo by ', Object.assign(document.createElement('a'), { href: credit.url, textContent: credit.by }), ', public domain, from iNaturalist.'] : ['Your photo. It stays on this device.']));
   reset();
   if (ready) look(); else say('new', credit ? (credit.id === 'sunflower' ? 'A trick one' : `Start with the ${credit.id}`) : 'Your photo is ready', worker ? said.textContent! : 'Everything runs on your device, so your photos never leave it.');
@@ -80,10 +82,13 @@ function load() {
   worker.postMessage({ type: 'load', root, version: data.version, sizes: data.sizes });
 }
 function fail(message: string) {
+  note('catch', 'couldn’t start');
   worker?.terminate(); worker = null; ready = false; bar.hidden = true; reset();
   start.hidden = false; start.disabled = false; start.textContent = 'Try again'; say('new', 'That didn’t work', `The models couldn’t start: ${message}.`);
 }
 function look() {
+  const what = theirs ? 'tried their own photo' : 'tried a sample photo';
+  if (!told.has(what)) { told.add(what); note('catch', what); }
   const { width: w, height: h } = photo, k = GRID / Math.max(w, h), id = ++job;
   began = performance.now(); say('looking', 'Looking…', 'Working out what this is.');
   const all = ctx(photo).getImageData(0, 0, w, h);

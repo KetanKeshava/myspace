@@ -86,6 +86,9 @@ function count() {
   document.addEventListener('click', (e) => {
     const el = e.target as Element, a = el.closest?.<HTMLAnchorElement>('a[href]'), b = el.closest?.<HTMLElement>('button');
     if (a) {
+      // On the projects: which card, and whether they read about it or tried it.
+      const card = a.closest('.cover');
+      if (card) add('card', `${card.querySelector('h3')!.textContent!.replace(/\u2060/g, '').trim()}: ${a.matches('.play') ? a.textContent!.trim() : 'Read the story'}`);
       const u = new URL(a.href, location.href);
       if (u.pathname.endsWith('.pdf')) add('resume', el.closest('.owl-chat') ? 'from the owl' : (a.closest<HTMLElement>('section')?.id || 'page'));
       else if (u.protocol === 'mailto:') add('email', 'opened an email');

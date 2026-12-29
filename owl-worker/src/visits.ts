@@ -53,6 +53,9 @@ export function read(raw: string) {
   return { visit, view, path, sections, events, ref: text(b.r, 80), tag: slug(b.t), utm: text(b.u, 80), back: whole(b.b, 999), lang: text(b.ln, 12), tz: text(b.tz, 40), width: whole(b.w, 9999), theme: b.th === 'light' ? 'light' : 'dark', secs: whole(b.sec, 7200), depth: whole(b.dp, 100), lcp: whole(b.lcp, 60000), real: b.act === 1 ? 1 : 0 };
 }
 
+/** The demos worth mentioning, and what counts as having tried one. */
+const TRY: [string, RegExp, string][] = [['demo', /^(loaded|ran)/, 'the fine-tuning demo'], ['catch', /^(loaded|tried)/, 'the animal demo'], ['sleep', / to /, 'the sleep game'], ['card', /: (?!Read the story)(See it live|Try the bot)$/, 'a live project']];
+
 /* Why a visit might be worth a message, best reason first. */
 const clean = (org: string) => org.replace(/,?\s+(inc|llc|ltd|limited|corp|corporation|company|co|plc|gmbh|llp|lp|pbc|pvt)\b\.?/gi, '').replace(/[,.\s]+$/, '').trim();
 export function reasons(v: Visit, views: View[], events: Event[], made = ''): { points: number; why: string[]; org: string } {
@@ -61,9 +64,12 @@ export function reasons(v: Visit, views: View[], events: Event[], made = ''): { 
   if (v.tag) out.push([4, made ? `Opened the page you made for ${made}` : `Opened your “${v.tag}” link`]);
   if (has('owl-resume')) out.push([5, 'Asked the owl to email your resume']);
   if (has('call')) out.push([6, 'Asked you for a call']);
+  else if (has('booking')) out.push([3, 'Picked a time for a call but didn’t send it']);
   if (has('resume')) out.push([4, 'Opened your resume']);
   if (has('email', 'phone', 'whatsapp')) out.push([4, 'Copied or clicked your contact details']);
   if (events.some((e) => e[2] === 'job' && !e[3].startsWith('other:'))) out.push([4, 'Checked a job against you with the owl']);
+  const tried = TRY.filter(([kind, re]) => events.some((e) => e[2] === kind && re.test(e[3]))).map((x) => x[2]);
+  if (tried.length) out.push([Math.min(2, tried.length), `Tried ${tried.length > 1 ? `${tried.slice(0, -1).join(', ')} and ${tried.at(-1)}` : tried[0]}`]);
   if (v.net === 'company') out.push([3, `On the ${org} network`]);
   if (v.net === 'school') out.push([1, `On the ${org} network`]);
   if (events.some((e) => e[2] === 'link' && e[3].includes('linkedin.com/in/'))) out.push([2, 'Went to your LinkedIn']);

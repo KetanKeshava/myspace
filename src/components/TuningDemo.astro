@@ -62,6 +62,7 @@ const labels = [['topic', 'Topic'], ['urgency', 'Urgency'], ['name', 'Name'], ['
   }
   const clear = (side: string) => { show(side, ''); $(`[data-side=${side}] .verdict`).textContent = 'Waiting…'; };
 
+  const told = new Set<string>();
   function run(only?: string) {
     const text = box.value.trim();
     if (!text) { state.textContent = 'Write a message first.'; box.focus(); return; }
@@ -70,9 +71,12 @@ const labels = [['topic', 'Topic'], ['urgency', 'Urgency'], ['name', 'Name'], ['
     if (only && /^(Writing|Waiting)/.test($('[data-side=before] .verdict').textContent!)) runs.push({ side: 'before', strength: 0 });
     runs.forEach((r) => clear(r.side));
     state.textContent = '';
+    const own = !lab.samples.some((s) => s.message === text), what = own ? 'ran their own message' : 'ran a sample message';
+    if (!told.has(what)) { told.add(what); note('demo', what); }
     worker!.postMessage({ type: 'run', text, runs });
   }
   function fail(message: string) {
+    note('demo', 'couldn’t start');
     worker?.terminate(); worker = null; ready = false; slider.disabled = true;
     bar.hidden = true; go.disabled = false; go.textContent = 'Try again';
     state.textContent = `The model couldn’t start: ${message}. The results shown are recorded.`;

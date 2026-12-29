@@ -62,7 +62,8 @@ function open(id: string) {
 
 /* Drawing. The row under the pointer is the stage, so one sweep can draw a whole night. */
 const under = (e: PointerEvent) => { const b = paint.getBoundingClientRect(), clamp = (v: number, most: number) => Math.max(0, Math.min(most, Math.floor(v))); return { col: clamp(((e.clientX - b.left) / b.width) * drawn.length, drawn.length - 1), stage: ROWS[clamp(((e.clientY - b.top) / b.height) * 4, 3)] }; };
-const keep = () => { past.push([...drawn]); if (past.length > 60) past.shift(); };
+let begun = false;
+const keep = () => { if (!begun) { begun = true; note('sleep', 'started drawing'); } past.push([...drawn]); if (past.length > 60) past.shift(); };
 paint.addEventListener('pointerdown', (e) => { if (done || e.button) return; keep(); paint.setPointerCapture(e.pointerId); last = null; stroke(e); });
 function stroke(e: PointerEvent) {
   const p = under(e), from = last?.col ?? p.col, step = Math.sign(p.col - from);

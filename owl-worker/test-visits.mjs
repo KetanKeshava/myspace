@@ -77,6 +77,14 @@ await ask('/stats/forget?id=taggedaa1', { method: 'POST', headers: { cookie } })
 db.exec('UPDATE visits SET at = at - 367 * 86400000'); await cron(); assert.equal(rows('visits').length + rows('views').length, 0, 'gone after a year');
 console.log('Visits are good.');
 
+/* Newer things to notice */
+env = fresh();
+await visit({ s: 'triedaaa1', ev: [[1, 'card', 'COE Advising Bot: Try the bot'], [9, 'catch', 'tried their own photo'], [20, 'booking', 'picked a time']] });
+await visit({ s: 'bookedaa1', ev: [[1, 'booking', 'picked a time'], [30, 'call', '2 times']] });
+await visit({ s: 'readeraa1', ev: [[1, 'card', 'AnimaGo: Read the story'], [4, 'sleep', 'started drawing']] });
+{ const { visits } = await (await ask('/stats/data?days=7', { headers: { cookie } })).json(), why = (id) => visits.find((v) => v.id === id).why;
+  assert.deepEqual(why('triedaaa1'), ['Picked a time for a call but didn’t send it', 'Tried the animal demo and a live project']); assert.deepEqual(why('bookedaa1'), ['Asked you for a call']); assert.deepEqual(why('readeraa1'), []); }
+
 /* Pages made for one company */
 env = fresh();
 const inside = { cookie: (await signIn('correct horse battery'))[1].split(';')[0] };

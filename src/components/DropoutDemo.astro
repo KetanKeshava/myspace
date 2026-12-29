@@ -14,6 +14,7 @@
   <p class="note">Bright line: a short gap filled in. Shaded band: masked. The signal and thresholds are illustrative, not Apnimed’s.</p>
 </div>
 <script>
+  import { note } from '../scripts/note';
   // One sample per half minute across eight hours.
   const N = 960, LIMIT = 20;
   const root = document.querySelector<HTMLElement>('#dropout')!;
@@ -43,7 +44,8 @@
     root.querySelector('[data-old]')!.textContent = any ? 'Nothing kept' : time(N);
     root.querySelector('[data-new]')!.textContent = time(N - masked);
   }
-  const cut = (at: number, minutes: number) => { lost.fill(1, Math.max(0, Math.round(at - minutes)), Math.min(N, Math.round(at + minutes))); draw(); };
+  let told = false;
+  const cut = (at: number, minutes: number) => { if (!told) { told = true; note('gap', 'cut a gap in the night'); } lost.fill(1, Math.max(0, Math.round(at - minutes)), Math.min(N, Math.round(at + minutes))); draw(); };
   root.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('button');
     if (b?.dataset.gap) cut(80 + Math.random() * (N - 160), +b.dataset.gap);
