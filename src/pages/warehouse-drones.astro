@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CaseHero from '../components/CaseHero.astro';
-import Aisle from '../components/Aisle.astro';
 import Film from '../components/Film.astro';
 import Tube from '../components/Tube.astro';
 import Next from '../components/Next.astro';
@@ -22,9 +21,8 @@ const people: [string, string][] = [
   ['Whoever is waiting for an order', 'If the item is easier to find, it can leave sooner.'],
 ];
 const told = [
-  'A big warehouse holds thousands of boxes.', 'Counting them by hand means ladders and lists.', 'So we imagined a flying eye: a drone that takes off inside the warehouse.',
-  'It flies along the shelves and counts the boxes.', 'It spots the empty spaces, and new boxes fill them.', 'It keeps track of a box while someone carries it to another shelf.',
-  'A person on the ground asks where the box is, and gets the answer on a screen.', 'The aim: safer work, and orders found faster. The box reaches a customer’s door.', 'Team Unbeatables took third place at TCS EngiNX 2019.',
+  'There’s one yellow box somewhere on these shelves. Can you find it?', 'A man in a yellow cap has been looking all morning. He climbs a ladder and keeps a list: not it, not it, also not it, a duck.', 'He sits down. Hm.', 'In 2019, four of us had an idea. We sketch it in a notebook: an eye that flies, and no ladder.',
+  'The drone counts what’s on the shelves, spots the empty spaces, and finds what’s lost. The yellow box was behind the jam.', 'Once the box moves, the drone keeps an eye on it.', 'We wanted fewer ladders and faster orders. The box reaches its owner. There’s a duck inside.', 'Then a photo of the real team in Kolkata, September 2019: third place at TCS EngiNX, which over 100,000 students signed up for.',
 ];
 ---
 <Base title="Warehouse drones, by Ketan Keshava" description="A drone that counts stock, finds empty space and tracks goods in a warehouse. Third place at TCS EngiNX 2019, with a short animated film and our original video." path="warehouse-drones/">
@@ -34,12 +32,12 @@ const told = [
       stats={[['3rd', 'place at TCS EngiNX 2019'], ['100,000+', 'students signed up'], ['5', 'teams in the final'], ['₹100,000', 'prize for our team of four']]}>
       <p>My undergraduate team built this for a national contest run by Tata Consultancy Services. It won us third place.</p>
       <p slot="actions" class="actions"><a class="btn solid" href="#film">Watch the short film</a><a class="btn" href="#ours">Our 2019 video</a></p>
-      <Aisle slot="art" />
+      <div slot="art" class="shot"><img src={`${base}/film/shelves.webp`} width="1080" height="780" alt="A paper cut-out drone with one big eye, checking off boxes on warehouse shelves" /></div>
     </CaseHero>
 
     <section class="band reel" id="film" aria-labelledby="f-t">
       <h2 id="f-t">The idea in under a minute</h2>
-      <Film name="drone" title="the drone film" secs={53} told={told} />
+      <Film name="drone" title="the drone film" secs={52} told={told} />
     </section>
 
     <section class="band" aria-labelledby="w">
@@ -50,7 +48,7 @@ const told = [
           <p>We wanted the drone to be an assistant that works up there on its own, and leaves people free for everything else. It had three jobs.</p>
         </div>
       </div>
-      <ul class="tasks">{tasks.map(([img, name, text]) => <li><img src={`${base}/film/${img}.webp`} width="900" height="600" alt="" loading="lazy" /><h3>{name}</h3><p>{text}</p></li>)}</ul>
+      <ul class="tasks">{tasks.map(([img, name, text]) => <li><img src={`${base}/film/${img}.webp`} width="960" height="540" alt="" loading="lazy" /><h3>{name}</h3><p>{text}</p></li>)}</ul>
     </section>
 
     <section class="band" aria-labelledby="p">

@@ -33,7 +33,7 @@ npm run dev
 - `src/pages/open-source.astro` tells the stories behind the merged pull requests, with two small demos (`TwoDoors.astro` and `Toppings.astro`).
 - `src/pages/book.astro` asks for a call. The hours I'm free are in `src/data/meet.ts`. Put a booking link there and the button goes to it instead.
 - The AnimaGo page has a demo that names the animal in a photo and cuts it out (`src/components/CatchDemo.astro`). How it was made and tested is in `animago/`.
-- The two short films are drawn with code in `film/`, music included. `node film/render.mjs drone` (or `ticketdude`) makes the video again. It needs ffmpeg and Python with NumPy.
+- The two short films in `film/` are paper puppets drawn with code, twelve pictures a second, with the music and noises made in `film/music.py`. `node film/render.mjs drone` (or `ticketdude`) makes the video again. It needs ffmpeg and Python with NumPy.
 - `src/pages/sleep-game.astro` is Beat my sleep model. The model behind it is in `sleep/`.
 - `src/scripts/main.ts` runs the theme switch, the reading-time picker and the live pull request status.
 - `src/styles/site.css` has both color themes and the project colors at the top.

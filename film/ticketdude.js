@@ -1,95 +1,87 @@
-// Ticketdude at a conference, in under a minute.
-import { C, H, W, box, caption, clamp, dot, g, io, line, mix, out, person, pop, qr, say, seg, shape, tick } from './kit.js';
+// Ticketdude, as one bad morning and one good one.
+import { C, FELL, H, W, at, back, c, camera, clamp, clock, cut, floor, frame, io, keep, keys, mix, nudge, out, oval, pen, pin, puppet, qr, random, rect, seg, strips, tape, write } from './kit.js';
+export const pictures = { real: '/public/img/td-checkin.webp' };
 export const length = 54;
-const looks = [[C.bright, C.navy, '#c98d63', '#2a1512', false], [C.leaf, C.dark, '#a8703f', '#1b0f0c', true], [C.blue, C.dark, '#e0ab84', '#8f5c33', false], [C.gold, C.navy, '#7b4a2c', '#1b0f0c', true], [C.kraft, C.blue, '#c98d63', '#2a1512', true], [C.red, C.dark, '#e8bd98', '#c98d63', false]];
-const who = (n, more = {}) => { const [shirt, legs, skin, hair, long] = looks[((n % 6) + 6) % 6]; return person({ shirt, legs, skin, hair, long, ...more }); };
-const wipe = (id, p, inner) => (p <= 0 ? '' : p >= 1 ? inner : `<clipPath id="${id}"><path d="M0 0h${(W + 260) * p}l-260 ${H}H0z"/></clipPath><g clip-path="url(#${id})">${inner}</g>`);
-const phone = (w, h, inner, screen = C.paper) => box(-w / 2, -h / 2, w, h, C.ink, 46) + box(-w / 2 + 16, -h / 2 + 16, w - 32, h - 32, screen, 32) + box(-48, -h / 2 + 28, 96, 14, C.ink, 7) + inner;
-const pass = (name = 'Asha', seed = 7) => shape('M-190-250h380a22 22 0 0 1 22 22v300a26 26 0 0 0 0 52v104a22 22 0 0 1-22 22h-380a22 22 0 0 1-22-22V124a26 26 0 0 0 0-52v-300a22 22 0 0 1 22-22z', C.paper) + shape('M-190-250h380a22 22 0 0 1 22 22v62h-424v-62a22 22 0 0 1 22-22z', C.gold) + say(0, -192, 'Your ticket', 44, C.ink, { anchor: 'middle' }) + qr(-105, -138, 210, C.ink, seed) + line('M-176 98h352', C.kraft, 5, 'stroke-dasharray="4 16"') + say(0, 188, name, 60, C.ink, { anchor: 'middle' });
 
-/* 1. Three things in three places */
-function mess(t) {
-  const join = io(seg(t, 8.6, 10)), k = (n) => pop(seg(t, 4.2 + n * 0.75, 4.8 + n * 0.75)), sway = (n) => Math.sin(t * 1.9 + n * 2) * 7;
-  const hall = 1 - io(seg(t, 3.4, 4.2)); let s = box(0, 0, W, H, C.cream);
-  s += g(0, (1 - hall) * 900, box(-20, 930, W + 40, 200, C.tan) + box(420, 430, 1080, 500, C.kraft) + shape('M360 440L960 215l600 225z', C.dark) + box(500, 560, 130, 370, C.paper) + box(700, 560, 130, 370, C.paper) + box(1090, 560, 130, 370, C.paper) + box(1290, 560, 130, 370, C.paper) + box(868, 640, 184, 290, C.ink, 6)
-    + g(960, 500, box(-330, -52, 660, 104, C.bright, 8) + say(0, 20, 'Conference today', 62, C.paper, { anchor: 'middle' }), pop(seg(t, 0.9, 1.5)))
-    + [0, 1, 2, 3, 4, 5, 6].map((n) => { const x = mix(n % 2 ? W + 120 + n * 90 : -120 - n * 90, 420 + n * 175, out(seg(t, 0.4 + n * 0.12, 3 + n * 0.1))); return g(x, 985, who(n, { walk: t < 3 + n * 0.1 ? t * 8 + n : null, face: n % 2 ? -1 : 1 }), 0.92); }).join(''));
-  const at = (n, x) => [mix(x, 960, join), mix(610 + sway(n), 600, join), (1 - join * 0.9) * k(n), sway(n + 1) * 0.6 * (1 - join)];
-  const card = (n, x, inner, label) => { const [a, b, z, r] = at(n, x); return g(a, b, inner + say(0, 262, label, 50, C.ink, { anchor: 'middle' }), z, r); };
-  if (t > 4) s += card(0, 390, box(-190, -180, 380, 340, C.leaf, 14) + box(-166, -120, 332, 256, C.paper, 4) + [0, 1, 2, 3].map((r) => line(`M-166 ${-56 + r * 64}h332`, C.tan, 5)).join('') + line('M-60-120v256M60-120v256', C.tan, 5) + [0, 1, 2, 3, 4].map((r) => box(-146, -100 + r * 52, 66, 16, C.kraft, 4) + box(-40, -100 + r * 52, 80, 16, C.tan, 4)).join(''), 'Sales in one place')
-    + card(1, 960, box(-150, -205, 300, 380, C.brown, 14) + box(-128, -170, 256, 324, C.paper, 4) + box(-54, -226, 108, 50, C.ink, 10) + [0, 1, 2, 3, 4].map((r) => box(-106, -124 + r * 54, 30, 30, 'none', 5, `stroke="${C.ink}" stroke-width="5"`) + box(-58, -116 + r * 54, 150 - (r * 37) % 60, 15, C.kraft, 4)).join('') + line('M-102-112l12 13 24-30M-102-4l12 13 24-30', C.bright, 8), 'A list at the door')
-    + card(2, 1530, box(-210, -150, 420, 290, C.gold, 10) + box(-188, -128, 376, 246, C.paper, 4) + box(-110, -84, 220, 24, C.red, 6) + box(-140, -28, 280, 13, C.tan, 6) + box(-110, 6, 220, 13, C.tan, 6) + dot(112, 74, 34, C.bright) + line('M-130 82h120', C.ink, 6), 'Certificates in another');
-  const logo = pop(seg(t, 9.7, 10.3));
-  if (logo) s += g(960, 640, dot(0, 0, 1300 * out(seg(t, 9.7, 10.5)), C.red));
-  if (logo) s += g(960, 640, shape('M-420-150h840a30 30 0 0 1 30 30v66a54 54 0 0 0 0 108v66a30 30 0 0 1-30 30h-840a30 30 0 0 1-30-30v-66a54 54 0 0 0 0-108v-66a30 30 0 0 1 30-30z', C.gold) + say(0, 46, 'Ticketdude', 146, C.red, { font: 'fell', anchor: 'middle' }), logo, (1 - logo) * -8);
-  return s;
-}
-/* 2. Buying */
-function buy(t) {
-  const typed = (text, a) => text.slice(0, Math.round(text.length * seg(t, a, a + 0.8))), paid = seg(t, 18.1, 18.5), up = out(seg(t, 13.1, 13.9)), leave = io(seg(t, 18.7, 19.7));
-  const row = (y, label, value, ok) => say(-196, y, label, 30, C.brown, { weight: 500 }) + box(-196, y + 14, 392, 66, '#fff', 12, `stroke="${C.tan}" stroke-width="4"`) + say(-176, y + 60, value, 36, C.ink) + tick(160, y + 47, 21, ok);
-  let s = box(0, 0, W, H, C.navy) + box(0, 985, W, 100, C.blue);
-  s += g(430, 985, who(1, { left: 14, right: -46, bendR: -92, held: g(0, 0, box(-22, -36, 44, 72, C.ink, 8) + box(-17, -29, 34, 58, C.gold, 3), 1, 138) }), 2.05);
-  s += g(1080, 625 + (1 - up) * 900, phone(480, 780, say(-196, -262, 'Get a ticket', 48, C.ink) + row(-190, 'Name', typed('Asha', 14.1), seg(t, 15, 15.3)) + row(-54, 'IEEE member number', typed('9 4 1 0 2 7', 15.1), seg(t, 16.2, 16.6)) + g(0, 100, box(-196, -14, 392, 66, C.gold, 12) + say(0, 32, 'Member price', 36, C.ink, { anchor: 'middle' }), pop(seg(t, 16.5, 16.9)))
-    + g(0, 250, box(-196, -52, 392, 104, paid ? C.leaf : C.bright, 18) + say(0, 16, paid ? 'Paid' : 'Pay by card', 46, '#fff', { anchor: 'middle' }), 1 - 0.07 * Math.sin(seg(t, 17.8, 18.2) * Math.PI))));
-  s += g(mix(1080, 1570, leave), 640 - Math.sin(leave * Math.PI) * 120, pass(), 0.98 * pop(seg(t, 18.6, 19.3)), mix(-14, 5, leave) + Math.sin(t * 2) * 1.500);
-  return s;
-}
-/* 3. The door */
-function door(t) {
-  const start = 21.8, each = 0.7, n = (t - start) / each, done = clamp(Math.floor(n), 0, 11), beat = n - Math.floor(n), run = n > 0 && n < 11.5;
-  let s = box(0, 0, W, H, C.cream) + box(0, 985, W, 100, C.tan) + box(1380, 330, 460, 655, C.dark, 10) + box(1412, 362, 396, 623, C.gold) + g(1610, 300, box(-190, -46, 380, 92, C.bright, 10) + say(0, 19, 'Main hall', 54, C.paper, { anchor: 'middle' }));
-  const pace = clamp(done + io(seg(beat, 0.42, 1)), 0, 11), moving = run && n < 11 && beat > 0.42;
-  for (let i = 13; i >= -1; i--) { const x = 1000 - (i - pace) * 300; if (x < -120 || x > 1660) continue; const past = x > 1010, o = 1 - seg(x, 1540, 1640); s += g(x, 985, who(i + 2, { walk: moving ? t * 9 + i : null, right: past ? -14 : -50, bendR: past ? 0 : -76, held: past ? '' : g(0, 0, box(-21, -34, 42, 68, C.ink, 8) + box(-16, -28, 32, 56, C.paper, 3) + qr(-12, -12, 24, C.ink, i + 9), 1, 126) }), 1.24, 0, o); }
-  // The desk stands in front, with a scanner on it.
-  s += box(1130, 800, 250, 185, C.red, 10) + box(1112, 782, 286, 30, C.ink, 8) + say(1255, 912, 'Check-in', 48, C.paper, { anchor: 'middle' }) + g(1318, 782, box(-14, -46, 28, 46, C.ink, 6) + box(-52, -82, 92, 50, C.ink, 14) + box(-58, -75, 12, 36, C.gold, 4));
-  if (run) s += shape('M1258 725l-72-46v92z', C.gold, `opacity="${n < 11 ? 0.75 * Math.sin(Math.min(1, beat / 0.42) * Math.PI) : 0}"`);
-  if (n > 0) s += tick(1000, 540 - 20 * out(beat), 54, n < 11.2 ? Math.min(1, Math.max(0, beat - 0.14) * 5) * (1 - seg(beat, 0.8, 1)) : 1);
-  const p = pop(seg(t, 21.2, 21.8));
-  s += g(330, 420, box(-220, -170, 440, 300, C.navy, 26) + say(0, -96, 'Checked in', 46, C.gold, { anchor: 'middle' }) + g(0, 40, say(0, 0, String(373 + done), 170, C.paper, { anchor: 'middle', weight: 700 }), 1 + (run ? 0.07 * (1 - out(Math.min(1, beat * 2.500))) : 0)) + say(0, 98, 'of 460 registered', 38, C.tan, { anchor: 'middle', weight: 500 }), p);
-  return s;
-}
-/* 4. A change of room */
-function change(t) {
-  let s = box(0, 0, W, H, C.green) + box(0, 1000, W, 100, C.leaf);
-  const sent = seg(t, 32.2, 33);
-  for (let i = 0; i < 6; i++) { const x = 760 + i * 200, hit = 32.7 + i * 0.13, on = seg(t, hit, hit + 0.3), away = io(seg(t, 35.4, 37.2)) * 1500; s += g(x + away, 1000, who(i, { walk: away > 0 ? t * 9 + i : null, left: 14, right: -44, bendR: -92, held: g(0, 0, box(-24, -40, 48, 80, C.ink, 8) + box(-18, -32, 36, 64, on ? C.gold : C.paper, 3), 1, 136) }), 1.12) + g(x + 40 + away, 600 - (i % 2) * 34, shape('M-74-66h148a18 18 0 0 1 18 18v66a18 18 0 0 1-18 18h-50l-24 30-24-30h-50a18 18 0 0 1-18-18v-66a18 18 0 0 1 18-18z', C.paper) + say(0, 2, 'Hall B', 44, C.bright, { anchor: 'middle' }), pop(on)); }
-  s += g(330, 1000, person({ shirt: C.bright, legs: C.navy, cap: C.gold, left: 12, right: -76, bendR: -40, held: '' }), 1.9);
-  s += g(330, 330, box(-220, -84, 440, 150, C.navy, 22) + say(0, -20, 'Room change', 44, C.gold, { anchor: 'middle' }) + say(0, 38, sent ? 'Sent to everyone' : 'Hall A to Hall B', 40, C.paper, { anchor: 'middle', weight: 520 }), pop(seg(t, 31.2, 31.8)));
-  for (let k = 0; k < 3; k++) { const p = seg(t, 32.1 + k * 0.22, 33.1 + k * 0.22); if (p > 0 && p < 1) s += `<path d="M${520 + p * 900} ${430}a${60 + p * 420} ${60 + p * 420} 0 0 1 0 ${340}" fill="none" stroke="${C.gold}" stroke-width="12" stroke-linecap="round" opacity="${(1 - p) * 0.8}"/>`; }
-  return s;
-}
-/* 5. Certificates */
-const names = ['Asha', 'Daniel', 'Mei', 'Omar', 'Priya', 'Lucas'];
-const certificate = (name) => box(-190, -132, 380, 264, C.paper, 8) + box(-174, -116, 348, 232, 'none', 4, `stroke="${C.gold}" stroke-width="6"`) + say(0, -58, 'Certificate', 40, C.red, { font: 'fell', anchor: 'middle' }) + say(0, 16, name, 62, C.ink, { font: 'fell', anchor: 'middle' }) + box(-110, 42, 220, 9, C.tan, 4) + dot(112, 76, 26, C.bright) + shape('M98 92l-8 40 22-14 22 14-8-40z', C.bright);
-function certs(t) {
-  let s = box(0, 0, W, H, C.tan) + box(0, 1000, W, 100, C.kraft);
-  for (let i = 0; i < 6; i++) {
-    const x = 330 + i * 255, a = 38.7 + i * 0.32, p = io(seg(t, a, a + 0.9)), got = seg(t, a + 0.8, a + 1.1);
-    s += g(x, 1000, who(i, { left: mix(14, 146, got), right: mix(-14, -146, got) }), 1.05);
-    if (p > 0) s += g(mix(960, x, p), mix(260, 590 + Math.sin(t * 3 + i) * 5, p) - Math.sin(p * Math.PI) * 60, certificate(names[i]), mix(0.2, 0.62, p), mix(-30, (i % 2 ? 3 : -3), p));
-  }
-  s += g(960, 285, box(-250, -44, 500, 88, C.ink, 22) + box(-206, 6, 412, 14, C.gold, 7), pop(seg(t, 37.8, 38.4)));
-  return s;
-}
-/* 6. What it adds up to */
-function sums(t) {
-  const all = [['100,000+', 'tickets sold'], ['75,000+', 'people checked in'], ['40+', 'organizers']]; let s = box(0, 0, W, H, C.gold);
-  all.forEach(([big, small], i) => { const p = out(seg(t, 44.1 + i * 0.35, 44.8 + i * 0.35)); s += g(110, 390 + i * 250 + (1 - p) * 60, say(0, 0, big, 190, C.red, { weight: 700, space: -0.04 }) + say(1010, 0, small, 74, C.ink), 1, 0, p); });
-  return s;
-}
-function ending(t) {
-  const o = (a) => out(seg(t, a, a + 0.5));
-  return box(0, 0, W, H, C.red) + g(1450, 560 + Math.sin(t * 2) * 8, pass('You', 19), 1.32 * pop(seg(t, 49.4, 50)), 7) + say(110, 480, 'Ticketdude', 190, C.paper, { font: 'fell', o: o(49.2) }) + say(114, 610, 'One place for the whole event.', 58, C.gold, { o: o(49.7) }) + say(114, 730, 'ticketdude.app', 50, C.paper, { weight: 500, o: o(50.1) });
-}
-export const caps = [
-  [0.4, 3.9, 'Running a conference is a lot of work.'], [4.1, 8.8, 'Everything lives somewhere else.'], [10.3, 12.8, 'Ticketdude keeps it together.', C.paper],
-  [13.1, 20.4, 'Someone buys a ticket, and gets a code.', C.paper], [20.8, 29.9, 'On the day, staff scan it at the door.'], [30.5, 36.9, 'If plans change, everyone hears about it.', C.paper],
-  [37.4, 43.3, 'Afterward, everyone who came gets a certificate.'], [43.8, 48.8, 'So far:'],
+/* People */
+const curls = (color, n) => (k) => { const all = [[-34, -84, 27], [-8, -106, 28], [24, -106, 26], [46, -86, 20], [-46, -56, 26], [-48, -26, 24]]; if (!k) all.forEach(([x, y, r], i) => cut(oval(x, y, r), color, { seed: n + i, up: 0.6 })); else [[-14, -92, 22], [14, -96, 22], [36, -86, 17]].forEach(([x, y, r], i) => cut(oval(x, y, r), color, { seed: n + i, up: 0.4 })); };
+const lanyard = (body) => { pen(`M-16 ${-body + 4}L6 ${-body + 74}L24 ${-body + 4}`, C.gold, 6); at(6, -body + 72, () => cut(rect(-17, 0, 34, 42), C.white, { up: 0.6 })); };
+const meera = { name: 'meera', skin: '#b27a4c', top: C.leaf, bottom: C.navy, tall: 1.02, wide: 0.92, nose: 1.2, glasses: C.bright, hair: curls('#2b1a16', 'mc'), chest: lanyard };
+const asha = { name: 'asha', skin: '#a56b40', top: C.mustard, bottom: '#6b3b52', tall: 0.95, wide: 0.9, nose: 0.9, hair: (k) => { if (k) cut('M-40 -40Q-48 -112 8 -108Q56 -104 50 -62Q34 -92 8 -84Q-18 -78 -28 -36z', '#20130f'); else { cut('M-40 -60L-14 -60Q-26 30 -44 96Q-58 104 -62 92Q-52 20 -40 -60z', '#20130f'); cut(oval(-53, 88, 9, 7), C.bright, { up: 0.4 }); } } };
+const crowd = [asha,
+  { name: 'sam', skin: '#e0b08a', top: C.blue, bottom: C.brown, tall: 1.2, wide: 0.85, nose: 1.9, hair: (k) => k && cut('M-38 -60Q-44 -100 -6 -108Q40 -124 56 -92Q30 -86 20 -80Q-10 -84 -24 -54z', '#a0562c'), brows: '#7a3f1f' },
+  { name: 'harjit', skin: '#b57c4e', top: '#efe3c8', bottom: C.navy, tall: 1.05, wide: 1.1, belly: 0.5, nose: 1.5, hair: (k) => { if (k) { cut('M-44 -56Q-58 -104 -10 -122Q46 -130 56 -84L50 -64Q10 -96 -44 -56z', C.bright); cut('M-40 -66Q0 -118 52 -96L54 -84Q8 -100 -42 -56z', '#d2554a', { up: 0.4 }); } }, beard: () => cut('M-34 -2Q-32 26 -6 20Q4 14 26 18Q44 16 46 6Q52 60 12 66Q-30 60 -34 -2z', '#2b1a16', { up: 0.6 }) },
+  { name: 'ruth', skin: '#efc7a6', top: C.pink, bottom: C.dark, skirt: C.green, tall: 0.8, wide: 1.1, nose: 1.2, glasses: C.navy, brows: '#cfcac0', hair: (k) => { if (k) cut('M-42 -40Q-50 -108 8 -106Q58 -102 52 -60Q30 -88 6 -84Q-22 -76 -28 -34z', '#cfcac0'); else cut(oval(-26, -112, 22), '#cfcac0'); } },
+  { name: 'kofi', skin: '#5f3b26', top: C.gold, bottom: C.blue, tall: 1.12, wide: 1.05, nose: 1.4, hair: (k) => !k && cut(oval(-2, -74, 66, 58), '#17100d'), },
+  { name: 'noor', skin: '#c48f62', top: '#6b3b52', bottom: C.ink, tall: 0.92, wide: 0.95, nose: 0.9, hair: (k) => { if (!k) cut('M-52 -50Q-54 -114 8 -112Q62 -110 58 -46Q60 10 40 34L-52 40Q-46 0 -52 -50z', C.sky); else cut('M-38 -40Q-46 -112 10 -110Q60 -106 54 -54Q46 -90 10 -88Q-22 -84 -26 -40L-30 6L-46 10z', C.sky, { up: 0.5 }); } },
+  { name: 'leo', skin: '#d9a273', top: C.green, bottom: '#8d8a85', tall: 1.0, wide: 1.25, belly: 0.9, nose: 1.6, beard: () => cut('M-20 14Q0 22 8 16Q26 8 46 14Q46 56 14 58Q-18 52 -20 14z', '#7a4a26', { up: 0.6 }) },
+  { name: 'ines', skin: '#c9976b', top: C.bright, bottom: C.navy, tall: 1.08, wide: 0.82, nose: 1.1, hair: (k) => { if (k) cut('M-38 -40Q-46 -106 8 -106Q54 -104 52 -70L-2 -72Q-26 -70 -28 -34z', '#3a2018'); else cut('M-44 -70Q-40 -112 0 -104L-20 -20L-46 -14z', '#3a2018'); } }];
+const phone = (lit = C.sky, seed = 0) => (n) => { if (!n) at(4, 12, () => { cut(rect(-17, -34, 34, 58), C.ink, { up: 0.8 }); cut(rect(-13, -28, 26, 46), lit, { up: 0, rough: 0.6 }); if (lit === C.white) qr(-11, -17, 22, seed + 4); }, { r: 12 }); };
+/** Half cat, half opinion. */
+const cat = (x, y, { s = 1, flip = 1, paw = 0, shut = false } = {}) => at(x, y, () => { const fur = '#d98f45'; pen('M-58 -14Q-112 -20 -98 -72Q-94 -92 -78 -86', fur, 17, { rough: 0.6 }); cut('M-62 0Q-74 -74 -14 -86Q46 -84 48 0z', fur, { seed: 'cat' }); for (const k of [-44, -26, -8]) pen(`M${k} -${k === -8 ? 82 : 70}L${k + 4} -44`, '#b06a28', 6, { seed: k });
+  at(30, -96, () => { cut([[-34, -20], [-30, -56], [-6, -34]], fur); cut([[34, -20], [32, -56], [8, -34]], fur); cut(oval(0, -10, 40, 32), fur); if (shut) { pen('M-20 -12Q-13 -6 -6 -12', C.ink, 4); pen('M8 -12Q15 -6 22 -12', C.ink, 4); } else for (const e of [-13, 15]) { cut(oval(e, -13, 8, 9), '#e8e6a0', { up: 0.1, step: 4 }); c.fillStyle = C.ink; c.fillRect(e - 1 + 2, -20, 4, 14); } cut([[-5, 0], [7, 0], [1, 7]], C.pink, { up: 0.2 }); pen('M1 7Q-6 15 -13 9M1 7Q8 15 15 9', C.ink, 3); pen('M-24 2L-52 -2M-24 8L-50 12M26 2L54 -2M26 8L52 12', C.ink, 2); }, { r: paw ? 6 : 0 });
+  at(34, -34, () => cut('M-10 -6Q0 -16 11 -6L12 34Q0 46 -12 34z', fur, { up: 0.8 }), { r: -paw * 100 }); }, { s, sx: flip, live: 'cat' });
+const desk = (x, y, w = 420) => { cut(rect(x - w / 2 + 14, y, w - 28, 190), C.red, { up: 1.2 }); cut(rect(x - w / 2, y - 14, w, 26), C.dark, { up: 1.2 }); };
+const mug = (x, y, r = 0) => at(x, y, () => { pen('M22 -40Q50 -38 44 -20Q38 -6 20 -10', C.white, 9); cut([[-26, -54], [26, -54], [21, 0], [-21, 0]], C.white); cut(rect(-20, -34, 40, 9), C.bright, { up: 0.1 }); }, { r });
+
+/* Scenes */
+const wait = (t) => camera(...keys(t, [[0, 800, 450, 1], [2.6, 800, 450, 1.02], [3, 1010, 470, 1.42]]), () => { keep('foyer', -100, -100, 1800, 1100, 1.4, () => { cut(rect(-300, -300, 2300, 1900), '#c9ab86', { up: 0, rough: 0 }); cut(rect(-300, 740, 2300, 700), '#7f6a5a', { up: 0.6, rough: 1.5 }); cut(rect(760, 150, 640, 596), C.navy); });
+  cut(rect(784, 176, 284, 568), '#a7c4cf', { up: 0.1 }); cut(rect(1092, 176, 284, 568), '#a7c4cf', { up: 0.1 });
+  c.save(); c.beginPath(); c.rect(784, 176, 592, 566); c.clip(); [4, 1, 6, 3, 2, 5, 7].forEach((n, i) => puppet(790 + i * 94, 800 - (i % 2) * 40, crowd[n], { s: 0.95, flip: i % 2 ? 1 : -1, near: [i % 3 === 0 ? 120 + Math.sin(t * 9 + i) * 14 : 10, 20], mouth: ['flat', 'smile', 'oh', 'flat'][i % 4], eye: Math.sin(t * 1.3 + i) > 0 ? 1 : -0.6, still: false, lean: Math.sin(t * 2 + i) * 2 })); c.restore();
+  cut(rect(1068, 150, 24, 596), C.navy); cut(rect(1052, 440, 12, 90), C.gold, { up: 0.8 }); cut(rect(1096, 440, 12, 90), C.gold, { up: 0.8 });
+  for (const x of [820, 1130]) pen(`M${x} 260L${x + 90} 210M${x} 310L${x + 60} 276`, '#ffffff', 5, { seed: x }); clock(610, 270, 92, 8 + 52 / 60 + t / 60);
+  puppet(400, 830, meera, { s: 1.12, near: [38, 100], far: [30, 96], brow: -0.9, mouth: 'wave', eye: t % 1.6 < 0.9 ? 1 : 0.2, eyeY: t > 1.6 && t < 2.6 ? -0.8 : 0 }); desk(380, 712, 520); mug(560, 700); cut(rect(230, 670, 130, 30), C.white, { seed: 's1' }); cut(rect(222, 652, 126, 22), C.paper, { seed: 's2' }); });
+const mess = (t) => { floor(C.red, 4); const slap = (a, x, y, r, fn) => { const p = seg(t, a, a + 0.25); if (p > 0) at(x, y - (1 - p) * 90, fn, { r: r + (1 - p) * 8, s: 1 + (1 - p) * 0.25 }); };
+  slap(4.8, 520, 420, -7, () => { cut(rect(-330, -240, 660, 480), C.white, { up: 1.6, step: 14 }); cut(rect(-330, -240, 660, 60), C.leaf, { up: 0.1 }); write('ticket sales FINAL v3 (2)', -306, -198, 50, { color: C.white }); for (let y = -130; y < 230; y += 50) pen(`M-322 ${y}L322 ${y}`, '#b9c3b4', 2.5, { seed: y }); for (const x of [-150, 40, 190]) pen(`M${x} -178L${x} 232`, '#b9c3b4', 2.5, { seed: x }); ['asha', 'sam ??', 'harjit', 'asha again?', 'ruth', 'kofi x2'].forEach((n, i) => { write(n, -308, -142 + i * 50, 42); write(['paid', 'maybe', 'paid', '#REF!', 'paid', 'ask'][i], -130, -142 + i * 50, 42, { color: i % 2 ? C.bright : C.leaf }); }); });
+  slap(6.6, 1040, 480, 5, () => { cut(rect(-240, -320, 480, 660), C.paper, { up: 1.8, step: 14 }); write('GUEST LIST', -200, -250, 70); ['Kofi', 'Ruth', 'Ines', 'Leo', 'Noor', 'Sam'].forEach((n, i) => { pen(`M-200 ${-206 + i * 76}h34v34h-34z`, C.ink, 4, { seed: i }); write(n, -146, -174 + i * 76, 60); if (i === 2) pen('M-150 -40L-40 -46', C.ink, 5); }); write('+ some others', -146, 292, 46, { color: C.bright });
+    const k = io(seg(t, 9, 9.8)); if (k) at(120, -90, () => { c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.82; cut('M-120 -60Q-60 -140 40 -110Q170 -90 150 20Q180 130 60 170Q10 260 -50 160Q-170 130 -140 30Q-190 -10 -120 -60z', '#8a5a34', { up: 0, rough: 3 }); cut('M-70 -40Q-20 -84 50 -60Q110 -30 90 40Q60 100 0 90Q-80 80 -70 -40z', '#7a4a28', { up: 0, rough: 3 }); }, { s: k * 1.12 }); });
+  slap(5.9, 330, 742, 8, () => { cut(rect(-130, -110, 260, 220), C.gold, { up: 1.3 }); write('certificates', -108, -36, 52); write('where??', -90, 34, 70, { color: C.bright }); });
+  if (t > 7.6) at(1330, 330, () => { cut(oval(0, 0, 84), C.white, { up: 1.8 }); if (t < 9) cut(oval(0, 0, 66), '#6b4126', { up: 0 }); else cut(oval(0, 0, 66), '#e7ddc8', { up: 0 }); pen('M78 -26Q136 -34 132 6Q126 38 80 26', C.white, 17); }, { r: t > 8.8 ? -24 : 0, s: 1, live: t > 8.7 && t < 9.4 ? 'mug' : '' });
+  if (t > 9) pen('M1270 380Q1220 400 1160 392', '#7a4a28', 26, { p: seg(t, 9, 9.3), rough: 2 }); };
+const face = (t) => { floor('#6b3b52', 6); puppet(760, 1500, meera, { s: 2.9, near: t < 11.7 ? [152, 40] : [34, 70], far: [30, 60], tip: t < 11.7 ? 8 : 0, brow: -1, mouth: t < 11.7 ? 'wave' : 'oh', eyeY: t < 11.7 ? 0.9 : 0, eye: t < 11.7 ? 0.7 : 0.2, blink: frame % 17 < 2 }); if (t > 11 && t < 11.7) for (const x of [590, 980]) pen(`M${x} 340q-22 34 0 46q22 -12 0 -46z`, C.sky, 9, { seed: x }); };
+const rewind = (t) => { const p = seg(t, 12.8, 14.2); mess(mix(10.4, 4.7, p)); if (p < 1) { c.save(); c.globalAlpha = 0.2; c.fillStyle = '#fff'; for (let i = 0; i < 5; i++) c.fillRect(0, (random(frame * 7 + i)() * H) | 0, W, 5 + i * 3); c.restore(); at(1430, 110, () => { for (const x of [0, 58]) cut([[x, 0], [x - 58, -38], [x - 58, 38]].map(([a, b]) => [a - 58 + (a - x) * -2, b]), C.white); }, { live: 'rw' }); } if (t > 14.2) at(800, 450, stub, { s: 1.5 - back(seg(t, 14.2, 14.5)) * 0.5, r: -5 }); };
+const stub = () => { cut('M-400 -160L400 -160L400 -54A54 54 0 0 0 400 54L400 160L-400 160L-400 54A54 54 0 0 0 -400 -54z', C.gold, { up: 2.4 }); pen('M-300 -140L-300 140', C.mustard, 5, { dash: 2 }); pen('M-352 -134L-352 134', C.mustard, 3); write('Ticketdude', 30, 40, 134, { font: FELL, align: 'center', color: C.red }); };
+const room = () => keep('room', -200, -200, 2000, 1300, 1.3, () => { cut(rect(-400, -400, 2500, 2000), '#8aa39a', { up: 0, rough: 0 }); for (let x = -180; x < 1800; x += 96) cut(rect(x, -300, 34, 1100), '#93aca3', { up: 0, seed: x }); cut(rect(-400, 740, 2500, 700), '#a67c56', { up: 0.8, rough: 1.5 }); cut(oval(760, 830, 640, 70), '#b9594b', { up: 0.2 }); cut(oval(760, 828, 560, 52), '#d9a08c', { up: 0 });
+  cut(rect(1210, 470, 16, 340), C.dark); cut([[1160, 380], [1276, 380], [1320, 490], [1116, 490]], C.gold, { up: 1.2 }); });
+const sofa = () => { cut('M380 420Q760 380 1130 420L1130 700L380 700z', '#3f5f8f', { up: 1.3 }); cut(rect(400, 610, 710, 150), '#4a6da0', { up: 1.1 }); cut('M330 520Q400 500 420 560L420 770L330 770z', '#38508a', { up: 1.3 }); };
+const arm = () => cut('M1090 560Q1120 500 1180 520L1180 770L1090 770z', '#38508a', { up: 1.4 });
+const sofaShot = (t) => { const zoom = t > 38 ? [760, 430, 1.12] : keys(t, [[14.9, 760, 500, 1.1], [17.4, 770, 510, 1.18]]); camera(...zoom, () => { room(); const later = t > 38; if (!later) cut(rect(560, 130, 220, 170), C.brown); if (!later) cut(rect(580, 150, 180, 130), C.sky, { up: 0.2 }); if (!later) pen('M590 268L640 200L680 240L712 190L752 268', C.green, 7);
+  if (later) { const p = back(seg(t, 39.2, 39.6)); at(620, 215, () => award('Asha', 1), { s: p, r: -2 }); const q = back(seg(t, 41.3, 41.6)); at(930, 262, () => award('Cat', 0.62), { s: q, r: 3 }); }
+  sofa(); const swat = t > 21.2 && t < 23 ? Math.max(0, Math.sin((t - 21.2) * 9)) : 0;
+  puppet(690, 790, asha, { s: 1.12, drop: 62, legs: [[82, 82], [76, 78]], near: later ? [20, 60] : [40, 92], far: later ? [130, 14] : [34, 88], hold: later ? null : phone(t > 21 ? C.white : C.sky, 2), mouth: later ? 'grin' : t > 21.2 ? 'oh' : 'smile', eyeY: later ? -0.8 : 0.7, brow: later ? 0.4 : 0, eye: 0.8, blink: frame % 31 < 2 }); cat(970, 632, { s: 1.15, flip: -1, paw: swat, shut: !swat && (later ? t < 41.2 : true) }); arm(); }); };
+const award = (name, s) => at(0, 0, () => { cut(rect(-190, -130, 380, 260), C.mustard, { up: 1.5 }); cut(rect(-168, -108, 336, 216), C.white, { up: 0.1 }); write('Certificate', 0, -50, 54, { font: FELL, align: 'center', color: C.red }); write(name, 0, 28, 92, { align: 'center' }); pen('M-80 52L80 48', C.ink, 3); cut(oval(112, 66, 25), C.bright, { up: 0.4 }); }, { s });
+const buy = (t) => { floor('#4a6da0', 2); const up = back(seg(t, 17.4, 17.8)), paid = t > 20.2; at(800, 480 + (1 - up) * 700, () => { cut('M150 520L560 1100L1000 700L420 180Q340 60 262 110Q238 150 268 220z', asha.skin, { up: 2 });
+  cut(rect(-270, -430, 540, 930), C.ink, { up: 2.4, rough: 1.5 }); cut(rect(-242, -396, 484, 870), C.white, { up: 0, rough: 1 }); write('Your details', -210, -310, 66, { font: FELL });
+  const field = (y, name, text, a, ok) => { write(name, -210, y, 38, { color: C.grey }); cut(rect(-212, y + 14, 420, 74), C.cream, { up: 0.3, seed: y }); write(text, -190, y + 70, 66, { p: seg(t, a, a + 0.5) }); if (t > ok) at(168, y + 50, () => { cut(oval(0, 0, 27), C.leaf, { up: 0.5 }); pen('M-12 0L-3 11L14 -11', C.white, 7); }, { s: back(seg(t, ok, ok + 0.25)) }); };
+  field(-250, 'name', 'Asha', 17.9, 18.4); field(-120, 'IEEE member number', '9410 27', 18.5, 19.1); at(0, 58, () => { cut(rect(-212, -38, 424, 74), C.gold, { up: 0.8 }); write('member price!', 0, 18, 58, { align: 'center' }); }, { s: back(seg(t, 19.3, 19.6)), r: -2 });
+  const press = t > 19.95 && t < 20.2 ? 0.94 : 1; at(0, 190, () => { cut(rect(-212, -56, 424, 112), paid ? C.leaf : C.bright, { up: 0.9 * press }); write(paid ? 'paid' : 'pay by card', 0, 22, 72, { align: 'center', color: C.white }); }, { s: press });
+  if (paid) at(0, 300 - back(seg(t, 20.2, 20.6)) * 330, () => { cut(rect(-190, -240, 380, 480), C.gold, { up: 2.2 }); write('ASHA', 0, -164, 84, { align: 'center' }); cut(rect(-136, -140, 272, 272), C.white, { up: 0.2 }); qr(-112, -116, 224, 6); write('see you there', 0, 200, 54, { align: 'center', color: C.red }); }, { r: -5, live: 'tk', o: seg(t, 20.2, 20.3) }); }, { r: -4 }); };
+const order = [0, 1, 3, 2, 4, 6, 5, 7, 1, 2, 3]; const STEP = 0.64, IN = 24.1;
+const doors = (t) => { const n = Math.max(0, (t - IN) / STEP), k = Math.floor(n), f = n - k, pace = k + io(clamp((f - 0.45) / 0.55)); camera(...keys(t, [[22.8, 800, 450, 1], [30.4, 830, 460, 1.06]], (p) => p), () => { keep('foyer2', -100, -100, 1800, 1100, 1.2, () => { cut(rect(-300, -300, 2300, 1900), '#c9ab86', { up: 0, rough: 0 }); cut(rect(-300, 760, 2300, 700), '#7f6a5a', { up: 0.6, rough: 1.5 }); cut(rect(1330, 210, 260, 552), C.dark, { up: 1.4 }); cut(rect(1356, 236, 208, 526), '#f3cf7a', { up: 0 }); }); at(1460, 176, () => { cut(rect(-130, -44, 260, 78), C.bright, { up: 1.2 }); write('Hall A', 0, 20, 78, { align: 'center', color: C.white }); }, { r: -2 });
+    order.forEach((who, i) => { const x = 860 - (i - pace) * 250; if (x < -140 || x > 1480) return; const moving = f > 0.45, past = x > 905; puppet(x, 872 - (i % 2) * 6, crowd[who], { s: 1, walk: moving ? t * 12 + i * 2 : null, near: past ? [mix(12, 30, (i % 3) / 2), 14] : [62, 40], hold: past ? null : phone(C.white, i), mouth: past ? 'grin' : ['smile', 'flat', 'smirk'][i % 3], brow: past ? 0.3 : 0, blink: (frame + i * 9) % 34 < 2 });
+      if (who === 0) { cut([[x - 74, 640], [x - 14, 640], [x - 8, 730], [x - 82, 730]], C.blue, { up: 1 }); at(x - 46, 652, () => cat(0, 0, { s: 0.62 }), {}); cut([[x - 78, 664], [x - 12, 664], [x - 8, 734], [x - 84, 734]], C.blue, { up: 0.4, seed: 'bag' }); }
+      if (i === 5) at(x - 118, 866 - (moving ? Math.abs(Math.sin(t * 14)) * 10 : 0), () => { pen('M46 -52L128 -120', C.ink, 4); cut('M-54 -52Q0 -66 44 -50L42 -20L-52 -20z', '#8a5a34'); for (const q of [-44, -30, 22, 36]) cut(rect(q, -26, 11, 28), '#8a5a34', { up: 0.4, seed: q }); at(48, -58, () => { cut('M-24 -22Q4 -36 20 -16L46 -8Q48 8 22 8L-20 12z', '#8a5a34'); cut('M-22 -20L-34 14L-10 8z', '#5f3b20'); c.fillStyle = C.ink; c.beginPath(); c.arc(8, -10, 4, 0, 7); c.arc(45, -4, 5, 0, 7); c.fill(); }); pen('M-52 -48Q-74 -66 -70 -84', '#8a5a34', 9); }); });
+    puppet(1118, 850, meera, { s: 1.06, flip: -1, near: [72, 24], far: [26, 96], hold: (q) => { if (q) at(4, 22, () => { cut(rect(-15, -32, 30, 66), C.bright, { up: 0.8 }); cut(rect(-9, -28, 18, 22), C.gold, { up: 0 }); }, { r: -70 }); }, holdFar: (q) => q && mug(4, 34), mouth: 'grin', brow: 0.4, eye: 0.7 });
+    if (t > IN && f < 0.4 && k < order.length) { const h = f / 0.4; for (const r of [-50, -20, 10, 40]) at(972, 640, () => pen(`M0 ${-26 - h * 34}L0 ${-46 - h * 44}`, C.gold, 8, { seed: r }), { r: r - 6 }); write('beep', 930, 520 - h * 20, 66, { color: C.bright, r: -8 }); }
+    desk(1130, 716, 300); });
+  const seen = 374 + Math.min(order.length, k + 1) * (t > IN ? 1 : 0) - (t > IN ? 1 : 0), flip = t > IN && f < 0.2 ? Math.abs(Math.cos((f / 0.2) * Math.PI)) : 1; at(1190, 206, () => { cut(rect(-190, -140, 380, 300), C.navy, { up: 1.8 }); at(0, 0, () => cut(rect(-160, -108, 320, 176), C.white, { up: 0.5 }), { s: 1 }); at(0, -20, () => { c.scale(1, Math.max(0.15, flip)); write(String(seen), 0, 56, 188, { align: 'center' }); }); write('checked in, of 460', 0, 130, 50, { align: 'center', color: C.gold }); }, { r: -3, s: 0.74 }); };
+const leak = (t) => { const sent = 33.4, go = seg(t, 34.9, 37.4) * 1300; keep('hall', 0, 0, W, H, 1, () => { cut(rect(-300, -300, 2300, 1900), '#b8a7b5', { up: 0, rough: 0 }); cut(rect(-300, 748, 2300, 700), '#6d5968', { up: 0.8, rough: 1.5 }); cut('M330 0Q360 74 470 70Q560 96 620 40L640 -20L330 -20z', '#8f7c74', { up: 0.2, rough: 3 }); });
+  at(1360, 210, () => { cut(rect(-150, -56, 300, 104), t > 34 ? C.leaf : C.bright, { up: 1.4, seed: t > 34 }); write(t > 34 ? 'Hall B →' : 'Hall A', 0, 24, 80, { align: 'center', color: C.white }); }, { r: 2, s: t > 34 ? 1.15 - 0.15 * back(seg(t, 34, 34.3)) : 1 });
+  const drip = (t * 1.7) % 1; cut('M0 -16Q14 6 0 14Q-14 6 0 -16z'.replace(/^/, ''), C.sky, { up: 0 }); at(480, 90 + drip * drip * 640, () => cut('M0 -26Q20 6 0 18Q-20 6 0 -26z', '#6ea3bd', { up: 0.6 })); at(480, 850, () => { cut([[-74, -104], [74, -104], [56, 0], [-56, 0]], C.grey, { up: 1.4 }); cut(oval(0, -104, 74, 15), '#6ea3bd', { up: 0.2 }); if (drip < 0.25) for (const r of [-40, 0, 40]) at(0, -112, () => pen('M0 -12L0 -34', '#6ea3bd', 7, { seed: r }), { r }); });
+  [1, 2, 7, 4, 0, 5].forEach((who, i) => { const buzz = 33.9 + (i % 4) * 0.08, on = t > buzz, x = 680 + i * 158 + go * (1 - i * 0.02); if (x > 1760) return; puppet(x, 876 - (i % 2) * 14, crowd[who], { s: 0.95, flip: t < sent + 0.3 && i % 2 ? -1 : 1, walk: go > 0 ? t * 12 + i * 2 : null, near: on && !go ? [44, 88] : [10, 14], hold: on && !go ? phone(C.gold) : null, eyeY: t < 33 ? -1 : on && !go ? 0.8 : 0, eye: t < 33 ? -0.6 : 0.8, mouth: t < 33 ? 'oh' : 'smile', brow: t < 33 ? -0.4 : 0.2 }); if (on && t < 35) at(x + 30, 420 - (i % 2) * 50, () => { cut('M-62 -46L62 -48L64 24L16 26L2 50L-10 26L-64 24z', C.white, { up: 1 }); write('Hall B', 0, 8, 50, { align: 'center', color: C.leaf }); }, { s: back(seg(t, buzz, buzz + 0.25)), r: i % 2 ? 4 : -4 }); });
+  const tap = t > 33 && t < sent + 0.1; puppet(230, 868, meera, { s: 1.14, near: tap ? [50, 96 + Math.sin(t * 30) * 8] : [40, 92], far: t < 32.4 ? [128, 10] : [34, 90], hold: phone(C.gold), eyeY: t < 32.4 ? -1 : 0.6, eye: t < 32.4 ? 1 : 0.7, mouth: t < 32.4 ? 'oh' : t > 34.4 ? 'grin' : 'flat', brow: t < 32.4 ? -0.6 : 0.3 }); };
+const last = (t, pics) => { floor('#5c4030', 8); const p = back(seg(t, 43.2, 43.6)); if (p) at(1240, 470, () => { cut(rect(-262, -300, 524, 640), C.white, { up: 2.2 }); c.imageSmoothingQuality = 'high'; c.drawImage(pics.real, -236, -276, 472, 496); write('the real app', 0, 300, 66, { align: 'center' }); tape(0, -300, 3, 170); }, { r: 4 + (1 - p) * 8, s: 1.2 - p * 0.2 });
+  const roll = [['100,000+', 'tickets sold', 44.4], ['75,000+', 'people checked in', 45.3], ['40+', 'organizers', 46.2]]; const q = back(seg(t, 43.8, 44.2)); if (q) at(470, 420, () => { cut(rect(-350, -300, 700, 640), C.paper, { up: 2, step: 14 }); roll.forEach(([n, w, a], i) => { write(n, -300, -160 + i * 190, 150, { p: seg(t, a, a + 0.4), color: C.red }); write(w, i === 2 ? -110 : -40, -160 + i * 190 + (i === 2 ? 0 : 62), 62, { p: seg(t, a + 0.3, a + 0.7) }); }); }, { r: -3 });
+  const k = back(seg(t, 48.6, 49)); if (k) at(790, 770, () => { stub(); write('ticketdude.app', 30, 112, 58, { align: 'center', color: C.brown }); }, { s: 1.3 - k * 0.55, r: -3 }); };
+const scenes = [[0, wait], [4.6, mess], [10.6, face], [12.8, rewind], [15.1, sofaShot], [17.4, buy], [21, sofaShot], [22.8, doors], [30.4, leak], [37.2, sofaShot2], [42.9, last]];
+function sofaShot2(t) { sofaShot(Math.max(t, 38.01)); }
+export const said = [
+  [0.3, 2.6, '8:52. The doors open at nine.', 90, 120], [2.8, 4.6, '460 people are outside.', 90, 840, -2, C.gold], [5, 6.6, 'Ticket sales are in a spreadsheet.', 90, 846], [6.8, 8.7, 'The guest list is on paper.', 90, 846, 1], [9, 10.6, 'The paper is now in coffee.', 90, 846, -2, C.gold],
+  [11.7, 12.8, 'Let’s try that again.', 90, 130, -2, C.gold], [15.3, 17.4, 'Three weeks earlier, Asha buys a ticket.', 90, 846], [19, 21, 'She’s a member, so she gets the member price.', 90, 850, 1], [21.1, 22.8, 'That code is her ticket.', 90, 846],
+  [23, 26.6, 'On the day, one beep and she’s in.', 90, 120], [26.8, 30.4, 'The desk always knows who’s in.', 90, 120, 1], [30.6, 32.7, 'Then the ceiling in Hall A starts to leak.', 90, 120], [32.9, 34.6, 'One message.', 90, 120, -2, C.gold], [34.7, 37.2, 'Everyone knows where to go.', 90, 120],
+  [37.6, 41, 'Afterward, everyone who came gets a certificate.', 90, 850], [41.2, 42.9, 'The cat came too.', 90, 850, -2, C.gold],
 ];
-const scenes = [[0, mess], [12.7, buy], [20.3, door], [30, change], [36.9, certs], [43.3, sums], [48.7, ending]];
-export function draw(t) {
-  let s = '';
-  scenes.forEach(([at, f], i) => { const next = scenes[i + 1]?.[0] ?? Infinity; if (t >= at && t < next + 0.75) s += wipe(`w${i}`, i ? io(seg(t, at, at + 0.7)) : 1, f(t)); });
-  return s + caption(t, caps);
-}
+const steps = (a, b, gap = 0.27) => Array.from({ length: Math.floor((b - a) / gap) }, (_, i) => [a + i * gap, 'step']);
+export const cues = [...said.map(([a]) => [a, 'slap']), ...[4.8, 5.9, 6.6].map((a) => [a, 'paper']), [7.6, 'thud'], [8.8, 'thud'], [9, 'splash'], [12.8, 'rewind'], [14.2, 'stamp'], [17.4, 'paper'], [17.9, 'scratch'], [18.5, 'scratch'], [18.4, 'tick'], [19.1, 'tick'], [19.3, 'pop'], [19.95, 'tick'], [20.2, 'ding'], [21.2, 'thud'],
+  ...order.slice(0, 10).map((_, i) => [IN + i * STEP, 'beep']), ...steps(24.5, 30.2, 0.32), ...[30.7, 31.3, 31.9, 32.5].map((a) => [a, 'drip']), [33.1, 'tick'], [33.35, 'tick'], [33.9, 'buzz'], [34, 'pop'], [34.1, 'pop'], ...steps(34.9, 37.2, 0.21), [39.2, 'stamp'], [41.3, 'stamp'], [43.2, 'paper'], [43.8, 'paper'], ...[44.4, 45.3, 46.2].map((a) => [a, 'scratch']), [48.6, 'stamp']];
+export function draw(t, pics, bare) { const s = scenes.findLast(([a]) => t >= a); s[1](t, pics); if (!bare) strips(t, said); }

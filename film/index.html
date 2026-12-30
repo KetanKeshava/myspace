@@ -1,7 +1,9 @@
 <!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:sans;src:url(/node_modules/@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2);font-weight:400 700}
-@font-face{font-family:fell;src:url(/node_modules/@fontsource/im-fell-double-pica/files/im-fell-double-pica-latin-400-normal.woff2)}
-body{margin:0;overflow:hidden}svg{display:block;width:1920px;height:1080px}</style><svg viewBox="0 0 1920 1080"></svg><script type="module">
-const film=await import(`./${new URLSearchParams(location.search).get('film')}.js`);const s=document.querySelector('svg');
-await Promise.all(['20px fell','640 20px sans','480 20px sans'].map(f=>document.fonts.load(f)));
-window.seek=t=>{s.innerHTML=film.draw(t)};window.length_=film.length;seek(0);window.ready=true</script>
+@font-face{font-family:"IM Fell Double Pica";src:url(/node_modules/@fontsource/im-fell-double-pica/files/im-fell-double-pica-latin-400-normal.woff2)}
+@font-face{font-family:"Nanum Pen Script";src:url(/node_modules/@fontsource/nanum-pen-script/files/nanum-pen-script-latin-400-normal.woff2)}
+body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas width="1600" height="900"></canvas><script type="module">
+import { begin, lamp } from './kit.js';
+const film=await import(`./${new URLSearchParams(location.search).get('film')}.js`),x=document.querySelector('canvas').getContext('2d', { willReadFrequently: true });
+await Promise.all(['20px "IM Fell Double Pica"','20px "Nanum Pen Script"'].map(f=>document.fonts.load(f)));
+const pictures={};await Promise.all(Object.entries(film.pictures??{}).map(async([k,src])=>{const i=new Image;i.src=src;await i.decode();pictures[k]=i}));
+window.seek=(n,bare)=>{x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;begin(x,n);film.draw(n/12+1e-6,pictures,bare);lamp()};window.film={length:film.length,cues:film.cues};seek(0);window.ready=true</script>
