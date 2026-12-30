@@ -119,9 +119,9 @@ export const projects: Project[] = [
     stack: ['Python', 'CLI', 'EDF'], links: [],
   },
   {
-    name: 'Warehouse automation using drones', art: 'drone', tone: 'ticket', wide: true, line: 'Hackathon win: third place, TCS EngiNX 2019',
+    name: 'Warehouse automation using drones', page: 'warehouse-drones', art: 'drone', tone: 'ticket', wide: true, line: 'Hackathon win: third place, TCS EngiNX 2019',
     detail: 'Drones that take over some of the manual work in a warehouse. I built it in a team of four during my undergraduate degree. Over 100,000 students from 400 institutes across India registered for the contest, and five teams reached the final in Kolkata. We came home with third place and a ₹100,000 prize.',
-    stack: ['Drones'], links: [['TCS announcement', 'https://www.tcs.com/who-we-are/newsroom/press-release/tcs-enginx-2019'], ['News coverage', 'https://www.equitybulls.com/news/256445/bangalore-students-emerge-as-2nd-runners-up-of-tcs-enginx-2019']],
+    stack: ['Drones'], links: [['Our 2019 video', 'https://www.youtube.com/watch?v=TtpQThhIE7E'], ['TCS announcement', 'https://www.tcs.com/who-we-are/newsroom/press-release/tcs-enginx-2019'], ['News coverage', 'https://www.equitybulls.com/news/256445/bangalore-students-emerge-as-2nd-runners-up-of-tcs-enginx-2019']],
   },
   {
     name: 'Sleep apnea mobile app', art: 'snore', tone: 'sleep', line: 'Snore detection in real time, on the phone',

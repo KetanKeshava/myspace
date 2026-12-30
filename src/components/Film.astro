@@ -1,0 +1,27 @@
+---
+// One of the short films drawn in film/. Nothing but the still is fetched until someone presses play.
+interface Props { name: string; title: string; secs: number; told: string[] }
+const { name, title, secs, told } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<figure class="flick" data-flick={title}>
+  <div class="frame">
+    <video loading="lazy" src={`${base}/film/${name}.mp4`} poster={`${base}/film/${name}.webp`} width="1600" height="900" controls preload="none" playsinline aria-label={`${title}, a ${secs}-second animated film`}></video>
+    <button class="begin" type="button" hidden aria-label={`Play ${title}, ${secs} seconds with music`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" /></svg></button>
+  </div>
+  <figcaption>
+    <p>{secs} seconds, with music. The words are on the screen, so it works with the sound off.</p>
+    <details><summary>Read it instead</summary><ol>{told.map((line) => <li>{line}</li>)}</ol></details>
+  </figcaption>
+</figure>
+<script>
+  import { note } from '../scripts/note';
+  for (const box of document.querySelectorAll<HTMLElement>('[data-flick]')) {
+    const video = box.querySelector('video')!, begin = box.querySelector<HTMLButtonElement>('.begin')!, title = box.dataset.flick!;
+    let told = false;
+    begin.hidden = false; video.controls = false;
+    begin.addEventListener('click', () => { void video.play().catch(() => {}); video.focus({ preventScroll: true }); });
+    video.addEventListener('play', () => { begin.hidden = true; video.controls = true; if (!told) note('film', `played ${title}`); told = true; });
+    video.addEventListener('ended', () => note('film', `finished ${title}`));
+  }
+</script>

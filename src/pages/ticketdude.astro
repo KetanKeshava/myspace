@@ -6,6 +6,8 @@ import CaseHero from '../components/CaseHero.astro';
 import Chapter from '../components/Chapter.astro';
 import Panel from '../components/Panel.astro';
 import Next from '../components/Next.astro';
+import Film from '../components/Film.astro';
+import '../styles/film.css';
 import { links, ticketdude } from '../data/site';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const site = links.ticketdude;
@@ -16,6 +18,11 @@ const parts: [string, string][] = [
   ['Background work', 'Celery and Redis'],
   ['Support', 'A chatbot based on LLaMA'],
   ['Hosting', 'DigitalOcean'],
+];
+const told = [
+  'Running a conference is a lot of work. Sales live in one place, the list at the door in another, and certificates somewhere else.', 'Ticketdude keeps it together.',
+  'Someone buys a ticket on their phone. Their IEEE member number is checked, they pay the member price by card, and they get a ticket with a code.', 'On the day, staff scan each code at the door, and the number of people checked in goes up as they enter.',
+  'If plans change, everyone hears about it. The organizer moves a talk to Hall B, and every attendee gets the message.', 'Afterward, everyone who came gets a certificate with their name on it.', 'So far: more than 100,000 tickets sold, 75,000 people checked in and 40 organizers.',
 ];
 const previews = [
   { slug: 'conferences', title: 'Conferences', text: 'Take a paper from submission through peer review to a slot on the published program.', alt: 'Speaker badge for a sample design conference' },
@@ -28,9 +35,14 @@ const previews = [
   <main id="main">
     <CaseHero slug="ticketdude" tone="ticket" name="Ticketdude" stats={ticketdude.stats} lede="The event platform I founded, and have been building since 2022.">
       <p>Organizers use it to sell tickets, check people in at the door, and send certificates when it’s over. I’m the founder and product lead.</p>
-      <p slot="actions" class="actions"><a class="btn solid" href={site}>Visit ticketdude.app</a></p>
+      <p slot="actions" class="actions"><a class="btn solid" href={site}>Visit ticketdude.app</a><a class="btn" href="#film">Watch the short film</a></p>
       <a slot="art" class="shot" href={site}><img src={`${base}/img/ticketdude.webp`} width="1600" height="1000" alt="Ticketdude home page: One place for conferences, hackathons and workshops" /></a>
     </CaseHero>
+
+    <section class="band reel" id="film" aria-labelledby="f-t">
+      <h2 id="f-t">A conference with Ticketdude, in under a minute</h2>
+      <Film name="ticketdude" title="the Ticketdude film" secs={54} told={told} />
+    </section>
 
     <section class="band" aria-labelledby="o">
       <div class="two">

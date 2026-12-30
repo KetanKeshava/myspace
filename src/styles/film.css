@@ -1,0 +1,19 @@
+.flick { display: grid; gap: 1rem; }
+.flick .frame { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 0.5rem; background: #f6e9cc; }
+.flick video, .flick iframe, .flick img { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.flick .begin { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: clamp(4rem, 9vw, 7rem); aspect-ratio: 1; padding: 0; border: 0.25rem solid #fbf1d6; border-radius: 50%; background: #7c1219; color: #f0bd45; cursor: pointer; transition: scale 0.2s; }
+.flick .begin[hidden] { display: none; }
+.flick .begin svg { width: 58%; fill: currentColor; }
+.flick .begin:hover, .flick a:hover .begin { scale: 1.07; }
+.flick .frame a:focus-visible { outline-offset: -0.4rem; }
+.flick figcaption { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem 3rem; color: var(--soft); font-size: 1.0625rem; }
+.flick summary { width: fit-content; padding-block: 0.2rem; color: var(--ink); font-weight: 600; cursor: pointer; }
+.flick ol { display: grid; gap: 0.5rem; margin-top: 0.7rem; padding-left: 1.4rem; list-style: decimal; }
+.reel h2 { margin-bottom: clamp(1.4rem, 2.6vw, 2.4rem); }
+.tube .begin { inset: auto auto 1rem 1rem; width: clamp(3.25rem, 5vw, 4.5rem); }
+.tube figcaption { grid-template-columns: minmax(0, 1fr); }
+.tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.4rem clamp(1.4rem, 3vw, 3rem); margin-top: clamp(1.6rem, 3vw, 2.8rem); }
+.tasks img { width: 100%; height: auto; border-radius: 0.5rem; }
+.tasks h3 { margin: 1.1rem 0 0.4rem; }
+.tasks p { font-size: 1.125rem; }
+@media (width < 800px) { .flick figcaption, .tasks { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:sans;src:url(/node_modules/@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2);font-weight:400 700}
+@font-face{font-family:fell;src:url(/node_modules/@fontsource/im-fell-double-pica/files/im-fell-double-pica-latin-400-normal.woff2)}
+body{margin:0;overflow:hidden}svg{display:block;width:1920px;height:1080px}</style><svg viewBox="0 0 1920 1080"></svg><script type="module">
+const film=await import(`./${new URLSearchParams(location.search).get('film')}.js`);const s=document.querySelector('svg');
+await Promise.all(['20px fell','640 20px sans','480 20px sans'].map(f=>document.fonts.load(f)));
+window.seek=t=>{s.innerHTML=film.draw(t)};window.length_=film.length;seek(0);window.ready=true</script>

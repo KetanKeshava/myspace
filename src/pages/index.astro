@@ -151,7 +151,7 @@ const cover = (slug: string) => ({ style: `view-transition-name: cover-${slug}` 
                 <p class="line">{p.line}</p>
                 <p>{p.detail}</p>
                 <p class="stack">{p.stack.join(', ')}</p>
-                {p.links.length > 0 && <p class="links">{p.links.map(([t, u]) => <a href={u} aria-label={`${t} for ${p.name}`}>{t}</a>)}</p>}
+                {(p.page || p.links.length > 0) && <p class="links">{p.page && <a href={`${base}/${p.page}/`}>Watch the short film</a>}{p.links.map(([t, u]) => <a href={u} aria-label={`${t} for ${p.name}`}>{t}</a>)}</p>}
               </div>
             </li>
           ))}
@@ -276,7 +276,7 @@ const cover = (slug: string) => ({ style: `view-transition-name: cover-${slug}` 
             <li><Hourglass color="#d8232f" shade="#8f1019" /><p><b>25+</b>hackathons won</p></li>
             <li><Hourglass color="#e3a52c" shade="#8f5d0c" /><p><b>25+</b><a href={links.githubEarlier}>IEEE event sites</a> with public code</p></li>
           </ul>
-          <p>The wins include Best Design at the 2025 Civic Tech Hackathon for <a href={`${base}/animago/`}>AnimaGo</a>, and third place at TCS EngiNX 2019 for <a href="#drones">warehouse drones</a>, in a contest that over 100,000 students signed up for.</p>
+          <p>The wins include Best Design at the 2025 Civic Tech Hackathon for <a href={`${base}/animago/`}>AnimaGo</a>, and third place at TCS EngiNX 2019 for <a href={`${base}/warehouse-drones/`}>warehouse drones</a>, in a contest that over 100,000 students signed up for.</p>
           <p>I’m a long-time IEEE volunteer with the Bangalore Section, and have built websites for its events, including CONECCT, the Data and Storage Summit, MAPCON and SPACE.</p>
         </div>
       </div>

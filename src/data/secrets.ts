@@ -17,6 +17,7 @@ export const secrets: Record<string, string> = {
   'sleep-staging': 'I’ve charted the sleep in 34,335 recordings. The computer needed about 31 hours.',
   'advising-bot': 'We tried buying one first. Then I built it.',
   animago: 'This won Best Design, one of the 25+ hackathons I’ve won.',
+  'warehouse-drones': 'Something small and gold that flies indoors. The drone and I get along.',
   'sleep-game': 'Calling the whole night light sleep gets you 55%. My model gets 71%. Your turn.',
   match: 'The waltz you hear in the match is my own. The chase is Grieg’s.',
   book: 'You only need to pick a time. I send the invite.',

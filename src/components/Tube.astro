@@ -1,0 +1,21 @@
+---
+// A YouTube video that stays off the page until it's asked for. Without scripts it's a link to YouTube.
+interface Props { id: string; title: string; still: string }
+const { id, title, still } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<figure class="flick tube">
+  <div class="frame"><a href={`https://www.youtube.com/watch?v=${id}`} data-tube={id} data-title={title} aria-label={`Play ${title} from YouTube`}><img src={`${base}/img/${still}.webp`} width="480" height="270" alt="" loading="lazy" /><span class="begin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" /></svg></span></a></div>
+  <figcaption><slot /></figcaption>
+</figure>
+<script>
+  import { note } from '../scripts/note';
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-tube]')) link.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault(); e.stopPropagation();
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.tube}?autoplay=1&rel=0`;
+    frame.title = link.dataset.title!; frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture'; frame.allowFullscreen = true; frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    link.replaceWith(frame); frame.focus(); note('film', `played ${frame.title}`);
+  });
+</script>

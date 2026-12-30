@@ -1,0 +1,96 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CaseHero from '../components/CaseHero.astro';
+import Aisle from '../components/Aisle.astro';
+import Film from '../components/Film.astro';
+import Tube from '../components/Tube.astro';
+import Next from '../components/Next.astro';
+import { projects } from '../data/site';
+import '../styles/film.css';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const links = projects.find((p) => p.page === 'warehouse-drones')!.links;
+const tasks = [
+  ['count', 'Count the stock', 'It flies along the shelves and works out what’s there, so nobody has to go up and down with a list.'],
+  ['space', 'Find the empty space', 'Free spots high up are hard to see from the ground. The drone can see them, so they get filled.'],
+  ['follow', 'Follow the goods', 'When something moves, the warehouse still knows where it is.'],
+];
+const people: [string, string][] = [
+  ['People on the warehouse floor', 'Less climbing, and less time spent counting by hand.'],
+  ['The person running the warehouse', 'A current picture of the stock and the free space.'],
+  ['Whoever is waiting for an order', 'If the item is easier to find, it can leave sooner.'],
+];
+const told = [
+  'A big warehouse holds thousands of boxes.', 'Counting them by hand means ladders and lists.', 'So we imagined a flying eye: a drone that takes off inside the warehouse.',
+  'It flies along the shelves and counts the boxes.', 'It spots the empty spaces, and new boxes fill them.', 'It keeps track of a box while someone carries it to another shelf.',
+  'A person on the ground asks where the box is, and gets the answer on a screen.', 'The aim: safer work, and orders found faster. The box reaches a customer’s door.', 'Team Unbeatables took third place at TCS EngiNX 2019.',
+];
+---
+<Base title="Warehouse drones, by Ketan Keshava" description="A drone that counts stock, finds empty space and tracks goods in a warehouse. Third place at TCS EngiNX 2019, with a short animated film and our original video." path="warehouse-drones/">
+  <Header />
+  <main id="main">
+    <CaseHero slug="warehouse-drones" tone="ticket" name="Warehouse drones" lede="Let a drone check the shelves, so people can stay off the ladder."
+      stats={[['3rd', 'place at TCS EngiNX 2019'], ['100,000+', 'students signed up'], ['5', 'teams in the final'], ['₹100,000', 'prize for our team of four']]}>
+      <p>My undergraduate team built this for a national contest run by Tata Consultancy Services. It won us third place.</p>
+      <p slot="actions" class="actions"><a class="btn solid" href="#film">Watch the short film</a><a class="btn" href="#ours">Our 2019 video</a></p>
+      <Aisle slot="art" />
+    </CaseHero>
+
+    <section class="band reel" id="film" aria-labelledby="f-t">
+      <h2 id="f-t">The idea in under a minute</h2>
+      <Film name="drone" title="the drone film" secs={53} told={told} />
+    </section>
+
+    <section class="band" aria-labelledby="w">
+      <div class="two">
+        <h2 id="w">“The human’s flying eye”</h2>
+        <div class="prose">
+          <p>That’s how we described it in 2019. A warehouse needs constant checking: what’s on the shelves, where there’s room, and where things have gone. Much of it is high up, and doing it by hand is slow.</p>
+          <p>We wanted the drone to be an assistant that works up there on its own, and leaves people free for everything else. It had three jobs.</p>
+        </div>
+      </div>
+      <ul class="tasks">{tasks.map(([img, name, text]) => <li><img src={`${base}/film/${img}.webp`} width="900" height="600" alt="" loading="lazy" /><h3>{name}</h3><p>{text}</p></li>)}</ul>
+    </section>
+
+    <section class="band" aria-labelledby="p">
+      <div class="two">
+        <h2 id="p">Who it was meant to help</h2>
+        <div>
+          <dl class="parts">{people.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <p class="soft">These were our goals. It was a student project, so I don’t have results from a working warehouse to show.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="ours" aria-labelledby="o">
+      <div class="two">
+        <div class="prose">
+          <h2 id="o">Our video from 2019</h2>
+          <p>We’re Team Unbeatables, from K. S. Institute of Technology in Bangalore. We made this for one of the contest’s rounds, where each team showed how its product was coming along.</p>
+        </div>
+        <Tube id="TtpQThhIE7E" title="our 2019 contest video" still="enginx">
+          <p>The picture is from the final in Kolkata. The video plays from YouTube, or you can <a href="https://www.youtube.com/watch?v=TtpQThhIE7E">open it there</a>.</p>
+        </Tube>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="c">
+      <div class="two">
+        <h2 id="c">From 100,000 students to five teams</h2>
+        <div class="prose">
+          <p>TCS EngiNX is an engineering contest for students across India. The 2019 edition was about using digital technology to make things smart. More than 100,000 students from 400 institutes signed up.</p>
+          <p>After four rounds, five teams went to the final in Kolkata on September 6. We came third, or “2nd runner-up” as the check puts it. Everyone in the final was also offered a provisional job at TCS.</p>
+          <p class="links">{links.filter(([t]) => t !== 'Our 2019 video').map(([t, u]) => <a href={u}>{t}</a>)}</p>
+        </div>
+      </div>
+      <figure class="pull">
+        <blockquote><p>“Ketan has been more proactive and completed all his tasks in the given time.”</p></blockquote>
+        <figcaption>Dr. Aditya Pai H<small>Our mentor on this project. <a href={`${base}/#recommendations`}>Read the full letter</a></small></figcaption>
+      </figure>
+    </section>
+
+    <Next slug="fine-tuning" tone="tuning" name={'Live fine-\u2060tuning'} line="A small language model you can try in your browser" />
+    <Footer />
+  </main>
+</Base>
