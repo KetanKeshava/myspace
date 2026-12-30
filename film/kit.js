@@ -63,12 +63,11 @@ export function strips(t, list, size = 66) {
     const p = seg(t, a, a + 0.25), q = seg(t, b - 0.17, b); c.font = `${size}px ${FELL}`; const w = c.measureText(text).width;
     at(x + (1 - p) * 26, y - (1 - p) * 34 - q * 160, () => { cut([[-30, -size * 0.92], [w + 26, -size * 0.96], [w + 32, size * 0.4], [-26, size * 0.43]], paper, { seed: `s${i}`, up: 1.3 + (1 - p) * 3, rough: 2 }); write(text, 0, 0, size, { font: FELL, color: ink }); }, { r: r + (1 - p) * 3, s: 1 + (1 - p) * 0.1, o: 1 - q * 0.4 }); });
 }
+/** Draws on a sheet of its own, to be used later. */
+export function apart(x, y, w, h, k, fn) { const el = document.createElement('canvas'), was = c; el.width = w * k; el.height = h * k; c = el.getContext('2d', { willReadFrequently: true }); c.scale(k, k); c.translate(-x, -y); fn(); c = was; return el; }
 /** Something that never moves is drawn once and kept. */
 const kept = {};
-export function keep(key, x, y, w, h, k, fn) {
-  if (!kept[key]) { const el = document.createElement('canvas'), was = c; el.width = w * k; el.height = h * k; c = el.getContext('2d', { willReadFrequently: true }); c.scale(k, k); c.translate(-x, -y); fn(); c = was; kept[key] = el; }
-  c.imageSmoothingQuality = 'high'; c.drawImage(kept[key], x, y, w, h);
-}
+export function keep(key, x, y, w, h, k, fn) { kept[key] ??= apart(x, y, w, h, k, fn); c.imageSmoothingQuality = 'high'; c.drawImage(kept[key], x, y, w, h); }
 export function floor(color, seed = 0) { keep(`${color}${seed}`, -200, -200, W + 400, H + 400, 1, () => cut(rect(-900, -700, W + 1800, H + 1400), color, { up: 0, seed, rough: 0 })); }
 export function camera(x, y, z, fn, r = 0) { c.save(); c.translate(W / 2, H / 2); c.rotate((r * Math.PI) / 180); c.scale(z, z); c.translate(-x, -y); fn(); c.restore(); }
 /** One lamp, up and to the left. It isn't perfectly steady either. */
@@ -107,6 +106,6 @@ export function puppet(x, y, look, pose = {}) {
     arm(nearA, hold, 0); pin(6, -body + 24); pin(13 * wide, -7, 5);
   }, { r: lean }), { s, sx: flip, live: still ? '' : name });
 }
-/* Things that turn up in both films. */
+/* Things that turn up in more than one film. */
 export function qr(x, y, size, seed = 3) { const n = 15, k = size / n, rnd = random(seed), eye = (a, b) => [[0, 0], [n - 5, 0], [0, n - 5]].some(([p, q]) => a >= p && a < p + 5 && b >= q && b < q + 5); c.fillStyle = C.ink; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) { const v = rnd() > 0.48; if (!eye(a, b) && v) c.fillRect(x + a * k, y + b * k, k + 0.4, k + 0.4); } for (const [p, q] of [[0, 0], [n - 5, 0], [0, n - 5]]) { c.lineWidth = k * 0.95; c.strokeStyle = C.ink; c.strokeRect(x + (p + 0.6) * k, y + (q + 0.6) * k, k * 3.8, k * 3.8); c.fillRect(x + (p + 1.7) * k, y + (q + 1.7) * k, k * 1.6, k * 1.6); } }
 export function clock(x, y, r, hours, live = 'clock') { at(x, y, () => { cut(oval(0, 0, r), C.dark, { up: 1.4 }); cut(oval(0, 0, r * 0.86), C.paper, { up: 0.3 }); for (let i = 0; i < 12; i++) at(0, 0, () => pen(`M0 ${-r * 0.76}L0 ${-r * (i % 3 ? 0.68 : 0.6)}`, C.ink, r * 0.045, { seed: i, step: 4 }), { r: i * 30 }); at(0, 0, () => cut(rect(-r * 0.05, -r * 0.45, r * 0.1, r * 0.52), C.ink, { up: 0.5 }), { r: hours * 30 }); at(0, 0, () => cut(rect(-r * 0.035, -r * 0.68, r * 0.07, r * 0.78), C.bright, { up: 0.7 }), { r: (hours % 1) * 360 }); pin(0, 0, r * 0.08); }, { live }); }

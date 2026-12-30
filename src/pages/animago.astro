@@ -8,6 +8,8 @@ import Panel from '../components/Panel.astro';
 import Art from '../components/Art.astro';
 import Next from '../components/Next.astro';
 import CatchDemo from '../components/CatchDemo.astro';
+import Film from '../components/Film.astro';
+import '../styles/film.css';
 import demo from '../data/catch.json';
 const { tested } = demo;
 const news = 'https://www.bu.edu/spark/2025/03/05/2025-civic-tech-hackathon-breaks-record-in-attendance-and-creativity/';
@@ -18,17 +20,30 @@ const parts: [string, string][] = [
   ['Backend', 'FastAPI and Firebase'],
   ['Maps', 'GeoPy and Leaflet'],
 ];
+const told = [
+  'Theo has walked 40 miles this week, in a video game. He doesn’t notice the squirrel knocking on his window.',
+  'Then his friend Mia sends him a sticker of a real fox she met. A little jealous, Theo goes outside, where it’s very bright.',
+  'He points his phone at a pigeon. The app tells him what it is and cuts it out as a sticker. The squirrel is harder: he gets a blur, an acorn and his own thumb.',
+  'He finds a duck, a snail, a frog and a turtle, and walks three real miles doing it. When he finally gives up and sits down, the squirrel climbs onto his head. Mia takes the photo.',
+  'Every animal goes in the Biodex, and together those sightings could map where animals are seen.',
+  'It ends with a real fox photo made into a sticker, and the Best Design badge the project won at a Boston hackathon in 2025. The squirrel runs off with the badge.',
+];
 ---
 <Base title="AnimaGo, by Ketan Keshava" description="AnimaGo turns spotting real wildlife into a game. Best Design at the 2025 Civic Tech Hackathon. Try it in your browser with your own photo." path="animago/">
   <Header />
   <main id="main">
     <CaseHero slug="animago" tone="animal" name="AnimaGo" lede="A game where the creatures you collect are real.">
       <p>Point your phone at an animal, let computer vision identify it, and add it to your collection. I built it with a team at the 2025 Civic Tech Hackathon at Boston University, where it won Best Design.</p>
-      <p slot="actions" class="actions"><a class="btn solid" href="#catch">Try it here</a><a class="btn" href="https://devpost.com/software/animago">Devpost</a><a class="btn" href="https://github.com/Tetraslam/AnimaGo">Code</a></p>
+      <p slot="actions" class="actions"><a class="btn solid" href="#catch">Try it here</a><a class="btn" href="#film">Watch the short film</a><a class="btn" href="https://devpost.com/software/animago">Devpost</a><a class="btn" href="https://github.com/Tetraslam/AnimaGo">Code</a></p>
       <Art slot="art" kind="fox" />
     </CaseHero>
 
     <CatchDemo />
+
+    <section class="band reel" id="film" aria-labelledby="f-t">
+      <h2 id="f-t">Theo and the squirrel</h2>
+      <Film name="animago" title="the AnimaGo film" secs={57} told={told} />
+    </section>
 
     <section class="band" aria-labelledby="w">
       <div class="two">
